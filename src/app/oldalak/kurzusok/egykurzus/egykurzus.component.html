@@ -1,0 +1,15 @@
+<mat-card appearance="outlined" >
+  <mat-card-header (click)="kurzusra(kurzus.kurzuskod)">
+    <!--div mat-card-avatar class="example-header-image"></div-->
+    <mat-card-title>{{kurzus.nev}}</mat-card-title>
+    <mat-card-subtitle>{{kurzus.kurzuskod}}</mat-card-subtitle>
+  </mat-card-header>
+  @if (tser.szerep == "admin") {
+      <button matMiniFab aria-label="Szereksztés" class="szerk">
+        <mat-icon>edit</mat-icon>
+      </button>
+      <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(kurzus.kurzuskod)">
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
+</mat-card>

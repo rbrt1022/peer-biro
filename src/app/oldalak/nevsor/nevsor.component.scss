@@ -1,0 +1,16 @@
+table{
+    width: 100%;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    
+}
+
+table, caption, th, tr, td{
+    border: solid black 1px;
+    border-collapse: collapse;
+    background-color: rgb(115, 149, 111);
+}
+
+caption{
+    font-size: x-large;
+}

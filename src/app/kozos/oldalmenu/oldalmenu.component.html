@@ -1,0 +1,21 @@
+<aside>
+    <a id="menu" mat-list-item routerLinkActive="active-list-item" (click)="closeMenu()">
+        <mat-icon matListItemIcon>menu</mat-icon>
+        <h1>PeerBíró</h1>
+    </a>
+    
+    <mat-nav-list>
+        <!--a mat-list-item routerLinkActive="active-list-item" (click)="closeMenu()">
+            <mat-icon matListItemIcon>menu</mat-icon>
+            <span matListItemTitle><h1>PeerBíró</h1></span>
+        </a-->
+        <a mat-list-item routerLink="/kurzusok" routerLinkActive="active-list-item" (click)="closeMenu()">
+            <mat-icon matListItemIcon>videocam</mat-icon>
+            <span matListItemTitle>kurzusok</span>
+        </a>
+        <a mat-list-item routerLinkActive="active-list-item" (click)="kijelentkezzel()">
+            <mat-icon matListItemIcon>logout</mat-icon>
+            <span matListItemTitle>Kijelentkezés</span>
+        </a>
+    </mat-nav-list>
+</aside>

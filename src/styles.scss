@@ -1,0 +1,69 @@
+
+// Custom Theming for Angular Material
+// For more information: https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$blue-palette,
+      tertiary: mat.$green-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}/* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+// Customize the entire app. Change :root to your selector if you want to scope the styles.
+:root {
+  @include mat.toolbar-overrides((
+    container-background-color: rgb(115, 149, 111),
+    
+    container-text-color: rgb(149, 215, 174),
+  ));
+
+  @include mat.sidenav-overrides((
+    container-background-color: rgb(115, 149, 111),
+    
+  ));
+
+  @include mat.list-overrides((
+    list-item-hover-label-text-color: rgb(149, 215, 174),
+  ));
+
+  @include mat.expansion-overrides((
+    container-background-color: none
+  ));
+
+  @include mat.card-overrides((
+    outlined-container-color: rgb(115, 149, 111),
+    subtitle-text-color: rgb(149, 215, 174),
+  ));
+
+  @include mat.stepper-overrides((
+    container-color: rgb(115, 149, 111),
+  ));
+}
+
+main{
+  background-color: rgb(69, 72, 81);
+  min-height: 100vh;
+  padding-top: 10px;
+}
+
+.korlatozoszulo{
+    width: 90%;
+    margin: auto;
+}
+
+.szovegkozep{
+  text-align: center;
+}
+
+mat-form-field{
+    width: 50vw;
+}

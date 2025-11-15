@@ -1,0 +1,47 @@
+import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
+import {MatExpansionModule} from '@angular/material/expansion';
+import { EgykurzusComponent } from './egykurzus/egykurzus.component';
+import { Auth } from "@angular/fire/auth";
+import { authState } from '@angular/fire/auth';
+import { AuthService } from '../../kozos/service/auth/auth.service';
+import { DataService } from '../../kozos/service/data/data.service';
+import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
+import { Kurzus } from '../../kozos/adatszerkezetek/data';
+import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
+
+
+@Component({
+  selector: 'app-kurzusok',
+  imports: [
+    MatExpansionModule,
+    EgykurzusComponent
+  ],
+  templateUrl: './kurzusok.component.html',
+  styleUrl: './kurzusok.component.scss',
+  //changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
+})
+export class KurzusokComponent {
+  //readonly panelOpenState = signal(true);
+  fhjog!: "admin" | "oktato" | "hallgato"
+  //fh!: Felhasznalo
+  fhnev: string | undefined
+  kurzusok: Kurzus[] = []
+
+  constructor(private auth: Auth, private as: AuthService, private ds: DataService, private tser: TarolosService) {}
+
+  async ngOnInit(){
+    //Felhasználó és szerep/jogkör lekérése
+    this.fhnev = this.as.fhnevlekeres()
+    if (this.fhnev != undefined) {
+      this.fhjog = await this.ds.lekerFelhasznaloSzerep(this.fhnev);
+    }
+    this.tser.szerep = this.fhjog
+    
+    //Kurzusok lekérése
+    if (this.fhnev != undefined) {
+      this.kurzusok = await this.ds.lekerKurzusok(this.fhnev, this.fhjog);
+    }
+    
+  }
+}

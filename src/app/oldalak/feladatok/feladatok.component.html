@@ -1,0 +1,30 @@
+<main>
+    <div class="korlatozoszulo">
+        @if (szerep == "oktato"){
+            <div id="egysor">
+                <!--mat-card appearance="outlined" id="plusz">
+                    <mat-card-header>
+                        <mat-card-title>+</mat-card-title>
+                    </mat-card-header>
+                </mat-card>
+                <mat-card appearance="outlined" id="hallgatok">
+                    <mat-card-header>
+                        <mat-card-title>
+                            <mat-icon fontIcon="contacts"></mat-icon>
+                        </mat-card-title>
+                    </mat-card-header>
+                </mat-card-->
+                <div id="plusz" (click)="ujfeladatot()">
+                    <mat-icon fontIcon="add_box"></mat-icon>
+                </div>
+                <div id="hallgatok" (click)="nevsor()">
+                    <mat-icon fontIcon="contacts"></mat-icon>
+                </div>
+            </div>
+        }
+        <h1>{{kurzusnev}} ({{kurzuskod}}) kurzus feladatai</h1>
+        @for (egyFeladat of feladatok; track egyFeladat) {
+            <app-egyfeladat [feladat]="egyFeladat"></app-egyfeladat>
+        }
+    </div>
+</main>

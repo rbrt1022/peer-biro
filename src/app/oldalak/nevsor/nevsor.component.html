@@ -1,0 +1,31 @@
+<main>
+    <div class="korlatozoszulo szovegkozep">
+        <h1>A {{this.ezKurzus.nev}} @if(this.ezKurzus.kurzuskod){({{this.ezKurzus.kurzuskod}})} kurzus névsora</h1>
+        <table>
+            <caption>Oktatók</caption>
+            <tr>
+                <th>Infes azonosító</th>
+                <!--th>Neptunkód</th-->
+            </tr>
+            @for (item of this.ezKurzus.oktatok; track $index) {
+                <tr>
+                    <td>{{item}}</td>
+                    <!--td></td-->
+                </tr>
+            }
+        </table>
+        <table>
+            <caption>Hallgatók</caption>
+            <tr>
+                <th>H-s azonosító</th>
+                <!--th>Neptunkód</th-->
+            </tr>
+            @for (item of this.ezKurzus.hallgatok; track $index) {
+                <tr>
+                    <td>{{item}}</td>
+                    <!--td></td-->
+                </tr>
+            }
+        </table>
+    </div>
+</main>

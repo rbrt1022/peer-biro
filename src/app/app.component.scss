@@ -1,0 +1,45 @@
+ul{
+    display: flex;
+    position: absolute;
+    right: 0;
+    top: 0;
+    transform: translate(0,-2.5px);
+}
+
+li{
+    list-style-type: none;
+}
+
+a{
+    text-decoration: none;
+    color: rgb(149, 215, 174);
+    background-color: rgb(115, 149, 111);
+    margin: 10px;
+    padding: 8px;
+    border-radius: 20px;
+    transition: all 0.25s;
+}
+
+a:hover{
+    background-color: rgb(123, 174, 127);
+}
+
+#nemnav{
+    display: flex;
+}
+
+#cim{
+    margin: auto;
+}
+
+@media (max-width: 426px) {
+    nav{
+        display: none;
+    }
+}
+
+@media (min-width: 427px) {
+    #menugomb{
+        display: none;
+    }
+}

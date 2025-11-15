@@ -1,0 +1,24 @@
+<main>
+    <div class="korlatozoszulo">
+    <!--<mat-accordion>
+    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)">
+        <mat-expansion-panel-header>
+        <mat-panel-title> Oktatói kurzusok </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-egykurzus></app-egykurzus>
+    </mat-expansion-panel>
+    </mat-accordion>
+    <mat-accordion>
+    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)">
+        <mat-expansion-panel-header>
+        <mat-panel-title> Hallgatói kurzusok </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-egykurzus></app-egykurzus>
+    </mat-expansion-panel>
+    </mat-accordion-->
+    @for (egyKurzus of kurzusok; track egyKurzus) {
+        <app-egykurzus [kurzus]="egyKurzus"></app-egykurzus>
+    }
+    
+    </div>
+</main>

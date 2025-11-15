@@ -1,0 +1,35 @@
+<main>
+  <div class="korlatozoszulo szovegkozep">
+      <!--form>
+            <mat-form-field>
+                  <mat-label>Azonosító (hxxxxxx)</mat-label>
+                  <input matInput type="text" formControl="azonosito" required>
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                  <mat-label>Jelszó</mat-label>
+                  <input matInput type="password" formControl="jelszo" required>
+            </mat-form-field>
+            <br>
+            <button matButton mat-button="filled" (click)="bejelentkezes()">Bejelentkezés</button>
+      </form-->
+      <form [formGroup]="bejForm" (ngSubmit)="bejelentkezes()">
+            <mat-form-field>
+                  <mat-label>Azonosító (hxxxxxx vagy infes)</mat-label>
+                  <input matInput type="text" formControlName="azonosito" required>
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                  <mat-label>Jelszó</mat-label>
+                  <input matInput type="password" formControlName="jelszo" required>
+            </mat-form-field>
+            <br>
+            <p id="hiba">{{bejHiba}}</p>
+            <br>
+            <button type="submit" matButton mat-button="filled">Bejelentkezés</button>
+      </form>
+      <br>
+      <button matButton mat-button="outlined" (click)="regisztralashoz()">Nincs fiók? Regisztrálj!</button>
+      
+  </div>
+</main>

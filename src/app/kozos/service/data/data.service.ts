@@ -1,0 +1,215 @@
+import { Injectable, inject } from '@angular/core';
+import { Firestore, collection, addDoc, doc, setDoc, query,where, getDocs, docData, deleteDoc } from '@angular/fire/firestore';
+import { Felhasznalo } from '../../adatszerkezetek/data';
+import { TarolosService } from '../tarolos/tarolos.service';
+import { getFirestore } from 'firebase/firestore';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DataService {
+  private firestore: Firestore = inject(Firestore);
+  private tser: TarolosService = inject(TarolosService);
+
+  felh: Felhasznalo = {
+    azonosito: "",
+    neptunkod: "",
+    szerep: "hallgato"
+  }
+
+  fhjog: "admin" | "oktato" | "hallgato" = "hallgato"
+
+  async addUser(data: any) {
+    try {
+      const col = collection(this.firestore, 'Felhasznalo'); // "users" kollekció
+      const docRef = await addDoc(col, data);         // dokumentum létrehozása
+      console.log('Felhasználó mentve, ID:', docRef.id);
+    } catch (e) {
+      console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+  async ujKurzus(data: any){
+    try {
+      const col = collection(this.firestore, 'Kurzus');
+      const docRef = await addDoc(col, data);         
+      console.log('Kurzus mentve, ID:', docRef.id);
+    } catch (e) {
+      console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+
+  async ujFeladat(data: any) {
+    try {
+      // kollekció referencia
+      const colRef = collection(this.firestore, 'Feladat');
+
+      // üres dokumentum referencia automatikus ID-vel
+      const docRef = doc(colRef);
+
+      const adat = {
+        gid: docRef.id, // itt kapod az ID-t
+        ...data
+      };
+      console.log(adat)
+      await setDoc(docRef, adat);
+
+      console.log('Feladat mentve, ID:', docRef.id);
+    } catch (e) {
+      console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+  async ujErtekeles(data: any){
+    try {
+      const col = collection(this.firestore, 'Ertekeles');
+      const docRef = await addDoc(col, data);         
+      console.log('Értékelés mentve, ID:', docRef.id);
+    } catch (e) {
+      console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+  async ujBeadas(data: any) {
+    try {
+      // kollekció referencia
+      const colRef = collection(this.firestore, 'Beadas');
+
+      // üres dokumentum referencia automatikus ID-vel
+      const docRef = doc(colRef);
+
+      const adat = {
+        gid: docRef.id, // itt kapod az ID-t
+        ...data
+      };
+      console.log(adat)
+      await setDoc(docRef, adat);
+
+      console.log('Beadás mentve, ID:', docRef.id);
+    } catch (e) {
+      console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+  async lekerFelhasznaloSzerep(azonosito: string) {
+    
+    const colRef = collection(this.firestore, 'Felhasznalo'); 
+    const q = query(colRef, where('azonosito', '==', azonosito));
+
+    const snapshot = await getDocs(q);
+
+    const fh: any[] = [];
+    snapshot.forEach(doc => {
+      fh.push({ id: doc.id, ...doc.data() });
+    });
+    //console.log("Felhasznalonev:", fh[0].azonosito);
+    this.felh.azonosito = fh[0].azonosito;
+    this.felh.neptunkod = fh[0].neptunkod;
+    this.felh.szerep = fh[0].szerep;
+    console.log("Ő az: "+this.felh.szerep)
+    return this.felh.szerep
+  }
+
+  async lekerKurzusok(azonosito: string, szerep: string) {
+    let q;
+    console.log("Kurzuslekérésnél az azonosító: "+azonosito)
+    console.log("Kurzuslekérésnél a szerep: "+szerep)
+    const colRef = collection(this.firestore, 'Kurzus');
+    if (szerep != "admin") {
+      szerep+="k"
+      q = query(colRef, where(szerep, 'array-contains', azonosito));
+      console.log("Nem admin");
+      
+    }
+    else{
+      q = query(colRef);
+      console.log("Admin vagyok!");
+    }
+    
+    const snapshot = await getDocs(q);
+    
+    const k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push({ id: doc.id, ...doc.data() });
+      console.log(doc.id);
+      
+    });
+    console.log(k);
+
+    return k;
+  }
+
+  async lekerFeladatok(kurzuskod: string) {
+    let q;
+    console.log("Kurzuslekérésnél az azonosító: "+this.tser.felhasznalonev)
+    console.log("Kurzuslekérésnél a szerep: "+this.tser.szerep)
+    const colRef = collection(this.firestore, 'Feladat');
+    q = query(colRef, where('kurzuskod', '==', this.tser.kurzuskod));
+    
+    const snapshot = await getDocs(q);
+    
+    const k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push({ id: doc.id, ...doc.data() });
+      console.log(doc.id);
+      
+    });
+    console.log(k);
+
+    return k;
+  }
+
+  //Fogunk, lekérdezünk egy célzott kurzust, s annak adjuk vissza az id-t
+  //(jelenleg nincs használva, bármikor jól jöhet)
+  async lekerEgyKurzusID(kurzuskod: string): Promise<string>{
+    const colRef = collection(this.firestore, 'Kurzus');
+    let q = query(colRef, where('kurzuskod', '==', kurzuskod));
+    const snapshot = await getDocs(q);
+    const k: any[] = [];
+    snapshot.forEach(doc => {
+      //k.push({ id: doc.id});
+      k.push(doc.id)
+      console.log(doc.id);
+      
+      
+    });
+    console.log(k);
+    console.log(k[0] + "Térjél vissza");
+    return k[0]
+  }
+
+  async kurzusTorles(kurzuskod: string){
+    const colRef = collection(this.firestore, 'Kurzus');
+    let q = query(colRef, where('kurzuskod', '==', kurzuskod));
+    const snapshot = await getDocs(q);
+    let k: any[] = [];
+    let egyID: string;
+    snapshot.forEach(doc => {
+      k.push(doc.id)
+    });
+    egyID = k[0]
+
+    console.log(egyID + "Kurzus törlésre kész!");
+    const docRef = doc(this.firestore, `Kurzus/${egyID}`);
+    deleteDoc(docRef)
+    .then(() => {
+      console.log("A dokumentum sikeresen törölve lett!");
+    })
+    .catch((Error) => {
+      console.error("Hiba történt a dokumentum törlésekor: ", Error);
+    });
+  }
+
+  async feladatTorles(gid: string){
+    console.log(gid + " Feladat törlésre kész!");
+    const docRef = doc(this.firestore, `Feladat/${gid}`);
+    deleteDoc(docRef)
+    .then(() => {
+      console.log("A dokumentum sikeresen törölve lett!");
+    })
+    .catch((Error) => {
+      console.error("Hiba történt a dokumentum törlésekor: ", Error);
+    });
+  }
+}

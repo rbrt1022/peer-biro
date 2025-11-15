@@ -1,0 +1,82 @@
+<main>
+    <div class="korlatozoszulo szovegkozep">
+        <h1>Új feladat létrehozása a {{kurzusnev}} @if(this.egyFeladat.kurzuskod !== undefined){({{this.egyFeladat.kurzuskod}})} kurzuson</h1>
+        <mat-stepper  #stepper>
+            <mat-step [stepControl]="firstFormGroup">
+                <form [formGroup]="firstFormGroup">
+                    <ng-template matStepLabel>Feladat adatai</ng-template>
+                    <mat-form-field appearance="fill">
+                        <mat-label>Feladat neve (pl.: M1)</mat-label>
+                        <input matInput type="text" formControlName="feladatneve"/>
+                    </mat-form-field>
+                    <br>
+                    <mat-form-field appearance="fill">
+                        <mat-label>Beadás határideje</mat-label>
+                        <input matInput [matDatepicker]="beadashi" formControlName="beadashi"/>
+                        <mat-datepicker-toggle matSuffix [for]="beadashi"></mat-datepicker-toggle>
+                        <mat-datepicker #beadashi></mat-datepicker>
+                    </mat-form-field>
+                    <br>
+                    <mat-form-field appearance="fill">
+                        <mat-label>Utólagos beadás határideje</mat-label>
+                        <input matInput [matDatepicker]="utobeadashi" formControlName="utobeadashi"/>
+                        <mat-datepicker-toggle matSuffix [for]="utobeadashi"></mat-datepicker-toggle>
+                        <mat-datepicker #utobeadashi></mat-datepicker>
+                    </mat-form-field>
+                    <br>
+                    <mat-form-field appearance="fill">
+                        <mat-label>Értékelés határideje</mat-label>
+                        <input matInput [matDatepicker]="ertekeleshi" formControlName="ertekeleshi"/>
+                        <mat-datepicker-toggle matSuffix [for]="ertekeleshi"></mat-datepicker-toggle>
+                        <mat-datepicker #ertekeleshi></mat-datepicker>
+                    </mat-form-field>
+                    <br>
+                    <mat-form-field appearance="fill">
+                        <mat-label>Értékelések száma</mat-label>
+                        <input matInput type="number" formControlName="ertekeleseksz"/>
+                    </mat-form-field>
+                    <br>
+                    <mat-form-field appearance="fill">
+                        <mat-label>És késés esetén?</mat-label>
+                        <input matInput type="number" formControlName="ertekelesekszke"/>
+                    </mat-form-field>
+                    <br>
+                    <button matButton mat-button="filled" matStepperNext>Tovább</button>
+                </form>
+            </mat-step>
+            <mat-step [stepControl]="secondFormGroup">
+                <ng-template matStepLabel>Pontozási szempontok</ng-template>
+                <form [formGroup]="secondFormGroup">
+                <div id="szempontok">
+                    @for (item of szempontok; track $index) 
+                    {
+                        <app-ujszempont></app-ujszempont>
+                    }
+                </div>
+                <div class="pluszgomb" (click)="szphadas()"><h1>+</h1></div>
+                <div>
+                    <button matButton mat-button="filled" matStepperPrevious>Vissza</button>
+                    <button matButton mat-button="filled" matStepperNext>Tovább</button>
+                </div>
+                </form>
+            </mat-step>
+            <mat-step>
+                <ng-template matStepLabel>Ellenőrzés</ng-template>
+
+                <p>Feladat neve: {{ firstFormGroup.get('feladatneve')?.value }}</p>
+                <p>Beadási határidő: {{ firstFormGroup.get('beadashi')?.value | date:'yyyy. MM. dd.' }}</p>
+                <p>Utólagos beadási határidő: {{ firstFormGroup.get('utobeadashi')?.value | date:'yyyy. MM. dd.'}}</p>
+                <p>Értékelés határideje: {{ firstFormGroup.get('ertekeleshi')?.value | date:'yyyy. MM. dd.'}}</p>
+                <p>Értékelések száma: {{ firstFormGroup.get('ertekeleseksz')?.value }}</p>
+                <p>Értékelések száma késői beadás esetén: {{ firstFormGroup.get('ertekelesekszke')?.value }}</p>
+
+                <div>
+                    <button mat-button matStepperPrevious>Vissza</button>
+                    <button mat-button (click)="stepper.reset()">Törölj mindent!</button>
+                    <button mat-button (click)="feladatletrehozasa()">Mentés</button>
+                </div>
+                <p>{{hiba}}</p>
+            </mat-step>
+        </mat-stepper>
+    </div>
+</main>

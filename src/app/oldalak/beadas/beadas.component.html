@@ -1,0 +1,19 @@
+<main>
+    <div class="korlatozoszulo szovegkozep">
+        <mat-card appearance="outlined">
+                <mat-card-content>
+                    <h1>Kurzus neve - Feladat neve</h1>
+                    <p>Megjegyzés helye: loren ipsum</p>
+                    <form [formGroup]="beadashelye">
+                        <mat-form-field>
+                            <mat-label>Linkek (pl.: GitHub repository, FireBase deploy)</mat-label>
+                            <textarea matInput formControlName="ghl"></textarea>
+                        </mat-form-field>
+                        <br>
+                        
+                    </form>
+                    <button matButton mat-button="filled" (click)="beadasletrehozasa()">Beadás</button>
+                </mat-card-content>
+        </mat-card>
+    </div>
+</main>

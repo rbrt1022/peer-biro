@@ -1,0 +1,42 @@
+<header>
+  <mat-sidenav-container>
+    <mat-sidenav #sidenav>
+      <app-oldalmenu [sidenav]="sidenav"></app-oldalmenu>
+    </mat-sidenav>
+    
+    <mat-sidenav-content>
+      <mat-toolbar>
+        
+        <div id="nemnav">
+          @if(bejelentkezve){
+          <button 
+            mat-button id="menugomb"
+            (click)="csukjadBe(sidenav)"
+            class="menu-toggle-button">
+            <mat-icon>menu</mat-icon>
+          </button>}
+          <div id="cim">PeerBíró</div>
+        </div>
+        @if(bejelentkezve){
+        <nav>
+          <ul>
+            <li><a routerLink="/kurzusok">Kurzusok</a></li>
+            <li><a (click)="kijelentkezzel()">Kijelentkezés</a></li>
+            <!--@if(bejelentkezve){
+              <li><a routerLink="/sajatkamera">Kameráid kezelése</a></li>
+            }
+            @if(bejelentkezve){
+              <li><a (click)="kij()">Kijelentkezés</a></li>
+            }
+            @if(!bejelentkezve){
+              <li><a routerLink="/bej">Bejelentkezés</a></li>
+            }-->
+          </ul>
+        </nav>}
+      </mat-toolbar>
+      <router-outlet/>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+</header>
+
