@@ -29,7 +29,6 @@ export class EgyfeladatComponent {
 
   torolje(id: string){
     this.dser.feladatTorles(id).then(() =>{
-      this.dser.lekerFeladatok(this.tser.aktualisKurzus.kurzuskod)
     })
     
   }
