@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, inject, Output, EventEmitter} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatCardModule} from '@angular/material/card';
 import { Kurzus } from '../../../kozos/adatszerkezetek/data';
@@ -6,6 +6,7 @@ import { TarolosService } from '../../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { DataService } from '../../../kozos/service/data/data.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-egykurzus',
@@ -14,10 +15,11 @@ import { DataService } from '../../../kozos/service/data/data.service';
   styleUrl: './egykurzus.component.scss',
 })
 export class EgykurzusComponent {
-
+  private _snackBar = inject(MatSnackBar);
   constructor(protected tser: TarolosService, private rou: Router, protected dser: DataService){}
 
   @Input() kurzus!: Kurzus;
+  @Output() localKT = new EventEmitter<string>();
 
   kurzusra(kurzuskod: string)
   {
@@ -29,7 +31,14 @@ export class EgykurzusComponent {
   }
 
   torolje(id: string){
-    alert("Biztos?")
-    this.dser.kurzusTorles(id);
+    if(confirm("Biztos?")){
+      this.dser.kurzusTorles(id).then(()=>{
+        this.localKT.emit(id)
+        this._snackBar.open("Kurzus sikeresen törölve.", "Zsííííír!")
+      })
+    }
+    else{
+      console.log("Mégsem");
+    }
   }
 }

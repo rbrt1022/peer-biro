@@ -33,6 +33,11 @@ export const routes: Routes = [
         canActivate:[]
     },
     {
+        path: 'ossznevsor',
+        loadComponent: () => import('./oldalak/ossznevsor/ossznevsor.component').then(m => m.OssznevsorComponent),
+        canActivate:[adminGuard]
+    },
+    {
         path: 'ujfeladat',
         loadComponent: () => import('./oldalak/ujfeladat/ujfeladat.component').then(m => m.UjfeladatComponent),
         canActivate:[felhasznaloGuard]

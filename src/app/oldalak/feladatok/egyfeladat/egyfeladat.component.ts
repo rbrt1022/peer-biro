@@ -1,12 +1,13 @@
-import {Component} from '@angular/core';
+import {Component, Input, Output, EventEmitter, inject} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatCardModule} from '@angular/material/card';
 import { Feladat } from '../../../kozos/adatszerkezetek/data';
-import { Input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TarolosService } from '../../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
 import { DataService } from '../../../kozos/service/data/data.service';
+import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-egyfeladat',
@@ -15,9 +16,11 @@ import { DataService } from '../../../kozos/service/data/data.service';
   styleUrl: './egyfeladat.component.scss',
 })
 export class EgyfeladatComponent {
+  private _snackBar = inject(MatSnackBar);
   @Input() feladat!: Feladat;
+  @Output() localKT = new EventEmitter<string>();
 
-  constructor(protected dser: DataService, protected tser: TarolosService){}
+  constructor(protected dser: DataService, protected tser: TarolosService, private rou: Router){}
 
   ngOnInit(){
     console.log(this.feladat.beadashi);
@@ -28,9 +31,16 @@ export class EgyfeladatComponent {
   }
 
   torolje(id: string){
-    this.dser.feladatTorles(id).then(() =>{
-      this.dser.lekerFeladatok(this.tser.aktualisKurzus.kurzuskod)
-    })
+    if(confirm("Biztos?")){
+      this.dser.feladatTorles(id).then(() =>{
+        this.localKT.emit(id)
+        this._snackBar.open("Kurzus sikeresen törölve.", "Zsííííír!")
+      })
+    }
+    else{
+      console.log("Mégsem");
+      
+    }
     
   }
 }

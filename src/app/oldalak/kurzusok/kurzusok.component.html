@@ -16,8 +16,30 @@
         <app-egykurzus></app-egykurzus>
     </mat-expansion-panel>
     </mat-accordion-->
+    @if (this.fhjog == "admin"){
+        <div id="egysor">
+            <!--mat-card appearance="outlined" id="plusz">
+                <mat-card-header>
+                    <mat-card-title>+</mat-card-title>
+                </mat-card-header>
+            </mat-card>
+            <mat-card appearance="outlined" id="hallgatok">
+                <mat-card-header>
+                    <mat-card-title>
+                        <mat-icon fontIcon="contacts"></mat-icon>
+                    </mat-card-title>
+                </mat-card-header>
+            </mat-card-->
+            <div id="plusz" (click)="ujkurzusra()">
+                <mat-icon fontIcon="add_box"></mat-icon>
+            </div>
+            <div id="hallgatok" (click)="ossznevsorra()">
+                <mat-icon fontIcon="contacts"></mat-icon>
+            </div>
+        </div>
+    }
     @for (egyKurzus of kurzusok; track egyKurzus) {
-        <app-egykurzus [kurzus]="egyKurzus"></app-egykurzus>
+        <app-egykurzus (localKT)="this.localtorol(egyKurzus.kurzuskod)" [kurzus]="egyKurzus"></app-egykurzus>
     }
     
     </div>

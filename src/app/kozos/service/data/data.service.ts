@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Firestore, collection, addDoc, doc, setDoc, query,where, getDocs, docData, deleteDoc } from '@angular/fire/firestore';
 import { Felhasznalo } from '../../adatszerkezetek/data';
 import { TarolosService } from '../tarolos/tarolos.service';
-import { getFirestore } from 'firebase/firestore';
+
 
 @Injectable({
   providedIn: 'root'
@@ -212,4 +212,28 @@ export class DataService {
       console.error("Hiba történt a dokumentum törlésekor: ", Error);
     });
   }
+
+  async oktatokLekerese(){
+    const colRef = collection(this.firestore, 'Felhasznalo');
+    let q = query(colRef, where('szerep', '==', 'oktato'));
+    const snapshot = await getDocs(q);
+    let k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push({ id: doc.id, ...doc.data() });
+    });
+    return k;
+  }
+
+  async hallgatokLekerese(){
+    const colRef = collection(this.firestore, 'Felhasznalo');
+    let q = query(colRef, where('szerep', '==', 'hallgato'));
+    const snapshot = await getDocs(q);
+    let k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push({ id: doc.id, ...doc.data() });
+    });
+    return k;
+  }
+
+  felhasznaloTorles(azonosito: string, email: string){}
 }

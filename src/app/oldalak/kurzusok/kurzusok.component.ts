@@ -8,13 +8,16 @@ import { DataService } from '../../kozos/service/data/data.service';
 import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
+import { MatIcon } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
 
 @Component({
   selector: 'app-kurzusok',
   imports: [
     MatExpansionModule,
-    EgykurzusComponent
+    EgykurzusComponent,
+    MatIcon
   ],
   templateUrl: './kurzusok.component.html',
   styleUrl: './kurzusok.component.scss',
@@ -28,7 +31,7 @@ export class KurzusokComponent {
   fhnev: string | undefined
   kurzusok: Kurzus[] = []
 
-  constructor(private auth: Auth, private as: AuthService, private ds: DataService, private tser: TarolosService) {}
+  constructor(private auth: Auth, private as: AuthService, private ds: DataService, private tser: TarolosService, private rou: Router) {}
 
   async ngOnInit(){
     //Felhasználó és szerep/jogkör lekérése
@@ -43,5 +46,23 @@ export class KurzusokComponent {
       this.kurzusok = await this.ds.lekerKurzusok(this.fhnev, this.fhjog);
     }
     
+  }
+
+  localtorol(kkod: string){
+    for (let index = 0; index < this.kurzusok.length; index++) {
+      if (this.kurzusok[index].kurzuskod == kkod) {
+        delete this.kurzusok[index];
+        break;
+      }
+      
+    }
+  }
+
+  ujkurzusra(){
+    this.rou.navigate(["/ujkurzus"])
+  }
+
+  ossznevsorra(){
+    this.rou.navigate(["/ossznevsor"])
   }
 }

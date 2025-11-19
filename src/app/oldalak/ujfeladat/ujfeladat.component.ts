@@ -97,7 +97,7 @@ export class UjfeladatComponent {
     this.egyFeladat.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
     try {
       this.ds.ujFeladat(this.egyFeladat).then(() => {
-      this.rou.navigateByUrl('/kurzusok');
+      this.rou.navigate(['/feladatok'])
       //this.hiba = "Létrejött a kurzus"
     });
     } catch (error) {

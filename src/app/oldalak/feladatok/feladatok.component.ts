@@ -52,4 +52,14 @@ export class FeladatokComponent {
   nevsor(){
     this.rou.navigate(['/nevsor']);
   }
+
+  localtorol(kkod: string){
+    for (let index = 0; index < this.feladatok.length; index++) {
+      if (this.feladatok[index].gid == kkod) {
+        delete this.feladatok[index];
+        break;
+      }
+      
+    }
+  }
 }

@@ -1,6 +1,6 @@
 <main>
     <div class="korlatozoszulo">
-        @if (szerep == "oktato"){
+        @if (szerep == "oktato" || szerep == "admin"){
             <div id="egysor">
                 <!--mat-card appearance="outlined" id="plusz">
                     <mat-card-header>
@@ -24,7 +24,7 @@
         }
         <h1>{{kurzusnev}} ({{kurzuskod}}) kurzus feladatai</h1>
         @for (egyFeladat of feladatok; track egyFeladat) {
-            <app-egyfeladat [feladat]="egyFeladat"></app-egyfeladat>
+            <app-egyfeladat [feladat]="egyFeladat" (localKT)="this.localtorol(egyFeladat.gid)"></app-egyfeladat>
         }
     </div>
 </main>

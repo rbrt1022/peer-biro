@@ -57,7 +57,7 @@ export class UjkurzusComponent {
     .filter(o => o.length > 0);        // kiszűri az üreseket
 
     this.ds.ujKurzus(this.egyKurzus).then(() => {
-      this.rou.navigateByUrl('/kurzusok');
+      this.rou.navigate(['/kurzusok'])
     });
     
   }

@@ -1,0 +1,27 @@
+#egysor{
+    display: flex;
+}
+
+#plusz, #hallgatok{
+    background-color: rgb(149, 215, 174);
+    width: 50%;
+    height: 60px;
+    border-radius: 10px;
+    margin: 2px;
+    text-align: center;
+    transition: all 3s;
+}
+
+#plusz:hover, #hallgatok:hover{
+    background-color: red;
+}
+
+.mat-icon{
+    margin-top: 17.5px;
+    transform: scale(2);
+    color: black
+}
+
+main{
+    padding-bottom: 20px;
+}
