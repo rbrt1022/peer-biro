@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, UserCredential, authState, User } from '@angular/fire/auth';
+import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, UserCredential, authState, User, deleteUser } from '@angular/fire/auth';
 import { Felhasznalo } from '../../adatszerkezetek/data';
 import { Observable } from 'rxjs';
 
@@ -45,25 +45,6 @@ export class AuthService {
     localStorage.setItem('bejelentkezve', bejelentkezveE ? 'true' : 'false');
   }
 
-  /*azonosito!: string | undefined;
-
-  fhlekeres(): string | undefined
-  {
-    authState(this.auth).subscribe(fh => {
-    if (fh) {
-      console.log("Felhasználó:", fh.email);
-      this.azonosito = fh.email?.split('@')[0];
-      console.log(this.azonosito)
-      return this.azonosito
-    } else {
-      console.log("Nincs bejelentkezve");
-      return undefined
-    }
-    }).then{;
-    //console.log("Azonosítás van: "+this.azonosito)
-    
-  }*/
-
   fhnevlekeres(): string | undefined{
     //console.log(this.bejelentkezettFelhasznalo);
     //return this.bejelentkezettFelhasznalo;
@@ -71,5 +52,10 @@ export class AuthService {
     
     return this.fhn
 
+  }
+
+  fhtorol(fh: User){
+    return deleteUser(fh)
+    
   }
 }

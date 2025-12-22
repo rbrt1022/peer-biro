@@ -12,13 +12,11 @@
         <mat-tab label="Oktatók">
             <mat-list>
                 @for (item of this.oktatok; track $index) {
-                    <mat-list-item>{{item.azonosito}} - {{item.neptunkod}}</mat-list-item>
-                    <button matMiniFab aria-label="Szereksztés" class="szerk">
-                        <mat-icon>edit</mat-icon>
-                    </button>
-                    <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(item.azonosito)">
-                        <mat-icon>delete</mat-icon>
-                    </button>
+                    <mat-list-item>{{item.azonosito}} - {{item.neptunkod}}
+                        <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(item.azonosito)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </mat-list-item>
                     <mat-divider></mat-divider>
                 }
             </mat-list>

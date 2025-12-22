@@ -4,6 +4,7 @@ import { MatList, MatListItem, MatDivider } from '@angular/material/list';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
 import { MatIcon } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-ossznevsor',
@@ -18,12 +19,10 @@ import { MatIcon } from '@angular/material/icon';
   styleUrl: './ossznevsor.component.scss'
 })
 export class OssznevsorComponent {
-  constructor(private dser: DataService){}
+  constructor(private dser: DataService, private rou: Router){}
 
   protected oktatok: Felhasznalo[] = []
   protected hallgatok: Felhasznalo[] = []
-  
-  private email = "";
 
   async ngOnInit(){
     this.oktatok = await this.dser.oktatokLekerese()
@@ -31,13 +30,10 @@ export class OssznevsorComponent {
   }
 
   torolje(azonosito?: string){
-    if (/^[h]\d{6}$/.test(azonosito!)) {
-      console.log("Hallgató, h-s");
-      this.email = azonosito + "@stud.u-szeged.hu";
-    } else {
-      console.error("Oktato, infes");
-      this.email = azonosito + "@inf.u-szeged.hu";
+    if (azonosito) {
+      this.dser.felhasznaloTorles(azonosito).then(() => {
+        this.rou.navigate(['/ossznevsor'])
+      })
     }
-    //this.dser.felhasznaloTorles(azonosito, this.email)
   }
 }

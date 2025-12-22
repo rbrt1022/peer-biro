@@ -21,8 +21,8 @@ export class DataService {
 
   async addUser(data: any) {
     try {
-      const col = collection(this.firestore, 'Felhasznalo'); // "users" kollekció
-      const docRef = await addDoc(col, data);         // dokumentum létrehozása
+      const col = collection(this.firestore, 'Felhasznalo'); 
+      const docRef = await addDoc(col, data);       
       console.log('Felhasználó mentve, ID:', docRef.id);
     } catch (e) {
       console.error('Hiba adatfeltöltéskor:', e);
@@ -104,11 +104,20 @@ export class DataService {
       fh.push({ id: doc.id, ...doc.data() });
     });
     //console.log("Felhasznalonev:", fh[0].azonosito);
-    this.felh.azonosito = fh[0].azonosito;
-    this.felh.neptunkod = fh[0].neptunkod;
-    this.felh.szerep = fh[0].szerep;
-    console.log("Ő az: "+this.felh.szerep)
-    return this.felh.szerep
+    try{
+      this.felh.azonosito = fh[0].azonosito;
+      this.felh.neptunkod = fh[0].neptunkod;
+      this.felh.szerep = fh[0].szerep;
+      console.log("Ő az: "+this.felh.szerep)
+      return this.felh.szerep
+    }
+    catch(e){
+      console.log("Semmi");
+      return "torolt"
+    }
+
+    
+    
   }
 
   async lekerKurzusok(azonosito: string, szerep: string) {
@@ -235,5 +244,24 @@ export class DataService {
     return k;
   }
 
-  felhasznaloTorles(azonosito: string, email: string){}
+  async felhasznaloTorles(azonosito: string){
+    //Lekérés először - nem ismerjük még a GID-et
+    let gid = ''
+    const colRef = collection(this.firestore, 'Felhasznalo');
+    let q = query(colRef, where('azonosito', '==', azonosito));
+    const snapshot = await getDocs(q);
+
+    snapshot.forEach(doc => {
+      gid = doc.id;
+    })
+
+    const fhDoc = doc(this.firestore, `Felhasznalo/${gid}`);
+    try {
+      await deleteDoc(fhDoc);
+      console.log('Kamera sikeresen törölve');
+    } catch (error) {
+      console.error('Hiba történt a kamera törlésekor:', error);
+      throw error;
+    }
+  }
 }

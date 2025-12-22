@@ -3,7 +3,7 @@ import { Timestamp } from "firebase/firestore";
 export interface Felhasznalo {
     azonosito: string | undefined;
     neptunkod: string;
-    szerep: 'hallgato' | 'oktato' | 'admin';
+    szerep: 'hallgato' | 'oktato' | 'admin' | 'torolt';
 }
 
 export interface Kurzus {

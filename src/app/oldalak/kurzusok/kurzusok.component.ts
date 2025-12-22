@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { EgykurzusComponent } from './egykurzus/egykurzus.component';
-import { Auth } from "@angular/fire/auth";
+import { Auth, User, user } from "@angular/fire/auth";
 import { authState } from '@angular/fire/auth';
 import { AuthService } from '../../kozos/service/auth/auth.service';
 import { DataService } from '../../kozos/service/data/data.service';
@@ -10,6 +10,8 @@ import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { firstValueFrom } from 'rxjs';
 
 
 @Component({
@@ -17,16 +19,15 @@ import { Router } from '@angular/router';
   imports: [
     MatExpansionModule,
     EgykurzusComponent,
-    MatIcon
-  ],
+    MatIcon,
+    MatButtonModule
+],
   templateUrl: './kurzusok.component.html',
   styleUrl: './kurzusok.component.scss',
-  //changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true
 })
 export class KurzusokComponent {
-  //readonly panelOpenState = signal(true);
-  fhjog!: "admin" | "oktato" | "hallgato"
+  fhjog!: "admin" | "oktato" | "hallgato" | "torolt"
   //fh!: Felhasznalo
   fhnev: string | undefined
   kurzusok: Kurzus[] = []
@@ -39,13 +40,15 @@ export class KurzusokComponent {
     if (this.fhnev != undefined) {
       this.fhjog = await this.ds.lekerFelhasznaloSzerep(this.fhnev);
     }
+    /*if(this.fhjog == 'torolt'){
+      this.rou.navigate(["/bipbup"])
+    }*/
     this.tser.szerep = this.fhjog
     
     //Kurzusok lekérése
     if (this.fhnev != undefined) {
       this.kurzusok = await this.ds.lekerKurzusok(this.fhnev, this.fhjog);
     }
-    
   }
 
   localtorol(kkod: string){
@@ -54,7 +57,6 @@ export class KurzusokComponent {
         delete this.kurzusok[index];
         break;
       }
-      
     }
   }
 
@@ -64,5 +66,15 @@ export class KurzusokComponent {
 
   ossznevsorra(){
     this.rou.navigate(["/ossznevsor"])
+  }
+
+  async fht(){
+    const fh = await firstValueFrom(this.as.kiVagyTe())
+    if (fh) {
+      this.as.fhtorol(fh).then(() => {
+        this.rou.navigate(["/bejelentkezes"])
+      })
+    }
+    
   }
 }

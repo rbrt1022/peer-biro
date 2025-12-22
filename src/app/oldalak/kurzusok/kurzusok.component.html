@@ -1,21 +1,6 @@
+@if (this.fhjog != 'torolt') {
 <main>
     <div class="korlatozoszulo">
-    <!--<mat-accordion>
-    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)">
-        <mat-expansion-panel-header>
-        <mat-panel-title> Oktatói kurzusok </mat-panel-title>
-        </mat-expansion-panel-header>
-        <app-egykurzus></app-egykurzus>
-    </mat-expansion-panel>
-    </mat-accordion>
-    <mat-accordion>
-    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)">
-        <mat-expansion-panel-header>
-        <mat-panel-title> Hallgatói kurzusok </mat-panel-title>
-        </mat-expansion-panel-header>
-        <app-egykurzus></app-egykurzus>
-    </mat-expansion-panel>
-    </mat-accordion-->
     @if (this.fhjog == "admin"){
         <div id="egysor">
             <!--mat-card appearance="outlined" id="plusz">
@@ -41,6 +26,14 @@
     @for (egyKurzus of kurzusok; track egyKurzus) {
         <app-egykurzus (localKT)="this.localtorol(egyKurzus.kurzuskod)" [kurzus]="egyKurzus"></app-egykurzus>
     }
-    
     </div>
 </main>
+}
+@if (this.fhjog == 'torolt') {
+<main>
+    <div class="kozepre">
+        <h1>A rendszerben nem találhatóak az adataid.</h1>
+        <button mat-button (click)="fht()">Értettem</button>
+    </div>
+</main>
+}
