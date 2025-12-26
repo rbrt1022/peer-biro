@@ -22,7 +22,6 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 :root {
   @include mat.toolbar-overrides((
     container-background-color: rgb(115, 149, 111),
-    
     container-text-color: rgb(149, 215, 174),
   ));
 

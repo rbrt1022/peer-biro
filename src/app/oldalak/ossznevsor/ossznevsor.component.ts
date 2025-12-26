@@ -30,10 +30,12 @@ export class OssznevsorComponent {
   }
 
   torolje(azonosito?: string){
-    if (azonosito) {
-      this.dser.felhasznaloTorles(azonosito).then(() => {
-        this.rou.navigate(['/ossznevsor'])
-      })
+    if(confirm("Biztosan törölni szeretnéd "+azonosito+" felhasználót?")){
+      if (azonosito) {
+        this.dser.felhasznaloTorles(azonosito).then(() => {
+          this.rou.navigateByUrl('/ossznevsor')
+        })
+      }
     }
   }
 }

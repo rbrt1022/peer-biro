@@ -44,7 +44,6 @@ export class AppComponent {
   kijelentkezzel(){
     this.au.kijelentkez().then(ez => {
       localStorage.setItem('bejelentkezve', 'false');
-      //localStorage.removeItem('fhn')
     })
   }
 

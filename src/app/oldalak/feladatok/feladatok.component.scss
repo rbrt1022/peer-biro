@@ -25,11 +25,13 @@
     border-radius: 10px;
     margin: 2px;
     text-align: center;
-    transition: all 3s;
+    transition: all 1s;
+    
 }
 
 #plusz:hover, #hallgatok:hover{
     background-color: red;
+    cursor: pointer;
 }
 
 .mat-icon{

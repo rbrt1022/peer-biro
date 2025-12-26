@@ -72,7 +72,8 @@ export class KurzusokComponent {
     const fh = await firstValueFrom(this.as.kiVagyTe())
     if (fh) {
       this.as.fhtorol(fh).then(() => {
-        this.rou.navigate(["/bejelentkezes"])
+        localStorage.setItem('bejelentkezve', 'false');
+        window.location.href = "/bejelentkezes";
       })
     }
     

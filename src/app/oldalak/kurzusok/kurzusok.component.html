@@ -3,18 +3,6 @@
     <div class="korlatozoszulo">
     @if (this.fhjog == "admin"){
         <div id="egysor">
-            <!--mat-card appearance="outlined" id="plusz">
-                <mat-card-header>
-                    <mat-card-title>+</mat-card-title>
-                </mat-card-header>
-            </mat-card>
-            <mat-card appearance="outlined" id="hallgatok">
-                <mat-card-header>
-                    <mat-card-title>
-                        <mat-icon fontIcon="contacts"></mat-icon>
-                    </mat-card-title>
-                </mat-card-header>
-            </mat-card-->
             <div id="plusz" (click)="ujkurzusra()">
                 <mat-icon fontIcon="add_box"></mat-icon>
             </div>
@@ -31,7 +19,7 @@
 }
 @if (this.fhjog == 'torolt') {
 <main>
-    <div class="kozepre">
+    <div class="szovegkozep">
         <h1>A rendszerben nem találhatóak az adataid.</h1>
         <button mat-button (click)="fht()">Értettem</button>
     </div>

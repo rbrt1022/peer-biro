@@ -4,7 +4,11 @@
         <mat-tab label="Hallgatók">
             <mat-list>
                 @for (item of this.hallgatok; track $index) {
-                    <mat-list-item>{{item.azonosito}} - {{item.neptunkod}}</mat-list-item>
+                    <mat-list-item>{{item.azonosito}} - {{item.neptunkod}}
+                        <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(item.azonosito)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </mat-list-item>
                     <mat-divider></mat-divider>
                 }
             </mat-list>
