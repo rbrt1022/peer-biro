@@ -3,7 +3,7 @@ import { EgyfeladatComponent } from "./egyfeladat/egyfeladat.component";
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
-import { Feladat } from '../../kozos/adatszerkezetek/data';
+import { Feladat, Felhasznalo } from '../../kozos/adatszerkezetek/data';
 //import { MatCard, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
@@ -25,10 +25,15 @@ import { take, firstValueFrom } from 'rxjs';
 })
 export class FeladatokComponent {
   feladatok: Feladat[] = []
-  szerep = ""
+  //szerep = ""
   /*kurzusnev = "";
   kurzuskod = "";*/
   ezKurzus!: Kurzus | undefined;
+  ezFelhasznalo: Felhasznalo | undefined = {
+    azonosito: "",
+    neptunkod: "",
+    szerep: "hallgato"
+  }
 
   constructor(
     private tser: TarolosService, 
@@ -47,10 +52,13 @@ export class FeladatokComponent {
     
     this.kurzuskod = this.tser.kurzuskod + "";
     this.kurzusnev = this.tser.kurzusnev + "";*/
-    this.szerep = this.tser.szerep + "" //Stringre kényszerítés
+    //this.szerep = this.tser.szerep + "" //Stringre kényszerítés
     this.tser.aktualisKurzus$
           .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
           .subscribe(adat => this.ezKurzus = adat);
+    this.tser.felhasznalo$
+          .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
+          .subscribe(adat => this.ezFelhasznalo = adat);
     
     //this.ezKurzus = await firstValueFrom(this.tser.aktualisKurzus$);
     console.log(this.ezKurzus?.kurzuskod)

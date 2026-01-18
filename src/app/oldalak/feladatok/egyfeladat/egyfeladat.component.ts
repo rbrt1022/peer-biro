@@ -19,6 +19,7 @@ export class EgyfeladatComponent {
   private _snackBar = inject(MatSnackBar);
   @Input() feladat!: Feladat;
   @Output() localKT = new EventEmitter<string>();
+  @Input() fhjog!: "admin" | "oktato" | "hallgato" | "torolt";
 
   constructor(protected dser: DataService, protected tser: TarolosService, private rou: Router){}
 

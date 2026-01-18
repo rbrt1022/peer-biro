@@ -4,7 +4,7 @@
     <mat-card-title>{{kurzus.nev}}</mat-card-title>
     <mat-card-subtitle>{{kurzus.kurzuskod}}</mat-card-subtitle>
   </mat-card-header>
-  @if (tser.szerep == "admin") {
+  @if (this.fhjog == "admin") {
       <button matMiniFab aria-label="Szereksztés" class="szerk">
         <mat-icon>edit</mat-icon>
       </button>

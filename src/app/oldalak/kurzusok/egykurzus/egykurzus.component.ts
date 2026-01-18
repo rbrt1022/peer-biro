@@ -16,10 +16,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 })
 export class EgykurzusComponent {
   private _snackBar = inject(MatSnackBar);
-  constructor(protected tser: TarolosService, private rou: Router, protected dser: DataService){}
+  constructor(protected tser: TarolosService, private rou: Router, protected dser: DataService){
+  }
 
   @Input() kurzus!: Kurzus;
   @Output() localKT = new EventEmitter<string>();
+  @Input() fhjog!: "admin" | "oktato" | "hallgato" | "torolt";
 
   kurzusra(kurzuskod: string)
   {
