@@ -13,6 +13,8 @@ import { DatePipe } from '@angular/common'; //Beépített cucc
 import { DataService } from '../../kozos/service/data/data.service';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
+import { take } from 'rxjs';
+import { Kurzus } from '../../kozos/adatszerkezetek/data';
 
 
 
@@ -39,6 +41,7 @@ export class UjfeladatComponent {
   constructor(private ds: DataService, private tser: TarolosService, private rou: Router){}
 
   kurzusnev = ""
+  ezKurzus!: Kurzus | undefined;
 
   egyFeladat: Partial<Feladat> = {
     nev: "",
@@ -55,15 +58,15 @@ export class UjfeladatComponent {
   hiba = "";
 
   ngOnInit(){
-    if (this.tser.kurzuskod === undefined)
+    /*if (this.tser.setAktualisKurzus === undefined)
     {
       this.rou.navigateByUrl('/kurzusok');
     }
     else{
       this.kurzusnev = this.tser.kurzusnev + ""
       this.egyFeladat.kurzuskod = this.tser.kurzuskod
-    }
-    
+    }*/
+    this.tser.aktualisKurzus$.pipe(take(1)).subscribe(adat => this.ezKurzus = adat)
   }
   
   private _formBuilder = inject(FormBuilder);

@@ -1,7 +1,7 @@
-@if (this.fhjog != 'torolt') {
+@if (this.ezFelhasznalo?.szerep != undefined) {
 <main>
     <div class="korlatozoszulo">
-    @if (this.fhjog == "admin"){
+    @if (this.ezFelhasznalo?.szerep == "admin"){
         <div id="egysor">
             <div id="plusz" (click)="ujkurzusra()">
                 <mat-icon fontIcon="add_box"></mat-icon>
@@ -17,7 +17,7 @@
     </div>
 </main>
 }
-@if (this.fhjog == 'torolt') {
+@if (this.ezFelhasznalo?.szerep == undefined) {
 <main>
     <div class="szovegkozep">
         <h1>A rendszerben nem találhatóak az adataid.</h1>

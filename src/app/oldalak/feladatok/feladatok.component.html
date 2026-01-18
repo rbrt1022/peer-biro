@@ -10,7 +10,7 @@
                 </div>
             </div>
         }
-        <h1>{{kurzusnev}} ({{kurzuskod}}) kurzus feladatai</h1>
+        <h1>{{this.ezKurzus?.nev}} ({{this.ezKurzus?.kurzuskod}}) kurzus feladatai</h1>
         @for (egyFeladat of feladatok; track egyFeladat) {
             <app-egyfeladat [feladat]="egyFeladat" (localKT)="this.localtorol(egyFeladat.gid)"></app-egyfeladat>
         }

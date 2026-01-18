@@ -19,7 +19,7 @@ export class DataService {
 
   fhjog: "admin" | "oktato" | "hallgato" = "hallgato"
 
-  async addUser(data: any) {
+  async ujFelhasznalo(data: any) {
     try {
       const col = collection(this.firestore, 'Felhasznalo'); 
       const docRef = await addDoc(col, data);       
@@ -120,6 +120,20 @@ export class DataService {
     
   }
 
+  async lekerFelhasznalo(azonosito: string) {
+    
+    const colRef = collection(this.firestore, 'Felhasznalo'); 
+    const q = query(colRef, where('azonosito', '==', azonosito));
+
+    const snapshot = await getDocs(q);
+
+    const fh: any[] = [];
+    snapshot.forEach(doc => {
+      fh.push({ id: doc.id, ...doc.data() });
+    });
+    this.tser.setFelhasznalo(fh[0]);
+  }
+
   async lekerKurzusok(azonosito: string, szerep: string) {
     let q;
     console.log("Kurzuslekérésnél az azonosító: "+azonosito)
@@ -151,10 +165,10 @@ export class DataService {
 
   async lekerFeladatok(kurzuskod: string) {
     let q;
-    console.log("Kurzuslekérésnél az azonosító: "+this.tser.felhasznalonev)
-    console.log("Kurzuslekérésnél a szerep: "+this.tser.szerep)
+    //console.log("Kurzuslekérésnél az azonosító: "+this.tser.felhasznalo$)
+    //console.log("Kurzuslekérésnél a szerep: "+this.tser.szerep$)
     const colRef = collection(this.firestore, 'Feladat');
-    q = query(colRef, where('kurzuskod', '==', this.tser.kurzuskod));
+    q = query(colRef, where('kurzuskod', '==', kurzuskod));
     
     const snapshot = await getDocs(q);
     

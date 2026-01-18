@@ -11,7 +11,7 @@ import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, take } from 'rxjs';
 
 
 @Component({
@@ -27,27 +27,41 @@ import { firstValueFrom } from 'rxjs';
   standalone: true
 })
 export class KurzusokComponent {
-  fhjog!: "admin" | "oktato" | "hallgato" | "torolt"
-  //fh!: Felhasznalo
-  fhnev: string | undefined
+  //fhjog!: "admin" | "oktato" | "hallgato" | "torolt"
+  ezFelhasznalo: Felhasznalo | undefined = {
+    azonosito: "",
+    neptunkod: "",
+    szerep: "hallgato"
+  }
+  //fhnev: string | undefined
   kurzusok: Kurzus[] = []
+
 
   constructor(private auth: Auth, private as: AuthService, private ds: DataService, private tser: TarolosService, private rou: Router) {}
 
   async ngOnInit(){
     //Felhasználó és szerep/jogkör lekérése
-    this.fhnev = this.as.fhnevlekeres()
-    if (this.fhnev != undefined) {
+    //this.fhnev = this.as.fhnevlekeres()
+    await this.ds.lekerFelhasznalo(this.as.fhnevlekeres()+"").then(() => {
+      this.tser.felhasznalo$
+              .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
+              .subscribe(adat => this.ezFelhasznalo = adat);
+    });
+    /*if (this.fhnev != undefined) {
       this.fhjog = await this.ds.lekerFelhasznaloSzerep(this.fhnev);
     }
     /*if(this.fhjog == 'torolt'){
       this.rou.navigate(["/bipbup"])
-    }*/
-    this.tser.szerep = this.fhjog
+    }
+    this.tser.szerep = this.fhjog*/
+    
+
+    console.log(this.ezFelhasznalo);
+    
     
     //Kurzusok lekérése
-    if (this.fhnev != undefined) {
-      this.kurzusok = await this.ds.lekerKurzusok(this.fhnev, this.fhjog);
+    if (this.ezFelhasznalo?.azonosito != undefined) {
+      this.kurzusok = await this.ds.lekerKurzusok(this.ezFelhasznalo.azonosito, this.ezFelhasznalo.szerep);
     }
   }
 

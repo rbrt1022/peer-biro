@@ -77,9 +77,9 @@ export class RegisztracioComponent {
         neptunkod: this.regForm.value.neptun
       };
 
-      await this.ds.addUser(userData);
+      await this.ds.ujFelhasznalo(userData);
       localStorage.setItem('bejelentkezve', 'true')
-      localStorage.setItem("fhn",String(this.regForm.value.azonosito))
+      //localStorage.setItem("fhn",String(this.regForm.value.azonosito))
       window.location.href = "/kurzusok"
     } catch (err) {
       console.error('Hiba regisztrációnál:', err);

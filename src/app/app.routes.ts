@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { publicGuard, felhasznaloGuard, adminGuard } from './kozos/guard/felhasznalo/felhasznalo.guard';
+import { kurzusGuard } from './kozos/guard/vaneadat/vaneadat.guard';
 
 export const routes: Routes = [
     {
@@ -10,7 +11,7 @@ export const routes: Routes = [
     {
         path: 'feladatok',
         loadComponent: () => import('./oldalak/feladatok/feladatok.component').then(m => m.FeladatokComponent),
-        canActivate:[felhasznaloGuard]
+        canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
         path: 'regisztracio',
@@ -30,7 +31,7 @@ export const routes: Routes = [
     {
         path: 'nevsor',
         loadComponent: () => import('./oldalak/nevsor/nevsor.component').then(m => m.NevsorComponent),
-        canActivate:[]
+        canActivate:[kurzusGuard]
     },
     {
         path: 'ossznevsor',
@@ -40,17 +41,17 @@ export const routes: Routes = [
     {
         path: 'ujfeladat',
         loadComponent: () => import('./oldalak/ujfeladat/ujfeladat.component').then(m => m.UjfeladatComponent),
-        canActivate:[felhasznaloGuard]
+        canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
         path: 'beadas',
         loadComponent: () => import('./oldalak/beadas/beadas.component').then(m => m.BeadasComponent),
-        canActivate:[felhasznaloGuard]
+        canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
         path: 'ertekeles',
         loadComponent: () => import('./oldalak/ertekeles/ertekeles.component').then(m => m.ErtekelesComponent),
-        canActivate:[felhasznaloGuard]
+        canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
         path: '',

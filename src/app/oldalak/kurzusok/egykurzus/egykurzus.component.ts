@@ -23,9 +23,10 @@ export class EgykurzusComponent {
 
   kurzusra(kurzuskod: string)
   {
-    this.tser.kurzuskod = kurzuskod;
+    /*this.tser.kurzuskod = kurzuskod;
     this.tser.kurzusnev = this.kurzus.nev;
-    this.tser.aktualisKurzus = this.kurzus;
+    this.tser.aktualisKurzus = this.kurzus;*/
+    this.tser.setAktualisKurzus(this.kurzus)
     console.log(kurzuskod)
     this.rou.navigateByUrl("/feladatok")
   }

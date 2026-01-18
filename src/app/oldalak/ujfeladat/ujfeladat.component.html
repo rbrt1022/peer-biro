@@ -1,6 +1,6 @@
 <main>
     <div class="korlatozoszulo szovegkozep">
-        <h1>Új feladat létrehozása a {{kurzusnev}} @if(this.egyFeladat.kurzuskod !== undefined){({{this.egyFeladat.kurzuskod}})} kurzuson</h1>
+        <h1>Új feladat létrehozása a {{this.ezKurzus?.nev}} @if(this.egyFeladat.kurzuskod !== undefined){({{this.ezKurzus?.kurzuskod}})} kurzuson</h1>
         <mat-stepper  #stepper>
             <mat-step [stepControl]="firstFormGroup">
                 <form [formGroup]="firstFormGroup">
