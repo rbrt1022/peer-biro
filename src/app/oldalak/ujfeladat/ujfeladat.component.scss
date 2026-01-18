@@ -1,4 +1,4 @@
-.pluszgomb{
+/*.pluszgomb{
     background-color: rgb(149, 215, 174);
     padding: 0 10px 0 10px;
     width: 60vw;
@@ -9,4 +9,10 @@
 
 .pluszgomb:hover{
     background-color: red;
+}*/
+
+#osszehasonlito{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
 }

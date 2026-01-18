@@ -5,7 +5,7 @@
     <mat-card-subtitle>{{kurzus.kurzuskod}}</mat-card-subtitle>
   </mat-card-header>
   @if (this.fhjog == "admin") {
-      <button matMiniFab aria-label="Szereksztés" class="szerk">
+      <button matMiniFab aria-label="Szereksztés" class="szerk" (click)="szerkessze()">
         <mat-icon>edit</mat-icon>
       </button>
       <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(kurzus.kurzuskod)">

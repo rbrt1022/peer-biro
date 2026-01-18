@@ -54,6 +54,16 @@ export const routes: Routes = [
         canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
+        path: 'kurzusszerkesztes',
+        loadComponent: () => import('./oldalak/kurzusszerkesztes/kurzusszerkesztes.component').then(m => m.KurzusszerkesztesComponent),
+        canActivate:[adminGuard, kurzusGuard]
+    },
+    {
+        path: 'feladatszerkesztes',
+        loadComponent: () => import('./oldalak/feladatszerkesztes/feladatszerkesztes.component').then(m => m.FeladatszerkesztesComponent),
+        canActivate:[felhasznaloGuard, kurzusGuard]
+    },
+    {
         path: '',
         redirectTo: 'kurzusok',
         pathMatch: 'full'

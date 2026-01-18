@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, addDoc, doc, setDoc, query,where, getDocs, docData, deleteDoc } from '@angular/fire/firestore';
-import { Felhasznalo } from '../../adatszerkezetek/data';
+import { Firestore, collection, addDoc, doc, setDoc, query,where, getDocs, docData, deleteDoc, updateDoc } from '@angular/fire/firestore';
+import { Feladat, Felhasznalo, Kurzus } from '../../adatszerkezetek/data';
 import { TarolosService } from '../tarolos/tarolos.service';
 
 
@@ -277,5 +277,36 @@ export class DataService {
       console.error('Hiba történt a kamera törlésekor:', error);
       throw error;
     }
+  }
+
+  async kurzusModositas(regiAdatok: Kurzus, ujAdatok: Kurzus){
+    const colRef = collection(this.firestore, 'Kurzus');
+    let q = query(colRef, where('kurzuskod', '==', regiAdatok.kurzuskod));
+    const snapshot = await getDocs(q);
+    let k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push(doc.id)
+    });
+    const egyID = k[0];
+    
+    const docRef = doc(this.firestore, `Kurzus/${egyID}`);
+    await updateDoc(docRef, {
+      nev: ujAdatok.nev,
+      kurzuskod: ujAdatok.kurzuskod,
+      oktatok: ujAdatok.oktatok
+    });
+  }
+
+  async feladatModositas(regiAdatok: Feladat, ujAdatok: Feladat){
+    const docRef = doc(this.firestore, `Feladat/${regiAdatok.gid}`);
+    await updateDoc(docRef, {
+      nev: ujAdatok.nev,
+      beadashi: ujAdatok.beadashi,
+      utolagosbeadashi: ujAdatok.utolagosbeadashi,
+      ertekeleshi: ujAdatok.ertekeleshi,
+      ertekelnikell: ujAdatok.ertekelnikell,
+      kesvebeadvaertekelni: ujAdatok.kesvebeadvaertekelni,
+      szempontok: ujAdatok.szempontok
+    });
   }
 }

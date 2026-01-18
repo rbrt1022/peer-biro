@@ -4,7 +4,7 @@
     <mat-card-subtitle>Határidő: {{feladat.beadashi | date:'yyyy.MM.dd hh:mm'}}</mat-card-subtitle>
   </mat-card-header>
   @if (this.fhjog == "admin" || this.fhjog == "oktato") {
-      <button matMiniFab aria-label="Szereksztés" class="szerk">
+      <button matMiniFab aria-label="Szereksztés" class="szerk" (click)="szerkessze()">
         <mat-icon>edit</mat-icon>
       </button>
       <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(feladat.gid)">

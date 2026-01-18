@@ -14,7 +14,7 @@
                         <input matInput type="text" formControlName="kurzuskod"/>
                     </mat-form-field>
                     <br>
-                    <button matButton mat-button="filled" matStepperNext>Tovább</button>
+                    <button matButton mat-button matStepperNext>Tovább</button>
                 </form>
             </mat-step>
             <mat-step [stepControl]="secondFormGroup">
@@ -25,27 +25,40 @@
                     <mat-label>Oktatók</mat-label>
                     <input matInput formControlName="oktatok">
                 </mat-form-field>
-                
-                <!--br>
-                <mat-form-field>
-                    <mat-label>Hallgatók (hxxxxxx)</mat-label>
-                    <textarea matInput></textarea>
-                </mat-form-field-->
                 <div>
-                    <button matButton mat-button="filled" matStepperPrevious>Vissza</button>
-                    <button matButton mat-button="filled" matStepperNext>Tovább</button>
+                    <button matButton mat-button matStepperPrevious>Vissza</button>
+                    <button matButton mat-button matStepperNext>Tovább</button>
                 </div>
                 </form>
             </mat-step>
             <mat-step>
                 <ng-template matStepLabel>Ellenőrzés</ng-template>
-                <p>Kurzus neve: {{ firstFormGroup.get('kurzusnev')?.value }}</p>
-                <p>Kurzuskód: {{ firstFormGroup.get('kurzuskod')?.value }}</p>
-                <p>Oktatók azonosítói: {{ secondFormGroup.get('oktatok')?.value }}</p>
+                <div id="osszehasonlito">
+                    @if (szerkmod) {
+                    <div>
+                        <h3>Kurzus eddigi adatai:</h3>
+                        <p>Kurzus neve: {{ ezKurzus.nev }}</p>
+                        <p>Kurzuskód: {{ ezKurzus.kurzuskod }}</p>
+                        <p>Oktatók azonosítói: {{ ezKurzus.oktatok!.join('; ') }}</p>
+                    </div>
+                    }
+                    <div>
+                        <h3>Kurzus új adatai:</h3>
+                        <p>Kurzus neve: {{ firstFormGroup.get('kurzusnev')?.value }}</p>
+                        <p>Kurzuskód: {{ firstFormGroup.get('kurzuskod')?.value }}</p>
+                        <p>Oktatók azonosítói: {{ secondFormGroup.get('oktatok')?.value }}</p>
+                    </div>
+                </div>
+                
                 <div>
-                <button matButton mat-button="filled" matStepperPrevious>Vissza</button>
-                <button matButton mat-button="filled" (click)="stepper.reset()">Törölj mindent!</button>
-                <button matButton mat-button="filled" (click)="kurzusletrehozasa()">Mentés</button>
+                    <button matButton mat-button matStepperPrevious>Vissza</button>
+                    <button matButton mat-button (click)="stepper.reset()">Törölj mindent!</button>
+                    @if (!szerkmod) {
+                    <button matButton mat-button (click)="kurzusletrehozasa()">Létrehozás</button>
+                    }
+                    @if (szerkmod) {
+                    <button matButton mat-button (click)="kurzusmodositasa()">Módosítás</button>
+                    }
                 </div>
             </mat-step>
         </mat-stepper>

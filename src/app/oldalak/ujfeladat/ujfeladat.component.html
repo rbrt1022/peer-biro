@@ -1,6 +1,6 @@
 <main>
     <div class="korlatozoszulo szovegkozep">
-        <h1>Új feladat létrehozása a {{this.ezKurzus?.nev}} @if(this.egyFeladat.kurzuskod !== undefined){({{this.ezKurzus?.kurzuskod}})} kurzuson</h1>
+        <h1>Új feladat létrehozása a {{this.ezKurzus?.nev}} @if(this.ezFeladat!.kurzuskod !== undefined){({{this.ezKurzus?.kurzuskod}})} kurzuson</h1>
         <mat-stepper  #stepper>
             <mat-step [stepControl]="firstFormGroup">
                 <form [formGroup]="firstFormGroup">
@@ -44,7 +44,7 @@
                     <button matButton mat-button="filled" matStepperNext>Tovább</button>
                 </form>
             </mat-step>
-            <mat-step [stepControl]="secondFormGroup">
+            <!--<mat-step [stepControl]="secondFormGroup">
                 <ng-template matStepLabel>Pontozási szempontok</ng-template>
                 <form [formGroup]="secondFormGroup">
                 <div id="szempontok">
@@ -59,21 +59,40 @@
                     <button matButton mat-button="filled" matStepperNext>Tovább</button>
                 </div>
                 </form>
-            </mat-step>
+            </mat-step>-->
             <mat-step>
                 <ng-template matStepLabel>Ellenőrzés</ng-template>
-
-                <p>Feladat neve: {{ firstFormGroup.get('feladatneve')?.value }}</p>
-                <p>Beadási határidő: {{ firstFormGroup.get('beadashi')?.value | date:'yyyy. MM. dd.' }}</p>
-                <p>Utólagos beadási határidő: {{ firstFormGroup.get('utobeadashi')?.value | date:'yyyy. MM. dd.'}}</p>
-                <p>Értékelés határideje: {{ firstFormGroup.get('ertekeleshi')?.value | date:'yyyy. MM. dd.'}}</p>
-                <p>Értékelések száma: {{ firstFormGroup.get('ertekeleseksz')?.value }}</p>
-                <p>Értékelések száma késői beadás esetén: {{ firstFormGroup.get('ertekelesekszke')?.value }}</p>
-
+                <div id="osszehasonlito">
+                    @if (szerkmod) {
+                    <div>
+                        <h3>Feladat eddigi adatai:</h3>
+                        <p>Feladat neve: {{ ezFeladat!.nev }}</p>
+                        <p>Beadási határidő: {{ ezFeladat!.beadashi | date:'yyyy. MM. dd.' }}</p>
+                        <p>Utólagos beadási határidő: {{ ezFeladat!.utolagosbeadashi | date:'yyyy. MM. dd.'}}</p>
+                        <p>Értékelés határideje: {{ ezFeladat!.ertekeleshi | date:'yyyy. MM. dd.'}}</p>
+                        <p>Értékelések száma: {{ ezFeladat!.ertekelnikell }}</p>
+                        <p>Értékelések száma késői beadás esetén: {{ ezFeladat!.kesvebeadvaertekelni }}</p>
+                    </div>
+                    }
+                    <div>
+                        <h3>Feladat új adatai:</h3>
+                        <p>Feladat neve: {{ firstFormGroup.get('feladatneve')?.value }}</p>
+                        <p>Beadási határidő: {{ firstFormGroup.get('beadashi')?.value | date:'yyyy. MM. dd.' }}</p>
+                        <p>Utólagos beadási határidő: {{ firstFormGroup.get('utobeadashi')?.value | date:'yyyy. MM. dd.'}}</p>
+                        <p>Értékelés határideje: {{ firstFormGroup.get('ertekeleshi')?.value | date:'yyyy. MM. dd.'}}</p>
+                        <p>Értékelések száma: {{ firstFormGroup.get('ertekeleseksz')?.value }}</p>
+                        <p>Értékelések száma késői beadás esetén: {{ firstFormGroup.get('ertekelesekszke')?.value }}</p>
+                    </div>
+                </div>
                 <div>
                     <button mat-button matStepperPrevious>Vissza</button>
                     <button mat-button (click)="stepper.reset()">Törölj mindent!</button>
-                    <button mat-button (click)="feladatletrehozasa()">Mentés</button>
+                    @if (!szerkmod) {
+                    <button matButton mat-button (click)="feladatletrehozasa()">Létrehozás</button>
+                    }
+                    @if (szerkmod) {
+                    <button matButton mat-button (click)="feladatmodositasa()">Módosítás</button>
+                    }
                 </div>
                 <p>{{hiba}}</p>
             </mat-step>

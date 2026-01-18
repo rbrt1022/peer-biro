@@ -44,4 +44,9 @@ export class EgykurzusComponent {
       console.log("Mégsem");
     }
   }
+
+  szerkessze(){
+    this.tser.setAktualisKurzus(this.kurzus);
+    this.rou.navigateByUrl("/kurzusszerkesztes")
+  }
 }

@@ -44,4 +44,9 @@ export class EgyfeladatComponent {
     }
     
   }
+
+  szerkessze(){
+    this.tser.setAktualisFeladat(this.feladat);
+    this.rou.navigateByUrl("/feladatszerkesztes")
+  }
 }

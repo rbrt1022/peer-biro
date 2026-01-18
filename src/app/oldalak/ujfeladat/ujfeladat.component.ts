@@ -15,6 +15,7 @@ import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
+import { Input } from '@angular/core';
 
 
 
@@ -29,7 +30,7 @@ import { Kurzus } from '../../kozos/adatszerkezetek/data';
     MatStepperModule,
     FormsModule, 
     ReactiveFormsModule,
-    UjszempontComponent,
+    //UjszempontComponent,
     DatePipe,
   ],
   //standalone: true,
@@ -40,10 +41,12 @@ export class UjfeladatComponent {
 
   constructor(private ds: DataService, private tser: TarolosService, private rou: Router){}
 
-  kurzusnev = ""
+  //kurzusnev = ""
   ezKurzus!: Kurzus | undefined;
 
-  egyFeladat: Partial<Feladat> = {
+  @Input() szerkmod: boolean = false;
+  @Input() ezFeladat: Feladat | undefined = {
+    gid: "",
     nev: "",
     beadashi: new Date(),
     utolagosbeadashi: new Date(),
@@ -55,16 +58,24 @@ export class UjfeladatComponent {
     kurzuskod: "",
   }
 
+
   hiba = "";
 
   ngOnInit(){
+    if (this.szerkmod && this.ezFeladat) {
+      this.firstFormGroup.patchValue({
+        feladatneve: this.ezFeladat.nev,
+        ertekeleseksz: this.ezFeladat.ertekelnikell + "",
+        ertekelesekszke: this.ezFeladat.kesvebeadvaertekelni + "",
+      });
+    }
     /*if (this.tser.setAktualisKurzus === undefined)
     {
       this.rou.navigateByUrl('/kurzusok');
     }
     else{
       this.kurzusnev = this.tser.kurzusnev + ""
-      this.egyFeladat.kurzuskod = this.tser.kurzuskod
+      this.ezFeladat.kurzuskod = this.tser.kurzuskod
     }*/
     this.tser.aktualisKurzus$.pipe(take(1)).subscribe(adat => this.ezKurzus = adat)
   }
@@ -92,22 +103,49 @@ export class UjfeladatComponent {
 
   feladatletrehozasa()
   {
-    this.egyFeladat.nev = this.firstFormGroup.value.feladatneve + '';
-    this.egyFeladat.beadashi = new Date(this.firstFormGroup.value.beadashi+ '');
-    this.egyFeladat.utolagosbeadashi = new Date(this.firstFormGroup.value.utobeadashi + '');
-    this.egyFeladat.ertekeleshi = new Date(this.firstFormGroup.value.ertekeleshi+ '');
-    this.egyFeladat.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
-    this.egyFeladat.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
+    this.ezFeladat!.nev = this.firstFormGroup.value.feladatneve + '';
+    this.ezFeladat!.beadashi = new Date(this.firstFormGroup.value.beadashi+ '');
+    this.ezFeladat!.utolagosbeadashi = new Date(this.firstFormGroup.value.utobeadashi + '');
+    this.ezFeladat!.ertekeleshi = new Date(this.firstFormGroup.value.ertekeleshi+ '');
+    this.ezFeladat!.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
+    this.ezFeladat!.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
     try {
-      this.ds.ujFeladat(this.egyFeladat).then(() => {
+      this.ds.ujFeladat(this.ezFeladat).then(() => {
       this.rou.navigate(['/feladatok'])
       //this.hiba = "Létrejött a kurzus"
     });
     } catch (error) {
       this.hiba = error + ""
     }
-    
+  }
 
-    
+  feladatUjAdatokkal: Feladat = {
+    gid: '',
+    nev: '',
+    beadashi: new Date(),
+    utolagosbeadashi: new Date(),
+    ertekeleshi: new Date(),
+    ertekelnikell: 0,
+    kesvebeadvaertekelni: 0,
+    szempontok: [],
+    beadta: [],
+    kurzuskod: ''
+  };
+
+  feladatmodositasa()
+  {
+    this.feladatUjAdatokkal.nev = this.firstFormGroup.value.feladatneve + '';
+    this.feladatUjAdatokkal.beadashi = new Date(this.firstFormGroup.value.beadashi+ '');
+    this.feladatUjAdatokkal.utolagosbeadashi = new Date(this.firstFormGroup.value.utobeadashi + '');
+    this.feladatUjAdatokkal.ertekeleshi = new Date(this.firstFormGroup.value.ertekeleshi+ '');
+    this.feladatUjAdatokkal.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
+    this.feladatUjAdatokkal.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
+    try {
+      this.ds.feladatModositas(this.ezFeladat!, this.feladatUjAdatokkal).then(() => {
+      this.rou.navigate(['/feladatok'])
+    });
+    } catch (error) {
+      this.hiba = error + ""
+    }
   }
 }
