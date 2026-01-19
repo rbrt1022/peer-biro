@@ -5,7 +5,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DataService } from '../../kozos/service/data/data.service';
 import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Beadas } from '../../kozos/adatszerkezetek/data';
+import { Beadas, Felhasznalo, Feladat, Kurzus } from '../../kozos/adatszerkezetek/data';
+import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-beadas',
@@ -23,14 +25,24 @@ import { Beadas } from '../../kozos/adatszerkezetek/data';
 })
 
 export class BeadasComponent {
-  constructor(private ds: DataService) {}
+  constructor(private ds: DataService, private tser: TarolosService) {}
   private _formBuilder = inject(FormBuilder);
+
+  ezFelhasznalo: Felhasznalo | undefined;
+  ezFeladat: Feladat | undefined;
+  ezKurzus: Kurzus | undefined;
+
+  ngOnInit(){
+    this.tser.felhasznalo$.pipe(take(1)).subscribe(adat => this.ezFelhasznalo = adat);
+    this.tser.aktualisFeladat$.pipe(take(1)).subscribe(adat => this.ezFeladat = adat);
+    this.tser.aktualisKurzus$.pipe(take(1)).subscribe(adat => this.ezKurzus = adat);
+  }
 
   beadashelye = this._formBuilder.group({
     ghl: ['', Validators.required],
   });
 
-  egyBeadas: Partial<Beadas> = {
+  ezBeadas: Partial<Beadas> = {
     beadoazonosito: '',
     beadottcucc: '',
     beadasdatuma: new Date(),
@@ -41,7 +53,10 @@ export class BeadasComponent {
   };
 
   beadasletrehozasa() {
-    this.egyBeadas.beadottcucc = this.beadashelye.value.ghl + '';
-    this.ds.ujBeadas(this.egyBeadas);
+    this.ezBeadas.beadottcucc = this.beadashelye.value.ghl + '';
+    this.ezBeadas.beadoazonosito = this.ezFelhasznalo?.azonosito + '';
+    this.ezBeadas.feladat = this.ezFeladat?.gid + '';
+    this.ezBeadas.beadasdatuma = new Date();
+    this.ds.ujBeadas(this.ezBeadas);
   }
 }

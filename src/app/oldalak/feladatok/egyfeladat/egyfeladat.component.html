@@ -1,5 +1,5 @@
 <mat-card appearance="outlined" class="listazott">
-  <mat-card-header>
+  <mat-card-header (click)="feladatra(feladat.gid)">
     <mat-card-title>{{feladat.nev}}</mat-card-title>
     <mat-card-subtitle>Határidő: {{feladat.beadashi | date:'yyyy.MM.dd hh:mm'}}</mat-card-subtitle>
   </mat-card-header>

@@ -49,4 +49,9 @@ export class EgyfeladatComponent {
     this.tser.setAktualisFeladat(this.feladat);
     this.rou.navigateByUrl("/feladatszerkesztes")
   }
+
+  feladatra(feladatgid: string){
+    this.tser.setAktualisFeladat(this.feladat);
+    this.rou.navigateByUrl("/beadas")
+  }
 }
