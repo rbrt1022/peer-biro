@@ -2,7 +2,8 @@ import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { AuthService } from '../../service/auth/auth.service';
-import { DataService } from '../../service/data/data.service';
+import { TarolosService } from '../../service/tarolos/tarolos.service';
+import { Felhasznalo } from '../../adatszerkezetek/data';
 
 export const felhasznaloGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
@@ -42,33 +43,15 @@ export const publicGuard: CanActivateFn = (route, state) => {
 
 export const adminGuard: CanActivateFn = async (route, state) => {
   const router = inject(Router);
-  const as = inject(AuthService);
-  const ds = inject(DataService);
-  //const fh = await as.fhnevlekeres();
-  let kfh;
-  as.kiVagyTe().subscribe(async fh => {
-      console.log('Guardban azonosító:', fh?.email);
-      //return fh?.email?.split('@')[0]
-      console.log(fh?.email?.split('@')[0]);
-      kfh = fh?.email?.split('@')[0];
-      
-      console.log("Guard-ban a nev: "+kfh);
-      let szerep;
-      if (kfh != undefined) {
-        szerep = await ds.lekerFelhasznaloSzerep(kfh)
-        //console.log("Guard-ban a szerep: "+szerep);
-        
-      }
-
-      if (szerep == 'admin') {
-        return true;
-      }
-      else{
-        console.log('Nem vagy admin tetyám!');
-        router.navigate(['/kurzusok']);
-        return false;
-      }
-    });
+  const ts = inject(TarolosService);
+  let ezFelhasznalo: Felhasznalo | undefined;
+  ts.felhasznalo$
+          .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
+          .subscribe(adat => ezFelhasznalo = adat);
+  if (ezFelhasznalo === undefined) {
+    console.log("Nem vagy admin tetyám!");
+    router.navigate(['/kurzusok']);
+    return false;
+  }
   return true;
-  
 };
