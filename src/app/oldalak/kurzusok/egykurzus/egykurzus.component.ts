@@ -37,7 +37,7 @@ export class EgykurzusComponent {
     if(confirm("Biztos?")){
       this.dser.kurzusTorles(id).then(()=>{
         this.localKT.emit(id)
-        this._snackBar.open("Kurzus sikeresen törölve.", "Zsííííír!")
+        this._snackBar.open("Kurzus sikeresen törölve.", "Rendben")
       })
     }
     else{

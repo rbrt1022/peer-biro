@@ -5,6 +5,9 @@ import { DataService } from '../../kozos/service/data/data.service';
 import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { EventEmitter } from '@angular/core';
+import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-ossznevsor',
@@ -13,13 +16,15 @@ import { Router } from '@angular/router';
     MatList,
     MatListItem,
     MatDivider,
-    MatIcon
+    MatIcon,
   ],
   templateUrl: './ossznevsor.component.html',
   styleUrl: './ossznevsor.component.scss'
 })
 export class OssznevsorComponent {
   constructor(private dser: DataService, private rou: Router){}
+  private _snackBar = inject(MatSnackBar);
+  localFT = new EventEmitter<string>();
 
   protected oktatok: Felhasznalo[] = []
   protected hallgatok: Felhasznalo[] = []
@@ -29,11 +34,17 @@ export class OssznevsorComponent {
     this.hallgatok = await this.dser.hallgatokLekerese()
   }
 
-  torolje(azonosito?: string){
+  torolje(azonosito?: string, szerep?: 'hallgato' | 'oktato'){
     if(confirm("Biztosan törölni szeretnéd "+azonosito+" felhasználót?")){
       if (azonosito) {
         this.dser.felhasznaloTorles(azonosito).then(() => {
-          this.rou.navigateByUrl('/ossznevsor')
+          if (szerep == 'oktato') {
+            delete this.oktatok.find(fh => fh.azonosito === azonosito)?.azonosito
+          }
+          else if (szerep == 'hallgato') {
+            delete this.hallgatok.find(fh => fh.azonosito === azonosito)?.azonosito
+          }
+          this._snackBar.open("Felhasználó sikeresen törölve.", "Rendben")
         })
       }
     }

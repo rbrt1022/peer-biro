@@ -35,7 +35,7 @@ export class EgyfeladatComponent {
     if(confirm("Biztos?")){
       this.dser.feladatTorles(id).then(() =>{
         this.localKT.emit(id)
-        this._snackBar.open("Kurzus sikeresen törölve.", "Zsííííír!")
+        this._snackBar.open("Feladat sikeresen törölve.", "Rendben")
       })
     }
     else{

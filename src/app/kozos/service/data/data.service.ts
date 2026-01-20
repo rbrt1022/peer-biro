@@ -48,8 +48,10 @@ export class DataService {
       // üres dokumentum referencia automatikus ID-vel
       const docRef = doc(colRef);
 
+      data.gid = docRef.id; // itt kapod az ID-t
+
       const adat = {
-        gid: docRef.id, // itt kapod az ID-t
+        //gid: docRef.id, // itt kapod az ID-t
         ...data
       };
       console.log(adat)

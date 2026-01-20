@@ -109,6 +109,7 @@ export class UjfeladatComponent {
     this.ezFeladat!.ertekeleshi = new Date(this.firstFormGroup.value.ertekeleshi+ '');
     this.ezFeladat!.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
     this.ezFeladat!.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
+    this.ezFeladat!.kurzuskod = this.ezKurzus!.kurzuskod;
     try {
       this.ds.ujFeladat(this.ezFeladat).then(() => {
       this.rou.navigate(['/feladatok'])
@@ -140,6 +141,10 @@ export class UjfeladatComponent {
     this.feladatUjAdatokkal.ertekeleshi = new Date(this.firstFormGroup.value.ertekeleshi+ '');
     this.feladatUjAdatokkal.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
     this.feladatUjAdatokkal.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
+    this.feladatUjAdatokkal.gid = this.ezFeladat!.gid;
+    this.feladatUjAdatokkal.szempontok = this.ezFeladat!.szempontok;
+    this.feladatUjAdatokkal.beadta = this.ezFeladat!.beadta;
+    this.feladatUjAdatokkal.kurzuskod = this.ezFeladat!.kurzuskod;
     try {
       this.ds.feladatModositas(this.ezFeladat!, this.feladatUjAdatokkal).then(() => {
       this.rou.navigate(['/feladatok'])

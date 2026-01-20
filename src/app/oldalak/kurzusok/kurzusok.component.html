@@ -12,7 +12,9 @@
         </div>
     }
     @for (egyKurzus of kurzusok; track egyKurzus) {
+        @if (egyKurzus) {
         <app-egykurzus (localKT)="this.localtorol(egyKurzus.kurzuskod)" [kurzus]="egyKurzus" [fhjog]="this.ezFelhasznalo!.szerep"></app-egykurzus>
+        }
     }
     </div>
 </main>
