@@ -178,9 +178,7 @@ export class DataService {
     snapshot.forEach(doc => {
       k.push({ id: doc.id, ...doc.data() });
       console.log(doc.id);
-      
     });
-    console.log(k);
 
     return k;
   }

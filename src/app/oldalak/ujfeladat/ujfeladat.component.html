@@ -1,7 +1,12 @@
 <main>
     <div class="korlatozoszulo szovegkozep">
-        <h1>Új feladat létrehozása a {{this.ezKurzus?.nev}} @if(this.ezFeladat!.kurzuskod !== undefined){({{this.ezKurzus?.kurzuskod}})} kurzuson</h1>
-        <mat-stepper  #stepper>
+        @if (!szerkmod) {
+            <h1>Új feladat létrehozása a {{this.ezKurzus?.nev}} @if(this.ezKurzus!.kurzuskod !== undefined){({{this.ezKurzus?.kurzuskod}})} kurzuson</h1>
+        }
+        @if (szerkmod) {
+            <h1>Feladat módosítása a {{this.ezKurzus?.nev}} @if(this.ezFeladat!.kurzuskod !== undefined){({{this.ezKurzus?.kurzuskod}})} kurzuson</h1>
+        }
+        <mat-stepper #stepper>
             <mat-step [stepControl]="firstFormGroup">
                 <form [formGroup]="firstFormGroup">
                     <ng-template matStepLabel>Feladat adatai</ng-template>
@@ -10,25 +15,30 @@
                         <input matInput type="text" formControlName="feladatneve"/>
                     </mat-form-field>
                     <br>
+                    <!--<mat-form-field appearance="fill">
+                        <mat-label>Beadás határideje</mat-label>
+                        <input matInput [matDatepicker]="beadashid" formControlName="beadashid"/>
+                        <mat-datepicker-toggle matSuffix [for]="beadashid"></mat-datepicker-toggle>
+                        <mat-datepicker #beadashid></mat-datepicker>
+                        <input matInput [matTimepicker]="beadashiop" formControlName="beadashiop"/>
+                        <mat-timepicker-toggle matSuffix [for]="beadashiop"></mat-timepicker-toggle>
+                        <mat-timepicker #beadashiop></mat-timepicker>
+
+                        
+                    </mat-form-field>-->
                     <mat-form-field appearance="fill">
                         <mat-label>Beadás határideje</mat-label>
-                        <input matInput [matDatepicker]="beadashi" formControlName="beadashi"/>
-                        <mat-datepicker-toggle matSuffix [for]="beadashi"></mat-datepicker-toggle>
-                        <mat-datepicker #beadashi></mat-datepicker>
+                        <input type="datetime-local" matInput formControlName="beadashi"/>
                     </mat-form-field>
                     <br>
                     <mat-form-field appearance="fill">
                         <mat-label>Utólagos beadás határideje</mat-label>
-                        <input matInput [matDatepicker]="utobeadashi" formControlName="utobeadashi"/>
-                        <mat-datepicker-toggle matSuffix [for]="utobeadashi"></mat-datepicker-toggle>
-                        <mat-datepicker #utobeadashi></mat-datepicker>
+                        <input type="datetime-local" matInput formControlName="utolagosbeadashi"/>
                     </mat-form-field>
                     <br>
                     <mat-form-field appearance="fill">
                         <mat-label>Értékelés határideje</mat-label>
-                        <input matInput [matDatepicker]="ertekeleshi" formControlName="ertekeleshi"/>
-                        <mat-datepicker-toggle matSuffix [for]="ertekeleshi"></mat-datepicker-toggle>
-                        <mat-datepicker #ertekeleshi></mat-datepicker>
+                        <input type="datetime-local" matInput formControlName="ertekeleshi"/>
                     </mat-form-field>
                     <br>
                     <mat-form-field appearance="fill">
@@ -67,9 +77,9 @@
                     <div>
                         <h3>Feladat eddigi adatai:</h3>
                         <p>Feladat neve: {{ ezFeladat!.nev }}</p>
-                        <p>Beadási határidő: {{ ezFeladat!.beadashi | date:'yyyy. MM. dd.' }}</p>
-                        <p>Utólagos beadási határidő: {{ ezFeladat!.utolagosbeadashi | date:'yyyy. MM. dd.'}}</p>
-                        <p>Értékelés határideje: {{ ezFeladat!.ertekeleshi | date:'yyyy. MM. dd.'}}</p>
+                        <p>Beadási határidő: {{ ezFeladat!.beadashi }}</p>
+                        <p>Utólagos beadási határidő: {{ ezFeladat!.utolagosbeadashi }}</p>
+                        <p>Értékelés határideje: {{ ezFeladat!.ertekeleshi }}</p>
                         <p>Értékelések száma: {{ ezFeladat!.ertekelnikell }}</p>
                         <p>Értékelések száma késői beadás esetén: {{ ezFeladat!.kesvebeadvaertekelni }}</p>
                     </div>
@@ -77,9 +87,9 @@
                     <div>
                         <h3>Feladat új adatai:</h3>
                         <p>Feladat neve: {{ firstFormGroup.get('feladatneve')?.value }}</p>
-                        <p>Beadási határidő: {{ firstFormGroup.get('beadashi')?.value | date:'yyyy. MM. dd.' }}</p>
-                        <p>Utólagos beadási határidő: {{ firstFormGroup.get('utobeadashi')?.value | date:'yyyy. MM. dd.'}}</p>
-                        <p>Értékelés határideje: {{ firstFormGroup.get('ertekeleshi')?.value | date:'yyyy. MM. dd.'}}</p>
+                        <p>Beadási határidő: {{ firstFormGroup.get('beadashi')?.value }}</p>
+                        <p>Utólagos beadási határidő: {{ firstFormGroup.get('utobeadashi')?.value}}</p>
+                        <p>Értékelés határideje: {{ firstFormGroup.get('ertekeleshi')?.value}}</p>
                         <p>Értékelések száma: {{ firstFormGroup.get('ertekeleseksz')?.value }}</p>
                         <p>Értékelések száma késői beadás esetén: {{ firstFormGroup.get('ertekelesekszke')?.value }}</p>
                     </div>
