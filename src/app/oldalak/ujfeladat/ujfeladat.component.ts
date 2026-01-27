@@ -56,6 +56,15 @@ export class UjfeladatComponent {
     kurzuskod: "",
   }
 
+  normalizeDate(dateString: string | null | undefined): Date {
+    if (!dateString) {
+      return new Date();
+    }
+    const [datePart, timePart] = dateString.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hour, minute] = timePart.split(':').map(Number);
+    return new Date(year, month - 1, day, hour, minute);
+  }
 
 
   hiba = "";
