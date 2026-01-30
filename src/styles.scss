@@ -46,6 +46,11 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   @include mat.stepper-overrides((
     container-color: rgb(115, 149, 111),
   ));
+
+  @include mat.expansion-overrides((
+    actions-divider-color: orange,
+    container-background-color: rgb(115, 149, 111),
+  ));
 }
 
 main{

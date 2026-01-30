@@ -18,5 +18,8 @@ export class FeladatszerkesztesComponent {
 
   ngOnInit(){
     this.tser.aktualisFeladat$.pipe(take(1)).subscribe(adat => this.ezFeladat = adat);
+    console.log("Szerkod beadashi:"+this.ezFeladat?.beadashi);
+    console.log("Szerkod utobeadashi:"+this.ezFeladat?.utolagosbeadashi);
+    console.log("Szerkod ertekeleshi:"+this.ezFeladat?.ertekeleshi);
   }
 }

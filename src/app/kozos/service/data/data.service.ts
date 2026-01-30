@@ -293,7 +293,8 @@ export class DataService {
     await updateDoc(docRef, {
       nev: ujAdatok.nev,
       kurzuskod: ujAdatok.kurzuskod,
-      oktatok: ujAdatok.oktatok
+      oktatok: ujAdatok.oktatok,
+      hallgatok: ujAdatok.hallgatok
     });
   }
 
@@ -308,5 +309,16 @@ export class DataService {
       kesvebeadvaertekelni: ujAdatok.kesvebeadvaertekelni,
       szempontok: ujAdatok.szempontok
     });
+  }
+
+  async lekerOsszesHallgato(): Promise<string[]> {
+    let hallgatok: string[] = [];
+    const felhasznalok = await this.hallgatokLekerese();
+    felhasznalok.forEach((felhasznalo: Felhasznalo) => {
+      if (felhasznalo.szerep === 'hallgato') {
+        hallgatok.push(felhasznalo.azonosito!);
+      }
+    });
+    return hallgatok;
   }
 }

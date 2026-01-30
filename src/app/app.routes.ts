@@ -64,6 +64,11 @@ export const routes: Routes = [
         canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
+        path: 'hallgatohozzaadas',
+        loadComponent: () => import('./oldalak/hallgatohozzaadas/hallgatohozzaadas.component').then(m => m.HallgatohozzaadasComponent),
+        canActivate:[kurzusGuard]
+    },
+    {
         path: '',
         redirectTo: 'kurzusok',
         pathMatch: 'full'

@@ -1,4 +1,4 @@
-table{
+/*table{
     width: 100%;
     margin-top: 10px;
     margin-bottom: 10px;
@@ -13,4 +13,28 @@ table, caption, th, tr, td{
 
 caption{
     font-size: x-large;
+}*/
+mat-expansion-panel{
+    margin-bottom: 10px;
+}
+
+#plusz{
+    background-color: rgb(149, 215, 174);
+    width: 50%;
+    height: 60px;
+    border-radius: 10px;
+    margin: 2px auto;
+    text-align: center;
+    transition: all 1s;
+}
+
+#plusz:hover{
+    background-color: red;
+    cursor: pointer;
+}
+
+.mat-icon{
+    margin-top: 17.5px;
+    transform: scale(2);
+    color: black
 }

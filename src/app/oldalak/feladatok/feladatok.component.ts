@@ -64,6 +64,13 @@ export class FeladatokComponent {
     console.log(this.ezKurzus?.kurzuskod)
     
     this.feladatok = await this.ds.lekerFeladatok(this.ezKurzus?.kurzuskod + "")
+
+    for (let index = 0; index < this.feladatok.length; index++) {
+      console.log("Feladat beadási határidejei: "+this.feladatok[index].beadashi);
+      console.log("Feladat késve beadás hi:"+this.feladatok[index].utolagosbeadashi);
+      console.log("Feladat értékelés hi:" +this.feladatok[index].ertekeleshi);
+      console.log("--------");
+    }
   }
 
   ujfeladatot(){

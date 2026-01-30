@@ -1,14 +1,17 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Feladat, Felhasznalo, Kurzus } from '../../adatszerkezetek/data';
 import { Observable, BehaviorSubject } from 'rxjs';
+import { DataService } from '../data/data.service';
 
 @Injectable({
   providedIn: 'root'
 })
 
 export class TarolosService {
+
+  //dser = inject(DataService);
   /*felhasznalonev: String | undefined;*/
-  szerep: String | undefined;
+  //szerep: String | undefined;
   /*kurzuskod: string | undefined;
   kurzusnev: string | undefined;
   feladatId: String | undefined;

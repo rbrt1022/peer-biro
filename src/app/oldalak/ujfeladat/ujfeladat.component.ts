@@ -106,8 +106,9 @@ export class UjfeladatComponent {
       let perc = this.ezFeladat.beadashi.getMinutes().toString().padStart(2, '0');
       let beadashidate = `${ev}-${ho}-${nap}T${ora}:${perc}`;*/
       //console.log(beadashidate);
-      let beadashido = this.legyenIdo(this.ezFeladat.beadashi);
       let utolagosbeadashido = this.legyenIdo(this.ezFeladat.utolagosbeadashi);
+      let beadashido = this.legyenIdo(this.ezFeladat.beadashi);
+      
       let ertekelesido = this.legyenIdo(this.ezFeladat.ertekeleshi);
       console.log("Beadási dátum: "+beadashido);
       console.log("Utólagos beadási dátum: "+utolagosbeadashido);

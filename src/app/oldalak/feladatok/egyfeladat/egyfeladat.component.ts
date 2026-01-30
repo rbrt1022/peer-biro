@@ -26,9 +26,9 @@ export class EgyfeladatComponent {
   ngOnInit(){
     console.log(this.feladat.beadashi);
     console.log("Típusa:"+typeof(this.feladat.beadashi));
-    //this.feladat.beadashi = new Date(this.feladat.beadashi.seconds*1000)
     this.feladat.beadashi = new Date((this.feladat.beadashi as any).seconds * 1000);
-
+    this.feladat.utolagosbeadashi = new Date((this.feladat.utolagosbeadashi as any).seconds * 1000);
+    this.feladat.ertekeleshi = new Date((this.feladat.ertekeleshi as any).seconds * 1000);
   }
 
   torolje(id: string){
