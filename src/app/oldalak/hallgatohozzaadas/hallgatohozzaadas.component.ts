@@ -44,7 +44,7 @@ export class HallgatohozzaadasComponent {
     this.tser.aktualisKurzus$.pipe().subscribe(adat => this.frissitettKurzus = adat);
     this.osszesHallgato = await this.dser.lekerOsszesHallgato();
     console.log("Szerkesztés előtt"+this.frissitettKurzus);
-    
+    this.hallgatok.update(hallgatok => [...hallgatok, ...this.ezKurzus!.hallgatok]);
   }
 
   hallgatotadjhozza() {
