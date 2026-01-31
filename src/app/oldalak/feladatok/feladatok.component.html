@@ -17,11 +17,11 @@
             }
         }
     </div>
+    @if (feladatok.length == 0) {
+    <main>
+        <div class="szovegkozep">
+            <h1>Nincsenek feladatok a kurzusban.</h1>
+        </div>
+    </main>
+    }
 </main>
-@if (feladatok.length == 0) {
-<main>
-    <div class="szovegkozep">
-        <h1>Nincsenek feladatok a kurzusban.</h1>
-    </div>
-</main>
-}

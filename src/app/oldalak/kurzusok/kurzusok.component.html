@@ -17,6 +17,11 @@
         }
     }
     </div>
+    @if (kurzusok.length == 0) {
+    <div class="szovegkozep">
+        <h1>Nincsenek kurzusok a rendszerben.</h1>
+    </div>
+}
 </main>
 }
 @if (this.ezFelhasznalo?.szerep == undefined) {
@@ -24,13 +29,6 @@
     <div class="szovegkozep">
         <h1>A rendszerben nem találhatóak az adataid.</h1>
         <button mat-button (click)="fht()">Értettem</button>
-    </div>
-</main>
-}
-@if (kurzusok.length == 0) {
-<main>
-    <div class="szovegkozep">
-        <h1>Nincsenek kurzusok a rendszerben.</h1>
     </div>
 </main>
 }
