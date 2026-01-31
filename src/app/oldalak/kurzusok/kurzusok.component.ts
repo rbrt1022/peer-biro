@@ -85,10 +85,14 @@ export class KurzusokComponent {
   async fht(){
     const fh = await firstValueFrom(this.as.kiVagyTe())
     if (fh) {
-      this.as.fhtorol(fh).then(() => {
+      this.as.fhtorol(fh)
+      .then(() => {
         localStorage.setItem('bejelentkezve', 'false');
         window.location.href = "/bejelentkezes";
       })
+      .catch((error) => {
+        this.as.kijelentkez()
+      });
     }
     
   }
