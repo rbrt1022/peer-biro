@@ -321,4 +321,15 @@ export class DataService {
     });
     return hallgatok;
   }
+
+  async lekerOsszesOktato(): Promise<string[]> {
+    let oktatok: string[] = [];
+    const felhasznalok = await this.oktatokLekerese();
+    felhasznalok.forEach((felhasznalo: Felhasznalo) => {
+      if (felhasznalo.szerep === 'oktato') {
+        oktatok.push(felhasznalo.azonosito!);
+      }
+    });
+    return oktatok;
+  }
 }
