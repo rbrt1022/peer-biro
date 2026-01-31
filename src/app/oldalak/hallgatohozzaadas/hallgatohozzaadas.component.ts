@@ -15,6 +15,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import { DataService } from '../../kozos/service/data/data.service';
 import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-hallgatohozzaadas',
@@ -37,7 +38,7 @@ export class HallgatohozzaadasComponent {
   frissitettKurzus: Kurzus | undefined;
   osszesHallgato: string[] = [];
 
-  constructor(private tser: TarolosService, private dser: DataService) {}
+  constructor(private tser: TarolosService, private dser: DataService, private rou: Router) {}
 
   async ngOnInit() {
     this.tser.aktualisKurzus$.pipe().subscribe(adat => this.ezKurzus = adat);
@@ -50,7 +51,11 @@ export class HallgatohozzaadasComponent {
   hallgatotadjhozza() {
     this.frissitettKurzus!.hallgatok = this.hallgatok();
     console.log("Szerkesztés után"+this.frissitettKurzus);
-    this.dser.kurzusModositas(this.ezKurzus!,this.frissitettKurzus!);
+    this.dser.kurzusModositas(this.ezKurzus!,this.frissitettKurzus!).then(() => {
+      this.rou.navigate(['/kurzusok']);
+    }).catch((error) => {
+      alert("Hiba történt a hallgatók hozzáadásakor: " + error);
+    });
   }
 
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
