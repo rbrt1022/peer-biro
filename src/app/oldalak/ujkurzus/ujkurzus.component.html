@@ -62,10 +62,13 @@
                     </mat-form-field>
                     <div>
                         <button matButton mat-button matStepperPrevious>Vissza</button>
-                        <button matButton mat-button matStepperNext>Tovább</button>
+                        @if (oktatok().length > 0) {
+                            <button matButton mat-button matStepperNext>Tovább</button>
+                        }
                     </div>
                 </form>
             </mat-step>
+            @if (oktatok().length > 0) {
             <mat-step>
                 <ng-template matStepLabel>Ellenőrzés</ng-template>
                 <div id="osszehasonlito">
@@ -96,6 +99,7 @@
                     }
                 </div>
             </mat-step>
+            }
         </mat-stepper>
     </div>
 </main>
