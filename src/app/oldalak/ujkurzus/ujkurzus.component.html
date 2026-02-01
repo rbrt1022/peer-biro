@@ -17,9 +17,9 @@
                     <button matButton mat-button matStepperNext>Tovább</button>
                 </form>
             </mat-step>
-            <mat-step [stepControl]="secondFormGroup">
+            <mat-step>
                 <ng-template matStepLabel>Oktatók</ng-template>
-                <form [formGroup]="secondFormGroup">
+                <!--form [formGroup]="secondFormGroup">
                 <p>Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító között</p>
                 <mat-form-field>
                     <mat-label>Oktatók</mat-label>
@@ -29,6 +29,41 @@
                     <button matButton mat-button matStepperPrevious>Vissza</button>
                     <button matButton mat-button matStepperNext>Tovább</button>
                 </div>
+                </form-->
+                <p>Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító között</p>
+                <form>
+                    <mat-form-field class="example-chip-list">
+                        <mat-label>Oktatók</mat-label>
+                        <mat-chip-grid #chipGrid aria-label="Oktató kiválasztása">
+                        @for (oktato of oktatok(); track $index) {
+                            <mat-chip-row (removed)="elvesz(oktato)">
+                            {{oktato}}
+                            <button matChipRemove [attr.aria-label]="'remove ' + oktato">
+                                <mat-icon>cancel</mat-icon>
+                            </button>
+                            </mat-chip-row>
+                        }
+                        </mat-chip-grid>
+                        <input
+                        name="Oktatók"
+                        placeholder="Új oktató..."
+                        #oktatoInput
+                        [(ngModel)]="kivalasztottOktato"
+                        [matChipInputFor]="chipGrid"
+                        [matAutocomplete]="auto"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                        (matChipInputTokenEnd)="hozzaadd($event)"
+                        />
+                        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="kivalaszt($event); oktatoInput.value = ''">
+                        @for (oktato of oktatokListaja(); track oktato) {
+                            <mat-option [value]="oktato">{{oktato}}</mat-option>
+                        }
+                        </mat-autocomplete>
+                    </mat-form-field>
+                    <div>
+                        <button matButton mat-button matStepperPrevious>Vissza</button>
+                        <button matButton mat-button matStepperNext>Tovább</button>
+                    </div>
                 </form>
             </mat-step>
             <mat-step>
@@ -46,7 +81,7 @@
                         <h3>Kurzus új adatai:</h3>
                         <p>Kurzus neve: {{ firstFormGroup.get('kurzusnev')?.value }}</p>
                         <p>Kurzuskód: {{ firstFormGroup.get('kurzuskod')?.value }}</p>
-                        <p>Oktatók azonosítói: {{ secondFormGroup.get('oktatok')?.value }}</p>
+                        <p>Oktatók azonosítói: {{ this.oktatok().join('; ') }}</p>
                     </div>
                 </div>
                 
