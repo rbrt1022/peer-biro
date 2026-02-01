@@ -86,6 +86,7 @@ export class UjkurzusComponent {
     ?.split(';')                       // feldarabolja
     .map(o => o.trim())                // levágja a felesleges szóközöket
     .filter(o => o.length > 0);  */      // kiszűri az üreseket
+    this.kurzusUjAdatokkal.oktatok = this.oktatok();
 
     this.ds.ujKurzus(this.ezKurzus).then(() => {
       this.rou.navigate(['/kurzusok'])
@@ -109,6 +110,8 @@ export class UjkurzusComponent {
     ?.split(';')                       // feldarabolja
     .map(o => o.trim())                // levágja a felesleges szóközöket
     .filter(o => o.length > 0);  */      // kiszűri az üreseket
+    this.kurzusUjAdatokkal.oktatok = this.oktatok();
+    this.kurzusUjAdatokkal.hallgatok = this.ezKurzus.hallgatok;
 
     this.ds.kurzusModositas(this.ezKurzus,this.kurzusUjAdatokkal).then(() => {
       this.rou.navigate(['/kurzusok'])
