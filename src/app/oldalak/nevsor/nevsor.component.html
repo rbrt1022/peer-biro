@@ -40,7 +40,7 @@
                 <mat-panel-description>Hallgatók</mat-panel-description>
             </mat-expansion-panel-header>
             <div id="plusz" (click)="hallgatoHozzaadasra()">
-                <mat-icon fontIcon="add_box"></mat-icon>
+                <mat-icon fontIcon="edit"></mat-icon>
             </div>
             @for (item of this.ezKurzus?.hallgatok; track $index) {
                 <p>{{item}}</p>

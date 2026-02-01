@@ -34,8 +34,9 @@
                             </mat-autocomplete>
                         </mat-form-field>
                     </form>
-
-                    <button matButton mat-button="filled" (click)="hallgatotadjhozza()">Mentés</button>
+                    @if (hallgatok().length != 0) {
+                        <button matButton mat-button="filled" (click)="hallgatotadjhozza()">Mentés</button>
+                    }
                 </mat-card-content>
         </mat-card>
     </div>

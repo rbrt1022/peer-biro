@@ -52,7 +52,7 @@ export class HallgatohozzaadasComponent {
     this.frissitettKurzus!.hallgatok = this.hallgatok();
     console.log("Szerkesztés után"+this.frissitettKurzus);
     this.dser.kurzusModositas(this.ezKurzus!,this.frissitettKurzus!).then(() => {
-      this.rou.navigateByUrl('/kurzusok');
+      this.rou.navigateByUrl('/nevsor');
     }).catch((error) => {
       alert("Hiba történt a hallgatók hozzáadásakor: " + error);
     });
