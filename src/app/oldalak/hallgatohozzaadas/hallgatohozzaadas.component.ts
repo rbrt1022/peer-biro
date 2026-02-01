@@ -60,7 +60,7 @@ export class HallgatohozzaadasComponent {
 
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
   readonly kivalasztottHallgato = model('');
-  readonly hallgatok = signal<string[]>([]);
+  readonly hallgatok = signal<string[]>([]);  
   
 
   readonly hallgatokListaja = computed(() => {
