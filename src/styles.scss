@@ -48,7 +48,10 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   ));
 
   @include mat.expansion-overrides((
-    actions-divider-color: orange,
+    container-background-color: rgb(115, 149, 111),
+  ));
+
+  @include mat.paginator-overrides((
     container-background-color: rgb(115, 149, 111),
   ));
 }

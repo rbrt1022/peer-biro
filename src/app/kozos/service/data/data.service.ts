@@ -332,4 +332,27 @@ export class DataService {
     });
     return oktatok;
   }
+
+  async lekerBeadasokEgyFeladathoz(azonosito: string): Promise<any[]> {
+    const colRef = collection(this.firestore, 'Beadas');
+    let q = query(colRef, where('feladat', '==', azonosito));
+    const snapshot = await getDocs(q);
+    let k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push({ id: doc.id, ...doc.data() });
+    });
+    return k;
+  }
+
+  async lekerHallgatoBeadastEgyFeladathoz(fazonosito: string, hallgato: string): Promise<any[]> {
+    const colRef = collection(this.firestore, 'Beadas');
+    let q = query(colRef, where('feladat', '==', fazonosito),
+    where('beadoazonosito', '==', hallgato));
+    const snapshot = await getDocs(q);
+    let k: any[] = [];
+    snapshot.forEach(doc => {
+      k.push({ id: doc.id, ...doc.data() });
+    });
+    return k;
+  }
 }

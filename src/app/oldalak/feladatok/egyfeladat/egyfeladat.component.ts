@@ -21,6 +21,9 @@ export class EgyfeladatComponent {
   @Output() localKT = new EventEmitter<string>();
   @Input() fhjog!: "admin" | "oktato" | "hallgato" | "torolt";
 
+  jelenlegiDatum: Date = new Date();
+  pontosanVagyKesve = '';
+
   constructor(protected dser: DataService, protected tser: TarolosService, private rou: Router){}
 
   ngOnInit(){
@@ -52,6 +55,11 @@ export class EgyfeladatComponent {
 
   feladatra(feladatgid: string){
     this.tser.setAktualisFeladat(this.feladat);
-    this.rou.navigateByUrl("/beadas")
+    if(this.fhjog == "hallgato"){
+      this.rou.navigateByUrl("/beadas")
+    }
+    else{
+      this.rou.navigateByUrl("/attekinto")
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { publicGuard, felhasznaloGuard, adminGuard } from './kozos/guard/felhasznalo/felhasznalo.guard';
-import { kurzusGuard } from './kozos/guard/vaneadat/vaneadat.guard';
+import { beadasGuard, kurzusGuard } from './kozos/guard/vaneadat/vaneadat.guard';
 
 export const routes: Routes = [
     {
@@ -46,7 +46,7 @@ export const routes: Routes = [
     {
         path: 'beadas',
         loadComponent: () => import('./oldalak/beadas/beadas.component').then(m => m.BeadasComponent),
-        canActivate:[felhasznaloGuard, kurzusGuard]
+        canActivate:[felhasznaloGuard, kurzusGuard, beadasGuard]
     },
     {
         path: 'ertekeles',
@@ -67,6 +67,11 @@ export const routes: Routes = [
         path: 'hallgatohozzaadas',
         loadComponent: () => import('./oldalak/hallgatohozzaadas/hallgatohozzaadas.component').then(m => m.HallgatohozzaadasComponent),
         canActivate:[kurzusGuard]
+    },
+    {
+        path: 'attekinto',
+        loadComponent: () => import('./oldalak/attekinto/attekinto.component').then(m => m.AttekintoComponent),
+        canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
         path: '',

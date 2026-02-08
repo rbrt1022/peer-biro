@@ -24,6 +24,7 @@ export interface Feladat {
     szempontok: string[]; //Szempont.gid
     beadta: string[]; //h-s azonosítók
     kurzuskod: string;
+    lathato: boolean;
 }
 
 export interface Szempont {

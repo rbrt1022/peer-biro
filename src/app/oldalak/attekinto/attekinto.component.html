@@ -1,1 +1,68 @@
-<p>attekinto works!</p>
+<main>
+    <div class="korlatozoszulo">
+        <h1>{{this.ezKurzus?.nev}} ({{this.ezKurzus?.kurzuskod}}) kurzus feladatának áttekintése [{{this.ezFeladat?.nev}}]</h1>
+        <div class="szovegkozep">
+        @if (this.ezFelhasznalo?.szerep != "hallgato") {
+            <mat-expansion-panel [expanded]="this.ezFelhasznalo?.szerep == 'hallgato'">
+                <mat-expansion-panel-header>
+                    <mat-panel-description><h2>Szempontok és feladat láthatósága</h2></mat-panel-description>
+                </mat-expansion-panel-header>
+                <div class="beadas">
+                    @if (this.sajatBeadas) {
+                        <p>{{this.sajatBeadas.beadottcucc}}</p>
+                        @if(this.ezFelhasznalo?.szerep != "hallgato") {
+                            <button mat-raised-button color="primary" (click)="probabeadas()">Beadás módosítása</button>
+                        }
+                        
+                    }
+                    @else if (this.ezFelhasznalo?.szerep != "hallgato") {
+                            <button mat-raised-button color="primary" (click)="probabeadas()">Próba Beadás</button>
+                    }
+                </div>
+            </mat-expansion-panel>
+        }
+
+            <mat-expansion-panel [expanded]="this.ezFelhasznalo?.szerep == 'hallgato'">
+                <mat-expansion-panel-header>
+                    <mat-panel-description><h2>Beadásod erre a feladatra</h2></mat-panel-description>
+                </mat-expansion-panel-header>
+                <div class="beadas">
+                    @if (this.sajatBeadas) {
+                        <p>{{this.sajatBeadas.beadottcucc}}</p>
+                        @if(this.ezFelhasznalo?.szerep == "hallgato") {
+                            <button mat-raised-button color="primary" (click)="probabeadas()">Beadás módosítása</button>
+                        }
+                        
+                    }
+                    @else if (this.ezFelhasznalo?.szerep != "hallgato") {
+                            <button mat-raised-button color="primary" (click)="probabeadas()">Próba Beadás</button>
+                    }
+                </div>
+            </mat-expansion-panel>
+            
+
+            @if (this.ezFelhasznalo?.szerep == "oktato" || this.ezFelhasznalo?.szerep == "admin") {
+                <mat-expansion-panel [expanded]="this.beadasok.length > 0">
+                    <mat-expansion-panel-header>
+                        <mat-panel-description><h2>Beadások a feladatra</h2></mat-panel-description>
+                    </mat-expansion-panel-header>
+                @if (this.beadasok.length == 0) {
+                    <h2>Erre a feladatra még nem érkezett beadás.</h2>
+                }
+                
+                @if (this.beadasok.length > 0) {
+                    @for (egyBeadas of megjelenitettbeadasok; track egyBeadas) {
+                        <p>{{egyBeadas.beadoazonosito}} - {{egyBeadas.beadottcucc}}</p>
+                    }
+                }
+                <hr>
+                <mat-paginator [length]="beadasok.length"
+                    [pageSize]="this.beadasazoldalon"
+                    [pageSizeOptions]="[5, 10, 20, beadasok.length > 25? beadasok.length : 25]"
+                    (page)="oldalvaltozas($event)">
+                </mat-paginator>
+                </mat-expansion-panel>
+            }
+        </div>
+    </div>
+</main>

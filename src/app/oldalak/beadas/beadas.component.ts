@@ -8,6 +8,7 @@ import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angu
 import { Beadas, Felhasznalo, Feladat, Kurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { take } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-beadas',
@@ -25,7 +26,7 @@ import { take } from 'rxjs/operators';
 })
 
 export class BeadasComponent {
-  constructor(private ds: DataService, private tser: TarolosService) {}
+  constructor(private ds: DataService, private tser: TarolosService, private rou: Router) {}
   private _formBuilder = inject(FormBuilder);
 
   ezFelhasznalo: Felhasznalo | undefined;
@@ -57,6 +58,14 @@ export class BeadasComponent {
     this.ezBeadas.beadoazonosito = this.ezFelhasznalo?.azonosito + '';
     this.ezBeadas.feladat = this.ezFeladat?.gid + '';
     this.ezBeadas.beadasdatuma = new Date();
-    this.ds.ujBeadas(this.ezBeadas);
+    if(this.ezFeladat?.beadashi! < this.ezBeadas.beadasdatuma){
+      this.ezBeadas.ertekelnikell = this.ezFeladat?.kesvebeadvaertekelni!;
+    }
+    else{
+      this.ezBeadas.ertekelnikell = this.ezFeladat?.ertekelnikell!;
+    }
+    this.ds.ujBeadas(this.ezBeadas).then(() => {
+      this.rou.navigateByUrl("/attekinto");
+    });
   }
 }

@@ -54,6 +54,7 @@ export class UjfeladatComponent {
     szempontok: [], //Szempont.gid
     beadta: [], //h-s azonosítók
     kurzuskod: "",
+    lathato: false
   }
 
   normalizeDate(dateString: string | null | undefined): Date {
@@ -172,6 +173,7 @@ export class UjfeladatComponent {
     this.ezFeladat!.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
     this.ezFeladat!.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
     this.ezFeladat!.kurzuskod = this.ezKurzus!.kurzuskod;
+    this.ezFeladat!.lathato = false;
     console.log("Feladat bhi: "+this.ezFeladat!.beadashi);
     console.log("Feladat kbhi: "+this.ezFeladat!.utolagosbeadashi);
     console.log("Feladat ehi: "+this.ezFeladat!.ertekeleshi);
@@ -196,7 +198,8 @@ export class UjfeladatComponent {
     kesvebeadvaertekelni: 0,
     szempontok: [],
     beadta: [],
-    kurzuskod: ''
+    kurzuskod: '',
+    lathato: false
   };
 
   feladatmodositasa()
@@ -211,6 +214,7 @@ export class UjfeladatComponent {
     this.feladatUjAdatokkal.szempontok = this.ezFeladat!.szempontok;
     this.feladatUjAdatokkal.beadta = this.ezFeladat!.beadta;
     this.feladatUjAdatokkal.kurzuskod = this.ezFeladat!.kurzuskod;
+    this.feladatUjAdatokkal.lathato = this.ezFeladat!.lathato;
     try {
       this.ds.feladatModositas(this.ezFeladat!, this.feladatUjAdatokkal).then(() => {
       this.rou.navigate(['/feladatok'])
