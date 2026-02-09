@@ -8,6 +8,10 @@ import { Router } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
 
 
 @Component({
@@ -15,10 +19,14 @@ import { MatButtonModule } from '@angular/material/button';
   imports: [
     MatExpansionModule,
     MatPaginatorModule,
-    MatButtonModule
+    MatButtonModule,
+    MatCheckboxModule,
+    ReactiveFormsModule,
+    MatIcon
 ],
   templateUrl: './attekinto.component.html',
-  styleUrl: './attekinto.component.scss'
+  styleUrl: './attekinto.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttekintoComponent {
   ezKurzus: Kurzus | undefined;
@@ -28,6 +36,7 @@ export class AttekintoComponent {
   megjelenitettbeadasok: Beadas[] = [];
   beadasazoldalon: number = 5;
   sajatBeadas: Beadas | undefined;
+  fhLathato = new FormControl(false);
 
   constructor(private dser: DataService, private tser: TarolosService, private rou: Router) {
 
@@ -54,6 +63,8 @@ export class AttekintoComponent {
       this.sajatBeadas = adat[0];
       console.log("Saját beadás az áttekintőnél:", this.sajatBeadas);
     });
+
+    this.fhLathato.setValue(this.ezFeladat?.lathato!);
   }
 
   oldalvaltozas(event: any){
@@ -63,5 +74,21 @@ export class AttekintoComponent {
 
   probabeadas(){
     this.rou.navigate(['/beadas']);
+  }
+
+  fLathatosagModositas(){
+    if(confirm("Biztosan változtatni szeretnél a láthatóságon?")){
+      this.ezFeladat!.lathato = this.fhLathato.value!;
+      this.dser.feladatLathatosagModositas(this.ezFeladat!).then(adat => {
+
+      });
+    }
+    else{
+      this.fhLathato.setValue(this.ezFeladat?.lathato!);
+    }
+  }
+
+  szempontokSzerkesztesre(){
+    this.rou.navigate(['/szempontszerkesztes']);
   }
 }

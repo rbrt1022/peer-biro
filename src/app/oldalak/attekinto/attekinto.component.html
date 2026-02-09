@@ -7,18 +7,13 @@
                 <mat-expansion-panel-header>
                     <mat-panel-description><h2>Szempontok és feladat láthatósága</h2></mat-panel-description>
                 </mat-expansion-panel-header>
-                <div class="beadas">
-                    @if (this.sajatBeadas) {
-                        <p>{{this.sajatBeadas.beadottcucc}}</p>
-                        @if(this.ezFelhasznalo?.szerep != "hallgato") {
-                            <button mat-raised-button color="primary" (click)="probabeadas()">Beadás módosítása</button>
-                        }
-                        
-                    }
-                    @else if (this.ezFelhasznalo?.szerep != "hallgato") {
-                            <button mat-raised-button color="primary" (click)="probabeadas()">Próba Beadás</button>
-                    }
+                <mat-checkbox class="example-margin" (change)="fLathatosagModositas()" [formControl]="fhLathato">Feladat láthatósága</mat-checkbox>
+                <div id="plusz" (click)="szempontokSzerkesztesre()">
+                    <mat-icon fontIcon="edit"></mat-icon>
                 </div>
+                @for (egySzempont of this.ezFeladat?.szempontok; track $index) {
+                    <p>{{egySzempont}}</p>
+                }
             </mat-expansion-panel>
         }
 
