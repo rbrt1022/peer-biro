@@ -21,15 +21,13 @@ export interface Feladat {
     ertekeleshi: Date;
     ertekelnikell: number;
     kesvebeadvaertekelni: number; 
-    szempontok: string[]; //Szempont.gid
-    beadta: string[]; //h-s azonosítók
+    szempontok: string[]; //Szempont
     kurzuskod: string;
     lathato: boolean;
 }
 
 export interface Szempont {
-    gid: string;
-    nev: string;
+    cim: string;
     maxpont: number;
     reszpont: number;
     indoklas: string;
@@ -38,7 +36,7 @@ export interface Szempont {
 
 export interface Beadas {
     gid: string
-    beadoazonosito: string; //NEPTUN
+    beadoazonosito: string; //h-s azonosító
     beadottcucc: string;
     beadasdatuma: Date;
     feladat: string; //Feladat.gid
@@ -51,6 +49,6 @@ export interface Beadas {
 export interface Ertekeles {
     ki: string; //NEPTUN
     mit: string; //beadas.gid
-    szempontok: Record<string, number>; //szempont.gid, pontszám
+    szempontok: Record<string, number>; //Szempont.cim, pontszám
 }
 

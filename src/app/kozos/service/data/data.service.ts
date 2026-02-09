@@ -311,6 +311,13 @@ export class DataService {
     });
   }
 
+  async feladatLathatosagModositas(adatok: Feladat){
+    const docRef = doc(this.firestore, `Feladat/${adatok.gid}`);
+    await updateDoc(docRef, {
+      lathato: adatok.lathato
+    });
+  }
+
   async lekerOsszesHallgato(): Promise<string[]> {
     let hallgatok: string[] = [];
     const felhasznalok = await this.hallgatokLekerese();

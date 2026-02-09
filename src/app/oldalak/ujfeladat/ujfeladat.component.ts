@@ -7,7 +7,6 @@ import {MatStepperModule} from '@angular/material/stepper';
 import {FormBuilder, Validators, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { inject } from '@angular/core';
 import { Feladat } from '../../kozos/adatszerkezetek/data';
-import { DatePipe } from '@angular/common'; //Beépített cucc
 import { DataService } from '../../kozos/service/data/data.service';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
@@ -51,8 +50,7 @@ export class UjfeladatComponent {
     ertekeleshi: new Date(),
     ertekelnikell: 0,
     kesvebeadvaertekelni: 0,
-    szempontok: [], //Szempont.gid
-    beadta: [], //h-s azonosítók
+    szempontok: [],
     kurzuskod: "",
     lathato: false
   }
@@ -197,7 +195,6 @@ export class UjfeladatComponent {
     ertekelnikell: 0,
     kesvebeadvaertekelni: 0,
     szempontok: [],
-    beadta: [],
     kurzuskod: '',
     lathato: false
   };
@@ -212,7 +209,6 @@ export class UjfeladatComponent {
     this.feladatUjAdatokkal.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
     this.feladatUjAdatokkal.gid = this.ezFeladat!.gid;
     this.feladatUjAdatokkal.szempontok = this.ezFeladat!.szempontok;
-    this.feladatUjAdatokkal.beadta = this.ezFeladat!.beadta;
     this.feladatUjAdatokkal.kurzuskod = this.ezFeladat!.kurzuskod;
     this.feladatUjAdatokkal.lathato = this.ezFeladat!.lathato;
     try {
