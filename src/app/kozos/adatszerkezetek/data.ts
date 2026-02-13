@@ -10,7 +10,7 @@ export interface Kurzus {
     kurzuskod: string;
     nev: string;
     oktatok: string[]; //inf-es azonosítók
-    hallgatok: string[]; //Neptunkód
+    hallgatok: string[]; //h-s azonosito
 }
 
 export interface Feladat {
@@ -21,7 +21,7 @@ export interface Feladat {
     ertekeleshi: Date;
     ertekelnikell: number;
     kesvebeadvaertekelni: number; 
-    szempontok: string[]; //Szempont
+    szempontok: Szempont[]; //Szempont
     kurzuskod: string;
     lathato: boolean;
 }
@@ -30,7 +30,6 @@ export interface Szempont {
     cim: string;
     maxpont: number;
     reszpont: number;
-    indoklas: string;
     info: string;
 }
 

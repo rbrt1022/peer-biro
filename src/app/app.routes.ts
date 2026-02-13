@@ -74,6 +74,11 @@ export const routes: Routes = [
         canActivate:[felhasznaloGuard, kurzusGuard]
     },
     {
+        path: 'szempontszerkesztes',
+        loadComponent: () => import('./oldalak/szempontok/szempontok.component').then(m => m.SzempontokComponent),
+        canActivate:[felhasznaloGuard, kurzusGuard]
+    },
+    {
         path: '',
         redirectTo: 'kurzusok',
         pathMatch: 'full'

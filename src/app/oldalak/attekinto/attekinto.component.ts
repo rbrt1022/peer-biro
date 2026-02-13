@@ -12,6 +12,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
 
 
 @Component({
@@ -22,7 +23,8 @@ import { MatIcon } from '@angular/material/icon';
     MatButtonModule,
     MatCheckboxModule,
     ReactiveFormsModule,
-    MatIcon
+    MatIcon,
+    MatCardModule
 ],
   templateUrl: './attekinto.component.html',
   styleUrl: './attekinto.component.scss',
