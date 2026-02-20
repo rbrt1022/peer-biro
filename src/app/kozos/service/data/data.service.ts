@@ -165,12 +165,20 @@ export class DataService {
     return k;
   }
 
-  async lekerFeladatok(kurzuskod: string) {
+  async lekerFeladatok(kurzuskod: string, hallgatoE: boolean = false) {
     let q;
     //console.log("Kurzuslekérésnél az azonosító: "+this.tser.felhasznalo$)
     //console.log("Kurzuslekérésnél a szerep: "+this.tser.szerep$)
     const colRef = collection(this.firestore, 'Feladat');
-    q = query(colRef, where('kurzuskod', '==', kurzuskod));
+    
+    if (!hallgatoE) {
+      q = query(colRef, where('kurzuskod', '==', kurzuskod));
+    }
+    else{
+      q = query(colRef, where('kurzuskod', '==', kurzuskod),
+    where('lathato', '==', true));
+    }
+    
     
     const snapshot = await getDocs(q);
     
