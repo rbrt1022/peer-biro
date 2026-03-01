@@ -1,0 +1,17 @@
+<mat-dialog-content>
+  <h1>Beadás szerkesztése</h1>
+  <mat-form-field>
+    <mat-label> Linkek (pl.: GitHub repository, FireBase deploy) </mat-label>
+    <textarea matInput [formControl]="beadottcucc"></textarea>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Mégsem</button>
+  <button
+    mat-button
+    [mat-dialog-close]="this.beadottcucc.value"
+    cdkFocusInitial
+  >
+    Ok
+  </button>
+</mat-dialog-actions>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, DestroyRef, inject, Signal } from '@angular/core';
 import { Felhasznalo, Kurzus } from '../../kozos/adatszerkezetek/data';
 import { Feladat } from '../../kozos/adatszerkezetek/data';
 import { Beadas } from '../../kozos/adatszerkezetek/data';
@@ -6,14 +6,25 @@ import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
-import {MatPaginatorModule} from '@angular/material/paginator';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
-import {MatCheckboxModule} from '@angular/material/checkbox';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-
+import { interval, map, take } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatInputModule } from '@angular/material/input';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogActions,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
 
 @Component({
   selector: 'app-attekinto',
@@ -24,13 +35,15 @@ import { MatCardModule } from '@angular/material/card';
     MatCheckboxModule,
     ReactiveFormsModule,
     MatIcon,
-    MatCardModule
-],
+    MatCardModule,
+    MatInputModule,
+  ],
   templateUrl: './attekinto.component.html',
   styleUrl: './attekinto.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttekintoComponent {
+  readonly dialog = inject(MatDialog);
   ezKurzus: Kurzus | undefined;
   ezFeladat: Feladat | undefined;
   ezFelhasznalo: Felhasznalo | undefined;
@@ -39,58 +52,130 @@ export class AttekintoComponent {
   beadasazoldalon: number = 5;
   sajatBeadas: Beadas | undefined;
   fhLathato = new FormControl(false);
+  beadottcucc = new FormControl('');
+  dref: DestroyRef = inject(DestroyRef);
+  readonly most = toSignal(
+    interval(1000).pipe(
+      map(() => new Date()),
+      takeUntilDestroyed(this.dref),
+    ),
+    {
+      initialValue: new Date(),
+    },
+  );
+  beadasHataridoLejart: Signal<boolean> = computed(() => {
+    if (this.ezFeladat?.beadashi! < this.most()) {
+      return true;
+    }
+    return false;
+  });
 
-  constructor(private dser: DataService, private tser: TarolosService, private rou: Router) {
+  constructor(
+    private dser: DataService,
+    private tser: TarolosService,
+    private rou: Router,
+  ) {}
 
-  }
+  ngOnInit() {
+    this.tser.aktualisKurzus$
+      .pipe(take(1))
+      .subscribe((adat) => (this.ezKurzus = adat));
+    this.tser.aktualisFeladat$
+      .pipe(take(1))
+      .subscribe((adat) => (this.ezFeladat = adat));
+    this.tser.felhasznalo$
+      .pipe(take(1))
+      .subscribe((adat) => (this.ezFelhasznalo = adat));
 
-  ngOnInit(){
-    this.tser.aktualisKurzus$.pipe().subscribe(adat => this.ezKurzus = adat);
-    this.tser.aktualisFeladat$.pipe().subscribe(adat => this.ezFeladat = adat);
-    this.tser.felhasznalo$.pipe().subscribe(adat => this.ezFelhasznalo = adat);
+    console.log('Feladatazonosító: ' + this.ezFeladat?.gid);
 
-    console.log("Feladatazonosító: "+this.ezFeladat?.gid);
-    
-
-    this.dser.lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid).then(adat => {
+    this.dser.lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid).then((adat) => {
       this.beadasok = adat;
-      console.log("Beadások az áttekintőnél:", this.beadasok);
-      this.beadasok.forEach(beadas => {
-        console.log("Egy beadás:", beadas.gid);
+      console.log('Beadások az áttekintőnél:', this.beadasok);
+      this.beadasok.forEach((beadas) => {
+        console.log('Egy beadás:', beadas.gid);
       });
       this.megjelenitettbeadasok = this.beadasok.slice(0, this.beadasazoldalon);
     });
 
-    this.dser.lekerHallgatoBeadastEgyFeladathoz(this.ezFeladat!.gid, this.ezFelhasznalo!.azonosito!).then(adat => {
-      this.sajatBeadas = adat[0];
-      console.log("Saját beadás az áttekintőnél:", this.sajatBeadas);
-    });
+    this.dser
+      .lekerHallgatoBeadastEgyFeladathoz(
+        this.ezFeladat!.gid,
+        this.ezFelhasznalo!.azonosito!,
+      )
+      .then((adat) => {
+        this.sajatBeadas = adat[0];
+        this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
+      });
 
     this.fhLathato.setValue(this.ezFeladat?.lathato!);
   }
 
-  oldalvaltozas(event: any){
+  oldalvaltozas(event: any) {
     const indexkezdo = event.pageIndex * event.pageSize;
-    this.megjelenitettbeadasok = this.beadasok.slice(indexkezdo, indexkezdo + event.pageSize);
+    this.megjelenitettbeadasok = this.beadasok.slice(
+      indexkezdo,
+      indexkezdo + event.pageSize,
+    );
   }
 
-  probabeadas(){
-    this.rou.navigate(['/beadas']);
-  }
-
-  fLathatosagModositas(){
-    if(confirm("Biztosan változtatni szeretnél a láthatóságon?")){
+  fLathatosagModositas() {
+    if (confirm('Biztosan változtatni szeretnél a láthatóságon?')) {
       this.ezFeladat!.lathato = this.fhLathato.value!;
-      this.dser.feladatLathatosagModositas(this.ezFeladat!).then(adat => {
-
-      });
-    }
-    else{
+      this.dser.feladatLathatosagModositas(this.ezFeladat!).then((adat) => {});
+    } else {
       this.fhLathato.setValue(this.ezFeladat?.lathato!);
     }
   }
 
-  szempontokSzerkesztesre(){
+  ertekelesre() {
+    this.rou.navigate(['/ertekeles']);
+  }
+
+  szempontokSzerkesztesre() {
     this.rou.navigate(['/szempontszerkesztes']);
+  }
+
+  beadottCuccModositasa() {
+    const dialogRef = this.dialog.open(BeadasSzerkesztesDialog, {
+      data: { beadottcucc: this.sajatBeadas!.beadottcucc },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result !== undefined && result !== this.sajatBeadas?.beadottcucc) {
+        this.sajatBeadas!.beadottcucc = result;
+        this.dser.beadasModositas(this.sajatBeadas!).then((adat) => {
+          this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
+        });
+      }
+    });
+  }
+}
+
+@Component({
+  selector: 'beadas-szerkesztes-dialog',
+  templateUrl: './beadas-szerkesztes-dialog.html',
+  styleUrl: './beadas-szerkesztes-dialog.scss',
+  imports: [
+    MatInputModule,
+    MatButtonModule,
+    MatDialogContent,
+    MatDialogActions,
+    MatDialogClose,
+    ReactiveFormsModule,
+  ],
+})
+export class BeadasSzerkesztesDialog {
+  readonly dialogRef = inject(MatDialogRef<BeadasSzerkesztesDialog>);
+  beadottcucc = new FormControl('');
+
+  ngOnInit() {
+    this.beadottcucc.setValue(
+      this.dialogRef.componentInstance.data.beadottcucc,
+    );
+  }
+
+  onNoClick(): void {
+    this.dialogRef.close();
   }
 }
