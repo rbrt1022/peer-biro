@@ -17,14 +17,13 @@ import { interval, map, take } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatInputModule } from '@angular/material/input';
 import {
-  MAT_DIALOG_DATA,
   MatDialog,
   MatDialogActions,
   MatDialogClose,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
 @Component({
   selector: 'app-attekinto',
@@ -37,6 +36,7 @@ import {
     MatIcon,
     MatCardModule,
     MatInputModule,
+    ToltokepernyoComponent,
   ],
   templateUrl: './attekinto.component.html',
   styleUrl: './attekinto.component.scss',
@@ -70,11 +70,10 @@ export class AttekintoComponent {
     return false;
   });
 
-  constructor(
-    private dser: DataService,
-    private tser: TarolosService,
-    private rou: Router,
-  ) {}
+  toltesfolymatban = false;
+  private readonly tser = inject(TarolosService);
+  private readonly rou = inject(Router);
+  private readonly dser = inject(DataService);
 
   ngOnInit() {
     this.tser.aktualisKurzus$
@@ -106,6 +105,7 @@ export class AttekintoComponent {
       .then((adat) => {
         this.sajatBeadas = adat[0];
         this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
+        this.toltesfolymatban = false;
       });
 
     this.fhLathato.setValue(this.ezFeladat?.lathato!);

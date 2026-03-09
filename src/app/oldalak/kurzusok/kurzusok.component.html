@@ -1,34 +1,42 @@
-@if (this.ezFelhasznalo?.szerep != undefined) {
-<main>
-    <div class="korlatozoszulo">
-    @if (this.ezFelhasznalo?.szerep == "admin"){
-        <div id="egysor">
+@if (this.toltesfolymatban) {
+  <app-toltokepernyo></app-toltokepernyo>
+} @else {
+  @if (this.ezFelhasznalo?.szerep != undefined) {
+    <main>
+      <div class="korlatozoszulo">
+        @if (this.ezFelhasznalo?.szerep == "admin") {
+          <div id="egysor">
             <div id="plusz" (click)="ujkurzusra()">
-                <mat-icon fontIcon="add_box"></mat-icon>
+              <mat-icon fontIcon="add_box"></mat-icon>
             </div>
             <div id="hallgatok" (click)="ossznevsorra()">
-                <mat-icon fontIcon="contacts"></mat-icon>
+              <mat-icon fontIcon="contacts"></mat-icon>
             </div>
-        </div>
-    }
-    @for (egyKurzus of kurzusok; track egyKurzus) {
-        @if (egyKurzus) {
-        <app-egykurzus (localKT)="this.localtorol(egyKurzus.kurzuskod)" [kurzus]="egyKurzus" [fhjog]="this.ezFelhasznalo!.szerep"></app-egykurzus>
+          </div>
         }
-    }
-    </div>
-    @if (kurzusok.length == 0) {
-    <div class="szovegkozep">
-        <h1>Nincsenek kurzusok a rendszerben.</h1>
-    </div>
-}
-</main>
-}
-@if (this.ezFelhasznalo?.szerep == undefined) {
-<main>
-    <div class="szovegkozep">
+        @for (egyKurzus of kurzusok; track egyKurzus) {
+          @if (egyKurzus) {
+            <app-egykurzus
+              (localKT)="this.localtorol(egyKurzus.kurzuskod)"
+              [kurzus]="egyKurzus"
+              [fhjog]="this.ezFelhasznalo!.szerep"
+            ></app-egykurzus>
+          }
+        }
+      </div>
+      @if (kurzusok.length == 0) {
+        <div class="szovegkozep">
+          <h1>Nincsenek kurzusok a rendszerben.</h1>
+        </div>
+      }
+    </main>
+  }
+  @if (this.ezFelhasznalo?.szerep == undefined) {
+    <main>
+      <div class="szovegkozep">
         <h1>A rendszerben nem találhatóak az adataid.</h1>
         <button mat-button (click)="fht()">Értettem</button>
-    </div>
-</main>
+      </div>
+    </main>
+  }
 }

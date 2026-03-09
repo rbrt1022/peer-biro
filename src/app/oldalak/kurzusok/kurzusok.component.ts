@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { EgykurzusComponent } from './egykurzus/egykurzus.component';
-import { Auth, User, user } from '@angular/fire/auth';
-import { authState } from '@angular/fire/auth';
 import { AuthService } from '../../kozos/service/auth/auth.service';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
@@ -12,37 +10,37 @@ import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { firstValueFrom, take } from 'rxjs';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
 @Component({
   selector: 'app-kurzusok',
-  imports: [MatExpansionModule, EgykurzusComponent, MatIcon, MatButtonModule],
+  imports: [
+    MatExpansionModule,
+    EgykurzusComponent,
+    MatIcon,
+    MatButtonModule,
+    ToltokepernyoComponent,
+  ],
   templateUrl: './kurzusok.component.html',
   styleUrl: './kurzusok.component.scss',
   standalone: true,
 })
 export class KurzusokComponent {
-  //fhjog!: "admin" | "oktato" | "hallgato" | "torolt"
   ezFelhasznalo: Felhasznalo | undefined = {
     azonosito: '',
     neptunkod: '',
     szerep: 'hallgato',
   };
-  //fhnev: string | undefined
   kurzusok: Kurzus[] = [];
+  toltesfolymatban = true;
 
-  constructor(
-    private auth: Auth,
-    private as: AuthService,
-    private ds: DataService,
-    private tser: TarolosService,
-    private rou: Router,
-  ) {}
+  private readonly as = inject(AuthService);
+  private readonly ds = inject(DataService);
+  private readonly tser = inject(TarolosService);
+  private readonly rou = inject(Router);
 
   async ngOnInit() {
     //Felhasználó és szerep/jogkör lekérése
-    //this.fhnev = this.as.fhnevlekeres()
-    console.log('Kezdőőődik');
-
     await this.ds.lekerFelhasznalo(this.as.fhnevlekeres() + '').then(() => {
       this.tser.felhasznalo$
         .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
@@ -58,6 +56,7 @@ export class KurzusokComponent {
         this.ezFelhasznalo.szerep,
       );
     }
+    this.toltesfolymatban = false;
   }
 
   localtorol(kkod: string) {

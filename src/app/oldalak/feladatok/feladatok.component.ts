@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { EgyfeladatComponent } from './egyfeladat/egyfeladat.component';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
@@ -8,6 +8,7 @@ import { Feladat, Felhasznalo } from '../../kozos/adatszerkezetek/data';
 import { MatIcon } from '@angular/material/icon';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { take } from 'rxjs';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
 @Component({
   selector: 'app-feladatok',
@@ -17,6 +18,7 @@ import { take } from 'rxjs';
     MatCardHeader,
     MatCardTitle,*/
     MatIcon,
+    ToltokepernyoComponent,
   ],
   templateUrl: './feladatok.component.html',
   styleUrl: './feladatok.component.scss',
@@ -32,25 +34,12 @@ export class FeladatokComponent {
     neptunkod: '',
     szerep: 'hallgato',
   };
-
-  constructor(
-    private tser: TarolosService,
-    private rou: Router,
-    private ds: DataService,
-  ) {}
+  toltesfolymatban = true;
+  private readonly tser = inject(TarolosService);
+  private readonly rou = inject(Router);
+  private readonly ds = inject(DataService);
 
   async ngOnInit() {
-    /*console.log(this.tser.kurzuskod);
-    if (this.tser.kurzuskod === undefined) {
-      this.rou.navigate(['/kurzusok']);
-    }
-    else{
-      this.feladatok = await this.ds.lekerFeladatok(this.tser.kurzuskod)
-    }
-    
-    this.kurzuskod = this.tser.kurzuskod + "";
-    this.kurzusnev = this.tser.kurzusnev + "";*/
-    //this.szerep = this.tser.szerep + "" //Stringre kényszerítés
     this.tser.aktualisKurzus$
       .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
       .subscribe((adat) => (this.ezKurzus = adat));
@@ -58,13 +47,13 @@ export class FeladatokComponent {
       .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
       .subscribe((adat) => (this.ezFelhasznalo = adat));
 
-    //this.ezKurzus = await firstValueFrom(this.tser.aktualisKurzus$);
     console.log(this.ezKurzus?.kurzuskod);
 
     this.feladatok = await this.ds.lekerFeladatok(
       this.ezKurzus?.kurzuskod + '',
       this.ezFelhasznalo?.szerep === 'hallgato',
     );
+    this.toltesfolymatban = false;
 
     for (let index = 0; index < this.feladatok.length; index++) {
       console.log(
