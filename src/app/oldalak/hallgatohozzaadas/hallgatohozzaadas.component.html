@@ -1,43 +1,58 @@
 <main>
-    <div class="korlatozoszulo szovegkozep">
-        <mat-card appearance="outlined">
-                <mat-card-content>
-                    <h1>Hallgatók szerksztése a(z) {{ezKurzus?.nev}}  ({{ezKurzus?.kurzuskod}}) kurzushoz</h1>
-                    <p>Itt tudsz hozzáadni, illetve eltávolítani hallgatókat. Fontos hogy ; vagy enter az elválasztó karakter!</p>
-                    <form>
-                        <mat-form-field class="example-chip-list">
-                            <mat-label>Hallgatók</mat-label>
-                            <mat-chip-grid #chipGrid aria-label="Hallgató kiválasztása">
-                            @for (hallgato of hallgatok(); track $index) {
-                                <mat-chip-row (removed)="elvesz(hallgato)">
-                                {{hallgato}}
-                                <button matChipRemove [attr.aria-label]="'remove ' + hallgato">
-                                    <mat-icon>cancel</mat-icon>
-                                </button>
-                                </mat-chip-row>
-                            }
-                            </mat-chip-grid>
-                            <input
-                            name="Hallgatók"
-                            placeholder="Új hallgató..."
-                            #hallgatoInput
-                            [(ngModel)]="kivalasztottHallgato"
-                            [matChipInputFor]="chipGrid"
-                            [matAutocomplete]="auto"
-                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-                            (matChipInputTokenEnd)="hozzaadd($event)"
-                            />
-                            <mat-autocomplete #auto="matAutocomplete" (optionSelected)="kivalaszt($event); hallgatoInput.value = ''">
-                            @for (hallgato of hallgatokListaja(); track hallgato) {
-                                <mat-option [value]="hallgato">{{hallgato}}</mat-option>
-                            }
-                            </mat-autocomplete>
-                        </mat-form-field>
-                    </form>
-                    @if (hallgatok().length != 0) {
-                        <button matButton mat-button="filled" (click)="hallgatotadjhozza()">Mentés</button>
-                    }
-                </mat-card-content>
-        </mat-card>
-    </div>
+  <div class="korlatozoszulo szovegkozep">
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h1>
+          Hallgatók szerksztése a(z) {{ ezKurzus?.nev }} ({{
+            ezKurzus?.kurzuskod
+          }}) kurzushoz
+        </h1>
+        <p>
+          Itt tudsz hozzáadni, illetve eltávolítani hallgatókat. Fontos hogy ;
+          vagy enter az elválasztó karakter!
+        </p>
+        <form>
+          <mat-form-field class="example-chip-list">
+            <mat-label>Hallgatók</mat-label>
+            <mat-chip-grid #chipGrid aria-label="Hallgató kiválasztása">
+              @for (hallgato of hallgatok(); track $index) {
+                <mat-chip-row (removed)="elvesz(hallgato)">
+                  {{ hallgato }}
+                  <button
+                    matChipRemove
+                    [attr.aria-label]="'remove ' + hallgato"
+                  >
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip-row>
+              }
+            </mat-chip-grid>
+            <input
+              name="Hallgatók"
+              placeholder="Új hallgató..."
+              #hallgatoInput
+              [(ngModel)]="kivalasztottHallgato"
+              [matChipInputFor]="chipGrid"
+              [matAutocomplete]="auto"
+              [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+              (matChipInputTokenEnd)="hozzaadd($event)"
+            />
+            <mat-autocomplete
+              #auto="matAutocomplete"
+              (optionSelected)="kivalaszt($event); hallgatoInput.value = ''"
+            >
+              @for (hallgato of hallgatokListaja(); track hallgato) {
+                <mat-option [value]="hallgato">{{ hallgato }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+        </form>
+        @if (hallgatok().length != 0) {
+          <button matButton mat-button="filled" (click)="hallgatotadjhozza()">
+            Mentés
+          </button>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
 </main>

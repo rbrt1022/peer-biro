@@ -3,8 +3,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
-import {MatStepperModule} from '@angular/material/stepper';
-import {FormBuilder, Validators, FormsModule, ReactiveFormsModule} from '@angular/forms';
+import { MatStepperModule } from '@angular/material/stepper';
+import {
+  FormBuilder,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { inject } from '@angular/core';
 import { Feladat } from '../../kozos/adatszerkezetek/data';
 import { DataService } from '../../kozos/service/data/data.service';
@@ -14,8 +19,6 @@ import { take } from 'rxjs';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { Input } from '@angular/core';
 
-
-
 @Component({
   selector: 'app-ujfeladat',
   imports: [
@@ -24,18 +27,20 @@ import { Input } from '@angular/core';
     MatNativeDateModule,
     MatButtonModule,
     MatStepperModule,
-    FormsModule, 
+    FormsModule,
     ReactiveFormsModule,
   ],
   providers: [],
   //standalone: true,
   templateUrl: './ujfeladat.component.html',
-  styleUrl: './ujfeladat.component.scss'
+  styleUrl: './ujfeladat.component.scss',
 })
-
 export class UjfeladatComponent {
-
-  constructor(private ds: DataService, private tser: TarolosService, private rou: Router){}
+  constructor(
+    private ds: DataService,
+    private tser: TarolosService,
+    private rou: Router,
+  ) {}
 
   //kurzusnev = ""
   ezKurzus!: Kurzus | undefined;
@@ -43,17 +48,17 @@ export class UjfeladatComponent {
 
   @Input() szerkmod: boolean = false;
   @Input() ezFeladat: Feladat | undefined = {
-    gid: "",
-    nev: "",
+    gid: '',
+    nev: '',
     beadashi: new Date(),
     utolagosbeadashi: new Date(),
     ertekeleshi: new Date(),
     ertekelnikell: 0,
     kesvebeadvaertekelni: 0,
     szempontok: [],
-    kurzuskod: "",
-    lathato: false
-  }
+    kurzuskod: '',
+    lathato: false,
+  };
 
   normalizeDate(dateString: string | null | undefined): Date {
     if (!dateString) {
@@ -65,14 +70,12 @@ export class UjfeladatComponent {
     return new Date(year, month - 1, day, hour, minute);
   }
 
-
-  hiba = "";
+  hiba = '';
 
   legyenIdo(datum: Date): string {
-    console.log("LEGYENIDO dátum típusa: "+ typeof datum);
-    console.log("LEGYENIDO: "+datum);
-    
-    
+    console.log('LEGYENIDO dátum típusa: ' + typeof datum);
+    console.log('LEGYENIDO: ' + datum);
+
     try {
       let ev = datum.getFullYear();
       let ho = (datum.getMonth() + 1).toString().padStart(2, '0');
@@ -82,22 +85,19 @@ export class UjfeladatComponent {
       let szoveg = `${ev}-${ho}-${nap}T${ora}:${perc}`;
       return szoveg;
     } catch (error) {
-      return "Gyászos bánat";
+      return '';
     }
-    
   }
 
-  ngOnInit(){
-    console.log("Feladat: ", this.ezFeladat);
+  ngOnInit() {
+    console.log('Feladat: ', this.ezFeladat);
     if (this.szerkmod && this.ezFeladat) {
-      console.log("Így van lekérve: "+this.ezFeladat.beadashi); 
-      console.log("Így van lekérve: "+this.ezFeladat.utolagosbeadashi);
-      console.log("Így van lekérve: "+this.ezFeladat.ertekeleshi);
+      console.log('Így van lekérve: ' + this.ezFeladat.beadashi);
+      console.log('Így van lekérve: ' + this.ezFeladat.utolagosbeadashi);
+      console.log('Így van lekérve: ' + this.ezFeladat.ertekeleshi);
 
       //let beadashidate = this.ido.transform(this.ezFeladat.beadashi) + '';
-      
 
-      
       /*let ev = this.ezFeladat.beadashi.getFullYear();
       let ho = (this.ezFeladat.beadashi.getMonth() + 1).toString().padStart(2, '0');
       let nap = this.ezFeladat.beadashi.getDate().toString().padStart(2, '0');
@@ -107,13 +107,12 @@ export class UjfeladatComponent {
       //console.log(beadashidate);
       let utolagosbeadashido = this.legyenIdo(this.ezFeladat.utolagosbeadashi);
       let beadashido = this.legyenIdo(this.ezFeladat.beadashi);
-      
+
       let ertekelesido = this.legyenIdo(this.ezFeladat.ertekeleshi);
-      console.log("Beadási dátum: "+beadashido);
-      console.log("Utólagos beadási dátum: "+utolagosbeadashido);
+      console.log('Beadási dátum: ' + beadashido);
+      console.log('Utólagos beadási dátum: ' + utolagosbeadashido);
       //console.log("Értékelési dátum: "+ertekelesido);
-      
-      
+
       this.firstFormGroup.patchValue({
         feladatneve: this.ezFeladat.nev,
         beadashi: beadashido,
@@ -122,8 +121,8 @@ export class UjfeladatComponent {
         /*beadashi: this.ezFeladat.beadashi.toDateString(),
         utolagosbeadashi: this.ezFeladat.utolagosbeadashi.toDateString(),
         ertekeleshi: this.ezFeladat.ertekeleshi.toDateString(),*/
-        ertekeleseksz: this.ezFeladat.ertekelnikell + "",
-        ertekelesekszke: this.ezFeladat.kesvebeadvaertekelni + "",
+        ertekeleseksz: this.ezFeladat.ertekelnikell + '',
+        ertekelesekszke: this.ezFeladat.kesvebeadvaertekelni + '',
       });
     }
     /*if (this.tser.setAktualisKurzus === undefined)
@@ -134,9 +133,11 @@ export class UjfeladatComponent {
       this.kurzusnev = this.tser.kurzusnev + ""
       this.ezFeladat.kurzuskod = this.tser.kurzuskod
     }*/
-    this.tser.aktualisKurzus$.pipe(take(1)).subscribe(adat => this.ezKurzus = adat)
+    this.tser.aktualisKurzus$
+      .pipe(take(1))
+      .subscribe((adat) => (this.ezKurzus = adat));
   }
-  
+
   private _formBuilder = inject(FormBuilder);
 
   firstFormGroup = this._formBuilder.group({
@@ -150,39 +151,49 @@ export class UjfeladatComponent {
   secondFormGroup = this._formBuilder.group({
     secondCtrl: ['', Validators.required],
   });
-  
 
   szempontok: number[] = [0];
 
   szphadas() {
-    this.szempontok.push(this.szempontok.length)
+    this.szempontok.push(this.szempontok.length);
   }
 
-  feladatletrehozasa()
-  {
-    console.log("Dátum: "+this.firstFormGroup.value.beadashi);
-    console.log("Utólagos beadási dátum: "+this.firstFormGroup.value.utolagosbeadashi);
-    console.log("Értékelési dátum: "+this.firstFormGroup.value.ertekeleshi);
+  feladatletrehozasa() {
+    console.log('Dátum: ' + this.firstFormGroup.value.beadashi);
+    console.log(
+      'Utólagos beadási dátum: ' + this.firstFormGroup.value.utolagosbeadashi,
+    );
+    console.log('Értékelési dátum: ' + this.firstFormGroup.value.ertekeleshi);
 
     this.ezFeladat!.nev = this.firstFormGroup.value.feladatneve + '';
-    this.ezFeladat!.beadashi = this.normalizeDate(this.firstFormGroup.value.beadashi);
-    this.ezFeladat!.utolagosbeadashi = this.normalizeDate(this.firstFormGroup.value.utolagosbeadashi);
-    this.ezFeladat!.ertekeleshi = this.normalizeDate(this.firstFormGroup.value.ertekeleshi);
-    this.ezFeladat!.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
-    this.ezFeladat!.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
+    this.ezFeladat!.beadashi = this.normalizeDate(
+      this.firstFormGroup.value.beadashi,
+    );
+    this.ezFeladat!.utolagosbeadashi = this.normalizeDate(
+      this.firstFormGroup.value.utolagosbeadashi,
+    );
+    this.ezFeladat!.ertekeleshi = this.normalizeDate(
+      this.firstFormGroup.value.ertekeleshi,
+    );
+    this.ezFeladat!.ertekelnikell = Number(
+      this.firstFormGroup.value.ertekeleseksz,
+    );
+    this.ezFeladat!.kesvebeadvaertekelni = Number(
+      this.firstFormGroup.value.ertekelesekszke,
+    );
     this.ezFeladat!.kurzuskod = this.ezKurzus!.kurzuskod;
     this.ezFeladat!.lathato = false;
-    console.log("Feladat bhi: "+this.ezFeladat!.beadashi);
-    console.log("Feladat kbhi: "+this.ezFeladat!.utolagosbeadashi);
-    console.log("Feladat ehi: "+this.ezFeladat!.ertekeleshi);
-    
+    console.log('Feladat bhi: ' + this.ezFeladat!.beadashi);
+    console.log('Feladat kbhi: ' + this.ezFeladat!.utolagosbeadashi);
+    console.log('Feladat ehi: ' + this.ezFeladat!.ertekeleshi);
+
     try {
       this.ds.ujFeladat(this.ezFeladat).then(() => {
-      this.rou.navigate(['/feladatok'])
-      //this.hiba = "Létrejött a kurzus"
-    });
+        this.rou.navigate(['/feladatok']);
+        //this.hiba = "Létrejött a kurzus"
+      });
     } catch (error) {
-      this.hiba = error + ""
+      this.hiba = error + '';
     }
   }
 
@@ -196,27 +207,38 @@ export class UjfeladatComponent {
     kesvebeadvaertekelni: 0,
     szempontok: [],
     kurzuskod: '',
-    lathato: false
+    lathato: false,
   };
 
-  feladatmodositasa()
-  {
+  feladatmodositasa() {
     this.feladatUjAdatokkal.nev = this.firstFormGroup.value.feladatneve + '';
-    this.feladatUjAdatokkal.beadashi = new Date(this.firstFormGroup.value.beadashi + '');
-    this.feladatUjAdatokkal.utolagosbeadashi = new Date(this.firstFormGroup.value.utolagosbeadashi + '');
-    this.feladatUjAdatokkal.ertekeleshi = new Date(this.firstFormGroup.value.ertekeleshi+ '');
-    this.feladatUjAdatokkal.ertekelnikell = Number(this.firstFormGroup.value.ertekeleseksz);
-    this.feladatUjAdatokkal.kesvebeadvaertekelni = Number(this.firstFormGroup.value.ertekelesekszke);
+    this.feladatUjAdatokkal.beadashi = new Date(
+      this.firstFormGroup.value.beadashi + '',
+    );
+    this.feladatUjAdatokkal.utolagosbeadashi = new Date(
+      this.firstFormGroup.value.utolagosbeadashi + '',
+    );
+    this.feladatUjAdatokkal.ertekeleshi = new Date(
+      this.firstFormGroup.value.ertekeleshi + '',
+    );
+    this.feladatUjAdatokkal.ertekelnikell = Number(
+      this.firstFormGroup.value.ertekeleseksz,
+    );
+    this.feladatUjAdatokkal.kesvebeadvaertekelni = Number(
+      this.firstFormGroup.value.ertekelesekszke,
+    );
     this.feladatUjAdatokkal.gid = this.ezFeladat!.gid;
     this.feladatUjAdatokkal.szempontok = this.ezFeladat!.szempontok;
     this.feladatUjAdatokkal.kurzuskod = this.ezFeladat!.kurzuskod;
     this.feladatUjAdatokkal.lathato = this.ezFeladat!.lathato;
     try {
-      this.ds.feladatModositas(this.ezFeladat!, this.feladatUjAdatokkal).then(() => {
-      this.rou.navigate(['/feladatok'])
-    });
+      this.ds
+        .feladatModositas(this.ezFeladat!, this.feladatUjAdatokkal)
+        .then(() => {
+          this.rou.navigate(['/feladatok']);
+        });
     } catch (error) {
-      this.hiba = error + ""
+      this.hiba = error + '';
     }
   }
 }

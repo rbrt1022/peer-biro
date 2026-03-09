@@ -11,41 +11,39 @@ import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-ossznevsor',
-  imports: [
-    MatTabsModule,
-    MatList,
-    MatListItem,
-    MatDivider,
-    MatIcon,
-  ],
+  imports: [MatTabsModule, MatList, MatListItem, MatDivider, MatIcon],
   templateUrl: './ossznevsor.component.html',
-  styleUrl: './ossznevsor.component.scss'
+  styleUrl: './ossznevsor.component.scss',
 })
 export class OssznevsorComponent {
-  constructor(private dser: DataService, private rou: Router){}
+  constructor(
+    private dser: DataService,
+    private rou: Router,
+  ) {}
   private _snackBar = inject(MatSnackBar);
   localFT = new EventEmitter<string>();
 
-  protected oktatok: Felhasznalo[] = []
-  protected hallgatok: Felhasznalo[] = []
+  protected oktatok: Felhasznalo[] = [];
+  protected hallgatok: Felhasznalo[] = [];
 
-  async ngOnInit(){
-    this.oktatok = await this.dser.oktatokLekerese()
-    this.hallgatok = await this.dser.hallgatokLekerese()
+  async ngOnInit() {
+    this.oktatok = await this.dser.oktatokLekerese();
+    this.hallgatok = await this.dser.hallgatokLekerese();
   }
 
-  torolje(azonosito?: string, szerep?: 'hallgato' | 'oktato'){
-    if(confirm("Biztosan törölni szeretnéd "+azonosito+" felhasználót?")){
+  torolje(azonosito?: string, szerep?: 'hallgato' | 'oktato') {
+    if (confirm('Biztosan törölni szeretnéd ' + azonosito + ' felhasználót?')) {
       if (azonosito) {
         this.dser.felhasznaloTorles(azonosito).then(() => {
           if (szerep == 'oktato') {
-            delete this.oktatok.find(fh => fh.azonosito === azonosito)?.azonosito
+            delete this.oktatok.find((fh) => fh.azonosito === azonosito)
+              ?.azonosito;
+          } else if (szerep == 'hallgato') {
+            delete this.hallgatok.find((fh) => fh.azonosito === azonosito)
+              ?.azonosito;
           }
-          else if (szerep == 'hallgato') {
-            delete this.hallgatok.find(fh => fh.azonosito === azonosito)?.azonosito
-          }
-          this._snackBar.open("Felhasználó sikeresen törölve.", "Rendben")
-        })
+          this._snackBar.open('Felhasználó sikeresen törölve.', 'Rendben');
+        });
       }
     }
   }

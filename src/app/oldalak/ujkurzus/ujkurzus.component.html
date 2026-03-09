@@ -1,25 +1,25 @@
 <main>
-    <div class="korlatozoszulo szovegkozep">
-        <mat-stepper [linear]="isLinear" #stepper>
-            <mat-step [stepControl]="firstFormGroup">
-                <form [formGroup]="firstFormGroup">
-                <ng-template matStepLabel>Kurzus adatai</ng-template>
-                    <mat-form-field appearance="fill">
-                        <mat-label>Kurzus neve</mat-label>
-                        <input matInput type="text" formControlName="kurzusnev"/>
-                    </mat-form-field>
-                    <br>
-                    <mat-form-field appearance="fill">
-                        <mat-label>Kurzuskód</mat-label>
-                        <input matInput type="text" formControlName="kurzuskod"/>
-                    </mat-form-field>
-                    <br>
-                    <button matButton mat-button matStepperNext>Tovább</button>
-                </form>
-            </mat-step>
-            <mat-step>
-                <ng-template matStepLabel>Oktatók</ng-template>
-                <!--form [formGroup]="secondFormGroup">
+  <div class="korlatozoszulo szovegkozep">
+    <mat-stepper [linear]="isLinear" #stepper>
+      <mat-step [stepControl]="firstFormGroup">
+        <form [formGroup]="firstFormGroup">
+          <ng-template matStepLabel>Kurzus adatai</ng-template>
+          <mat-form-field appearance="fill">
+            <mat-label>Kurzus neve</mat-label>
+            <input matInput type="text" formControlName="kurzusnev" />
+          </mat-form-field>
+          <br />
+          <mat-form-field appearance="fill">
+            <mat-label>Kurzuskód</mat-label>
+            <input matInput type="text" formControlName="kurzuskod" />
+          </mat-form-field>
+          <br />
+          <button matButton mat-button matStepperNext>Tovább</button>
+        </form>
+      </mat-step>
+      <mat-step>
+        <ng-template matStepLabel>Oktatók</ng-template>
+        <!--form [formGroup]="secondFormGroup">
                 <p>Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító között</p>
                 <mat-form-field>
                     <mat-label>Oktatók</mat-label>
@@ -30,76 +30,88 @@
                     <button matButton mat-button matStepperNext>Tovább</button>
                 </div>
                 </form-->
-                <p>Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító között</p>
-                <form>
-                    <mat-form-field class="example-chip-list">
-                        <mat-label>Oktatók</mat-label>
-                        <mat-chip-grid #chipGrid aria-label="Oktató kiválasztása">
-                        @for (oktato of oktatok(); track $index) {
-                            <mat-chip-row (removed)="elvesz(oktato)">
-                            {{oktato}}
-                            <button matChipRemove [attr.aria-label]="'remove ' + oktato">
-                                <mat-icon>cancel</mat-icon>
-                            </button>
-                            </mat-chip-row>
-                        }
-                        </mat-chip-grid>
-                        <input
-                        name="Oktatók"
-                        placeholder="Új oktató..."
-                        #oktatoInput
-                        [(ngModel)]="kivalasztottOktato"
-                        [matChipInputFor]="chipGrid"
-                        [matAutocomplete]="auto"
-                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-                        (matChipInputTokenEnd)="hozzaadd($event)"
-                        />
-                        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="kivalaszt($event); oktatoInput.value = ''">
-                        @for (oktato of oktatokListaja(); track oktato) {
-                            <mat-option [value]="oktato">{{oktato}}</mat-option>
-                        }
-                        </mat-autocomplete>
-                    </mat-form-field>
-                    <div>
-                        <button matButton mat-button matStepperPrevious>Vissza</button>
-                        @if (oktatok().length > 0) {
-                            <button matButton mat-button matStepperNext>Tovább</button>
-                        }
-                    </div>
-                </form>
-            </mat-step>
+        <p>
+          Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító
+          között
+        </p>
+        <form>
+          <mat-form-field class="example-chip-list">
+            <mat-label>Oktatók</mat-label>
+            <mat-chip-grid #chipGrid aria-label="Oktató kiválasztása">
+              @for (oktato of oktatok(); track $index) {
+                <mat-chip-row (removed)="elvesz(oktato)">
+                  {{ oktato }}
+                  <button matChipRemove [attr.aria-label]="'remove ' + oktato">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip-row>
+              }
+            </mat-chip-grid>
+            <input
+              name="Oktatók"
+              placeholder="Új oktató..."
+              #oktatoInput
+              [(ngModel)]="kivalasztottOktato"
+              [matChipInputFor]="chipGrid"
+              [matAutocomplete]="auto"
+              [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+              (matChipInputTokenEnd)="hozzaadd($event)"
+            />
+            <mat-autocomplete
+              #auto="matAutocomplete"
+              (optionSelected)="kivalaszt($event); oktatoInput.value = ''"
+            >
+              @for (oktato of oktatokListaja(); track oktato) {
+                <mat-option [value]="oktato">{{ oktato }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+          <div>
+            <button matButton mat-button matStepperPrevious>Vissza</button>
             @if (oktatok().length > 0) {
-            <mat-step>
-                <ng-template matStepLabel>Ellenőrzés</ng-template>
-                <div id="osszehasonlito">
-                    @if (szerkmod) {
-                    <div>
-                        <h3>Kurzus eddigi adatai:</h3>
-                        <p>Kurzus neve: {{ ezKurzus.nev }}</p>
-                        <p>Kurzuskód: {{ ezKurzus.kurzuskod }}</p>
-                        <p>Oktatók azonosítói: {{ ezKurzus.oktatok!.join('; ') }}</p>
-                    </div>
-                    }
-                    <div>
-                        <h3>Kurzus új adatai:</h3>
-                        <p>Kurzus neve: {{ firstFormGroup.get('kurzusnev')?.value }}</p>
-                        <p>Kurzuskód: {{ firstFormGroup.get('kurzuskod')?.value }}</p>
-                        <p>Oktatók azonosítói: {{ this.oktatok().join('; ') }}</p>
-                    </div>
-                </div>
-                
-                <div>
-                    <button matButton mat-button matStepperPrevious>Vissza</button>
-                    <button matButton mat-button (click)="stepper.reset()">Új adatok törlése</button>
-                    @if (!szerkmod) {
-                    <button matButton mat-button (click)="kurzusletrehozasa()">Létrehozás</button>
-                    }
-                    @if (szerkmod) {
-                    <button matButton mat-button (click)="kurzusmodositasa()">Módosítás</button>
-                    }
-                </div>
-            </mat-step>
+              <button matButton mat-button matStepperNext>Tovább</button>
             }
-        </mat-stepper>
-    </div>
+          </div>
+        </form>
+      </mat-step>
+      @if (oktatok().length > 0) {
+        <mat-step>
+          <ng-template matStepLabel>Ellenőrzés</ng-template>
+          <div id="osszehasonlito">
+            @if (szerkmod) {
+              <div>
+                <h3>Kurzus eddigi adatai:</h3>
+                <p>Kurzus neve: {{ ezKurzus.nev }}</p>
+                <p>Kurzuskód: {{ ezKurzus.kurzuskod }}</p>
+                <p>Oktatók azonosítói: {{ ezKurzus.oktatok!.join("; ") }}</p>
+              </div>
+            }
+            <div>
+              <h3>Kurzus új adatai:</h3>
+              <p>Kurzus neve: {{ firstFormGroup.get("kurzusnev")?.value }}</p>
+              <p>Kurzuskód: {{ firstFormGroup.get("kurzuskod")?.value }}</p>
+              <p>Oktatók azonosítói: {{ this.oktatok().join("; ") }}</p>
+            </div>
+          </div>
+
+          <div>
+            <button matButton mat-button matStepperPrevious>Vissza</button>
+            <button matButton mat-button (click)="stepper.reset()">
+              Új adatok törlése
+            </button>
+            @if (!szerkmod) {
+              <button matButton mat-button (click)="kurzusletrehozasa()">
+                Létrehozás
+              </button>
+            }
+            @if (szerkmod) {
+              <button matButton mat-button (click)="kurzusmodositasa()">
+                Módosítás
+              </button>
+            }
+          </div>
+        </mat-step>
+      }
+    </mat-stepper>
+  </div>
 </main>

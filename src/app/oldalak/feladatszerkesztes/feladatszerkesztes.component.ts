@@ -8,18 +8,19 @@ import { Feladat } from '../../kozos/adatszerkezetek/data';
   selector: 'app-feladatszerkesztes',
   imports: [UjfeladatComponent],
   templateUrl: './feladatszerkesztes.component.html',
-  styleUrl: './feladatszerkesztes.component.scss'
 })
 export class FeladatszerkesztesComponent {
-  constructor(private tser: TarolosService){}
+  constructor(private tser: TarolosService) {}
 
   ezFeladat: Feladat | undefined;
   szerkmod: boolean = true;
 
-  ngOnInit(){
-    this.tser.aktualisFeladat$.pipe(take(1)).subscribe(adat => this.ezFeladat = adat);
-    console.log("Szerkod beadashi:"+this.ezFeladat?.beadashi);
-    console.log("Szerkod utobeadashi:"+this.ezFeladat?.utolagosbeadashi);
-    console.log("Szerkod ertekeleshi:"+this.ezFeladat?.ertekeleshi);
+  ngOnInit() {
+    this.tser.aktualisFeladat$
+      .pipe(take(1))
+      .subscribe((adat) => (this.ezFeladat = adat));
+    console.log('Szerkod beadashi:' + this.ezFeladat?.beadashi);
+    console.log('Szerkod utobeadashi:' + this.ezFeladat?.utolagosbeadashi);
+    console.log('Szerkod ertekeleshi:' + this.ezFeladat?.ertekeleshi);
   }
 }

@@ -58,8 +58,9 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
 main{
   background-color: rgb(69, 72, 81);
-  min-height: 100vh;
+  min-height: calc(100vh - 60px);
   padding-top: 10px;
+  padding-bottom: 50px;
 }
 
 .korlatozoszulo{

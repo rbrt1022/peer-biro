@@ -1,34 +1,46 @@
 <main>
-    <div class="korlatozoszulo">
+  <div class="korlatozoszulo">
     <mat-tab-group>
-        <mat-tab label="Hallgatók">
-            <mat-list>
-                @for (item of this.hallgatok; track $index) {
-                    @if (item.azonosito) {
-                    <mat-list-item>{{item.azonosito}} - {{item.neptunkod}}
-                        <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(item.azonosito, 'hallgato')">
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    </mat-list-item>
-                    <mat-divider></mat-divider>
-                    }
-                }
-            </mat-list>
-        </mat-tab>
-        <mat-tab label="Oktatók">
-            <mat-list>
-                @for (item of this.oktatok; track $index) {
-                    @if (item.azonosito) {
-                    <mat-list-item>{{item.azonosito}} - {{item.neptunkod}}
-                        <button matMiniFab aria-label="Törlés" class="torlo" (click)="torolje(item.azonosito, 'oktato')">
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    </mat-list-item>
-                    <mat-divider></mat-divider>
-                    }
-                }
-            </mat-list>
-        </mat-tab>
+      <mat-tab label="Hallgatók">
+        <mat-list>
+          @for (item of this.hallgatok; track $index) {
+            @if (item.azonosito) {
+              <mat-list-item
+                >{{ item.azonosito }} - {{ item.neptunkod }}
+                <button
+                  matMiniFab
+                  aria-label="Törlés"
+                  class="torlo"
+                  (click)="torolje(item.azonosito, 'hallgato')"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-list-item>
+              <mat-divider></mat-divider>
+            }
+          }
+        </mat-list>
+      </mat-tab>
+      <mat-tab label="Oktatók">
+        <mat-list>
+          @for (item of this.oktatok; track $index) {
+            @if (item.azonosito) {
+              <mat-list-item
+                >{{ item.azonosito }} - {{ item.neptunkod }}
+                <button
+                  matMiniFab
+                  aria-label="Törlés"
+                  class="torlo"
+                  (click)="torolje(item.azonosito, 'oktato')"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-list-item>
+              <mat-divider></mat-divider>
+            }
+          }
+        </mat-list>
+      </mat-tab>
     </mat-tab-group>
-    </div>
+  </div>
 </main>

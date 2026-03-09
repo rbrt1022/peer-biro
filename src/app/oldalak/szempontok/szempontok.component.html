@@ -1,60 +1,103 @@
 <main>
-    <div class="korlatozoszulo szovegkozep">
-        <h1 #idenavigalok>{{this.ezFeladat?.nev}} feladat szempontjai</h1>
-        <mat-card appearance="outlined" >
-            <mat-card-header><h2 >Értékelési szempont felvétele/módosítása</h2></mat-card-header>
-            <mat-card-content>
-                <form [formGroup]="ujSzempontForm" >
-                    <mat-form-field>
-                        <mat-label>Szempont neve</mat-label>
-                        <input matInput formControlName="szNev">
-                    </mat-form-field>
-                    <mat-form-field>
-                        <mat-label>Max pont</mat-label>
-                        <input matInput type="number" min="0" step="0.5" formControlName="szMaxPont">
-                    </mat-form-field>
-                    <mat-form-field>
-                        <mat-label>Rész pont</mat-label>
-                        <input matInput type="number" min="0" step="0.5" formControlName="szReszPont">
-                    </mat-form-field>
-                    <mat-form-field>
-                        <mat-label>Megjegyzés</mat-label>
-                        <textarea matInput maxlength="150" formControlName="szInfo"></textarea>
-                    </mat-form-field>
-                </form>
-                @if (!szerkmod) {
-                    <button matButton mat-button="outlined" (click)="szempontFelvetel()">Szempont felvétele</button>
-                }
-                @else {
-                    <button matButton mat-button="outlined" (click)="megsemSzerkeszt()">Mégsem</button>
-                    <button matButton mat-button="outlined" (click)="szempontModositasa(aktualIdx)">Szempont módosítása</button>
-                }
-            </mat-card-content>
+  <div class="korlatozoszulo szovegkozep">
+    <h1 #idenavigalok>{{ this.ezFeladat?.nev }} feladat szempontjai</h1>
+    <mat-card appearance="outlined">
+      <mat-card-header
+        ><h2>Értékelési szempont felvétele/módosítása</h2></mat-card-header
+      >
+      <mat-card-content>
+        <form [formGroup]="ujSzempontForm">
+          <mat-form-field>
+            <mat-label>Szempont neve</mat-label>
+            <input matInput formControlName="szNev" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Max pont</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.5"
+              formControlName="szMaxPont"
+            />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Rész pont</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.5"
+              formControlName="szReszPont"
+            />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Megjegyzés</mat-label>
+            <textarea
+              matInput
+              maxlength="150"
+              formControlName="szInfo"
+            ></textarea>
+          </mat-form-field>
+        </form>
+        @if (!szerkmod) {
+          <button matButton mat-button="outlined" (click)="szempontFelvetel()">
+            Szempont felvétele
+          </button>
+        } @else {
+          <button matButton mat-button="outlined" (click)="megsemSzerkeszt()">
+            Mégsem
+          </button>
+          <button
+            matButton
+            mat-button="outlined"
+            (click)="szempontModositasa(aktualIdx)"
+          >
+            Szempont módosítása
+          </button>
+        }
+      </mat-card-content>
+    </mat-card>
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <h2>Értékelési szempontok ellenőrzése és mentése</h2>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      @if (!szempontok) {
+        <p>Nincs szempont rögzítve</p>
+      }
+      @for (egySzempont of szempontok; track egySzempont) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <h3>Szempont címe: {{ egySzempont.cim }}</h3>
+          </mat-card-header>
+          <mat-card-content>
+            <p>Maximum pontszám: {{ egySzempont.maxpont }}</p>
+            <p>Részpontszám: {{ egySzempont.reszpont }}</p>
+            <p>Egyéb információ: {{ egySzempont.info }}</p>
+          </mat-card-content>
+          <button
+            matMiniFab
+            aria-label="Szereksztés"
+            class="szerk"
+            (click)="szempontSzerkesztes(szempontok!.indexOf(egySzempont!))"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            matMiniFab
+            aria-label="Törlés"
+            class="torlo"
+            (click)="szempontTorles(szempontok!.indexOf(egySzempont))"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
         </mat-card>
-        <mat-expansion-panel [expanded]="true">
-            <mat-expansion-panel-header>
-            <mat-panel-title> <h2>Értékelési szempontok ellenőrzése és mentése</h2> </mat-panel-title>
-            </mat-expansion-panel-header>
-            @if (!szempontok) {
-                <p>Nincs szempont rögzítve</p>
-            }
-            @for (egySzempont of szempontok; track egySzempont) {
-                <mat-card appearance="outlined">
-                    <mat-card-header> <h3>Szempont címe: {{egySzempont.cim}}</h3> </mat-card-header>
-                    <mat-card-content>
-                        <p>Maximum pontszám: {{egySzempont.maxpont}}</p>
-                        <p>Részpontszám: {{egySzempont.reszpont}}</p>
-                        <p>Egyéb információ: {{egySzempont.info}}</p>
-                    </mat-card-content>
-                    <button matMiniFab aria-label="Szereksztés" class="szerk" (click)="szempontSzerkesztes(szempontok!.indexOf(egySzempont!))">
-                        <mat-icon>edit</mat-icon>
-                    </button>
-                    <button matMiniFab aria-label="Törlés" class="torlo" (click)="szempontTorles(szempontok!.indexOf(egySzempont))">
-                        <mat-icon>delete</mat-icon>
-                    </button>
-                </mat-card>
-            }
-            <button matButton mat-button="outlined" (click)="szempontMentese()">Szempontok elmentése</button>
-        </mat-expansion-panel>
-    </div>
+      }
+      <button matButton mat-button="outlined" (click)="szempontMentese()">
+        Szempontok elmentése
+      </button>
+    </mat-expansion-panel>
+  </div>
 </main>

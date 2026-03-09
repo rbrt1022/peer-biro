@@ -40,8 +40,7 @@ export interface Beadas {
   feladat: string; //Feladat.gid
   ertekelnikell: number; //ennyi hallgatót kell értékeljen
   ertekelt: number; //ennyi hallgatót értékelt
-  ertekelve: number; //ennyi értékelést kapott
-  statusz: 'beadasravar' | 'masertekelese' | 'ertekeltmast';
+  ertekeltek: number; //ennyi értékelést kapott
 }
 
 export interface ErtekeltSzempont {

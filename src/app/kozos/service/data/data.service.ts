@@ -1,44 +1,59 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, addDoc, doc, setDoc, query,where, getDocs, docData, deleteDoc, updateDoc } from '@angular/fire/firestore';
-import { Feladat, Felhasznalo, Kurzus } from '../../adatszerkezetek/data';
+import {
+  Firestore,
+  collection,
+  addDoc,
+  doc,
+  setDoc,
+  query,
+  where,
+  getDocs,
+  docData,
+  deleteDoc,
+  updateDoc,
+} from '@angular/fire/firestore';
+import {
+  Beadas,
+  Feladat,
+  Felhasznalo,
+  Kurzus,
+} from '../../adatszerkezetek/data';
 import { TarolosService } from '../tarolos/tarolos.service';
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DataService {
   private firestore: Firestore = inject(Firestore);
   private tser: TarolosService = inject(TarolosService);
 
   felh: Felhasznalo = {
-    azonosito: "",
-    neptunkod: "",
-    szerep: "hallgato"
-  }
+    azonosito: '',
+    neptunkod: '',
+    szerep: 'hallgato',
+  };
 
-  fhjog: "admin" | "oktato" | "hallgato" = "hallgato"
+  fhjog: 'admin' | 'oktato' | 'hallgato' = 'hallgato';
 
   async ujFelhasznalo(data: any) {
     try {
-      const col = collection(this.firestore, 'Felhasznalo'); 
-      const docRef = await addDoc(col, data);       
+      const col = collection(this.firestore, 'Felhasznalo');
+      const docRef = await addDoc(col, data);
       console.log('Felhasználó mentve, ID:', docRef.id);
     } catch (e) {
       console.error('Hiba adatfeltöltéskor:', e);
     }
   }
 
-  async ujKurzus(data: any){
+  async ujKurzus(data: any) {
     try {
       const col = collection(this.firestore, 'Kurzus');
-      const docRef = await addDoc(col, data);         
+      const docRef = await addDoc(col, data);
       console.log('Kurzus mentve, ID:', docRef.id);
     } catch (e) {
       console.error('Hiba adatfeltöltéskor:', e);
     }
   }
-
 
   async ujFeladat(data: any) {
     try {
@@ -52,9 +67,9 @@ export class DataService {
 
       const adat = {
         //gid: docRef.id, // itt kapod az ID-t
-        ...data
+        ...data,
       };
-      console.log(adat)
+      console.log(adat);
       await setDoc(docRef, adat);
 
       console.log('Feladat mentve, ID:', docRef.id);
@@ -63,10 +78,10 @@ export class DataService {
     }
   }
 
-  async ujErtekeles(data: any){
+  async ujErtekeles(data: any) {
     try {
       const col = collection(this.firestore, 'Ertekeles');
-      const docRef = await addDoc(col, data);         
+      const docRef = await addDoc(col, data);
       console.log('Értékelés mentve, ID:', docRef.id);
     } catch (e) {
       console.error('Hiba adatfeltöltéskor:', e);
@@ -83,9 +98,9 @@ export class DataService {
 
       const adat = {
         gid: docRef.id, // itt kapod az ID-t
-        ...data
+        ...data,
       };
-      console.log(adat)
+      console.log(adat);
       await setDoc(docRef, adat);
 
       console.log('Beadás mentve, ID:', docRef.id);
@@ -95,42 +110,36 @@ export class DataService {
   }
 
   async lekerFelhasznaloSzerep(azonosito: string) {
-    
-    const colRef = collection(this.firestore, 'Felhasznalo'); 
+    const colRef = collection(this.firestore, 'Felhasznalo');
     const q = query(colRef, where('azonosito', '==', azonosito));
 
     const snapshot = await getDocs(q);
 
     const fh: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       fh.push({ id: doc.id, ...doc.data() });
     });
     //console.log("Felhasznalonev:", fh[0].azonosito);
-    try{
+    try {
       this.felh.azonosito = fh[0].azonosito;
       this.felh.neptunkod = fh[0].neptunkod;
       this.felh.szerep = fh[0].szerep;
-      console.log("Ő az: "+this.felh.szerep)
-      return this.felh.szerep
+      console.log('Ő az: ' + this.felh.szerep);
+      return this.felh.szerep;
+    } catch (e) {
+      console.log('Semmi');
+      return 'torolt';
     }
-    catch(e){
-      console.log("Semmi");
-      return "torolt"
-    }
-
-    
-    
   }
 
   async lekerFelhasznalo(azonosito: string) {
-    
-    const colRef = collection(this.firestore, 'Felhasznalo'); 
+    const colRef = collection(this.firestore, 'Felhasznalo');
     const q = query(colRef, where('azonosito', '==', azonosito));
 
     const snapshot = await getDocs(q);
 
     const fh: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       fh.push({ id: doc.id, ...doc.data() });
     });
     this.tser.setFelhasznalo(fh[0]);
@@ -138,27 +147,24 @@ export class DataService {
 
   async lekerKurzusok(azonosito: string, szerep: string) {
     let q;
-    console.log("Kurzuslekérésnél az azonosító: "+azonosito)
-    console.log("Kurzuslekérésnél a szerep: "+szerep)
+    console.log('Kurzuslekérésnél az azonosító: ' + azonosito);
+    console.log('Kurzuslekérésnél a szerep: ' + szerep);
     const colRef = collection(this.firestore, 'Kurzus');
-    if (szerep != "admin") {
-      szerep+="k"
+    if (szerep != 'admin') {
+      szerep += 'k';
       q = query(colRef, where(szerep, 'array-contains', azonosito));
-      console.log("Nem admin");
-      
-    }
-    else{
+      console.log('Nem admin');
+    } else {
       q = query(colRef);
-      console.log("Admin vagyok!");
+      console.log('Admin vagyok!');
     }
-    
+
     const snapshot = await getDocs(q);
-    
+
     const k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       k.push({ id: doc.id, ...doc.data() });
       console.log(doc.id);
-      
     });
     console.log(k);
 
@@ -170,20 +176,21 @@ export class DataService {
     //console.log("Kurzuslekérésnél az azonosító: "+this.tser.felhasznalo$)
     //console.log("Kurzuslekérésnél a szerep: "+this.tser.szerep$)
     const colRef = collection(this.firestore, 'Feladat');
-    
+
     if (!hallgatoE) {
       q = query(colRef, where('kurzuskod', '==', kurzuskod));
+    } else {
+      q = query(
+        colRef,
+        where('kurzuskod', '==', kurzuskod),
+        where('lathato', '==', true),
+      );
     }
-    else{
-      q = query(colRef, where('kurzuskod', '==', kurzuskod),
-    where('lathato', '==', true));
-    }
-    
-    
+
     const snapshot = await getDocs(q);
-    
+
     const k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       k.push({ id: doc.id, ...doc.data() });
       console.log(doc.id);
     });
@@ -193,89 +200,87 @@ export class DataService {
 
   //Fogunk, lekérdezünk egy célzott kurzust, s annak adjuk vissza az id-t
   //(jelenleg nincs használva, bármikor jól jöhet)
-  async lekerEgyKurzusID(kurzuskod: string): Promise<string>{
+  async lekerEgyKurzusID(kurzuskod: string): Promise<string> {
     const colRef = collection(this.firestore, 'Kurzus');
     let q = query(colRef, where('kurzuskod', '==', kurzuskod));
     const snapshot = await getDocs(q);
     const k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       //k.push({ id: doc.id});
-      k.push(doc.id)
+      k.push(doc.id);
       console.log(doc.id);
-      
-      
     });
     console.log(k);
-    console.log(k[0] + "Térjél vissza");
-    return k[0]
+    console.log(k[0] + 'Térjél vissza');
+    return k[0];
   }
 
-  async kurzusTorles(kurzuskod: string){
+  async kurzusTorles(kurzuskod: string) {
     const colRef = collection(this.firestore, 'Kurzus');
     let q = query(colRef, where('kurzuskod', '==', kurzuskod));
     const snapshot = await getDocs(q);
     let k: any[] = [];
     let egyID: string;
-    snapshot.forEach(doc => {
-      k.push(doc.id)
+    snapshot.forEach((doc) => {
+      k.push(doc.id);
     });
-    egyID = k[0]
+    egyID = k[0];
 
-    console.log(egyID + "Kurzus törlésre kész!");
+    console.log(egyID + 'Kurzus törlésre kész!');
     const docRef = doc(this.firestore, `Kurzus/${egyID}`);
     deleteDoc(docRef)
-    .then(() => {
-      console.log("A dokumentum sikeresen törölve lett!");
-    })
-    .catch((Error) => {
-      console.error("Hiba történt a dokumentum törlésekor: ", Error);
-    });
+      .then(() => {
+        console.log('A dokumentum sikeresen törölve lett!');
+      })
+      .catch((Error) => {
+        console.error('Hiba történt a dokumentum törlésekor: ', Error);
+      });
   }
 
-  async feladatTorles(gid: string){
-    console.log(gid + " Feladat törlésre kész!");
+  async feladatTorles(gid: string) {
+    console.log(gid + ' Feladat törlésre kész!');
     const docRef = doc(this.firestore, `Feladat/${gid}`);
     deleteDoc(docRef)
-    .then(() => {
-      console.log("A dokumentum sikeresen törölve lett!");
-    })
-    .catch((Error) => {
-      console.error("Hiba történt a dokumentum törlésekor: ", Error);
-    });
+      .then(() => {
+        console.log('A dokumentum sikeresen törölve lett!');
+      })
+      .catch((Error) => {
+        console.error('Hiba történt a dokumentum törlésekor: ', Error);
+      });
   }
 
-  async oktatokLekerese(){
+  async oktatokLekerese() {
     const colRef = collection(this.firestore, 'Felhasznalo');
     let q = query(colRef, where('szerep', '==', 'oktato'));
     const snapshot = await getDocs(q);
     let k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       k.push({ id: doc.id, ...doc.data() });
     });
     return k;
   }
 
-  async hallgatokLekerese(){
+  async hallgatokLekerese() {
     const colRef = collection(this.firestore, 'Felhasznalo');
     let q = query(colRef, where('szerep', '==', 'hallgato'));
     const snapshot = await getDocs(q);
     let k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       k.push({ id: doc.id, ...doc.data() });
     });
     return k;
   }
 
-  async felhasznaloTorles(azonosito: string){
+  async felhasznaloTorles(azonosito: string) {
     //Lekérés először - nem ismerjük még a GID-et
-    let gid = ''
+    let gid = '';
     const colRef = collection(this.firestore, 'Felhasznalo');
     let q = query(colRef, where('azonosito', '==', azonosito));
     const snapshot = await getDocs(q);
 
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       gid = doc.id;
-    })
+    });
 
     const fhDoc = doc(this.firestore, `Felhasznalo/${gid}`);
     try {
@@ -287,26 +292,26 @@ export class DataService {
     }
   }
 
-  async kurzusModositas(regiAdatok: Kurzus, ujAdatok: Kurzus){
+  async kurzusModositas(regiAdatok: Kurzus, ujAdatok: Kurzus) {
     const colRef = collection(this.firestore, 'Kurzus');
     let q = query(colRef, where('kurzuskod', '==', regiAdatok.kurzuskod));
     const snapshot = await getDocs(q);
     let k: any[] = [];
-    snapshot.forEach(doc => {
-      k.push(doc.id)
+    snapshot.forEach((doc) => {
+      k.push(doc.id);
     });
     const egyID = k[0];
-    
+
     const docRef = doc(this.firestore, `Kurzus/${egyID}`);
     await updateDoc(docRef, {
       nev: ujAdatok.nev,
       kurzuskod: ujAdatok.kurzuskod,
       oktatok: ujAdatok.oktatok,
-      hallgatok: ujAdatok.hallgatok
+      hallgatok: ujAdatok.hallgatok,
     });
   }
 
-  async feladatModositas(regiAdatok: Feladat, ujAdatok: Feladat){
+  async feladatModositas(regiAdatok: Feladat, ujAdatok: Feladat) {
     const docRef = doc(this.firestore, `Feladat/${regiAdatok.gid}`);
     await updateDoc(docRef, {
       nev: ujAdatok.nev,
@@ -315,14 +320,14 @@ export class DataService {
       ertekeleshi: ujAdatok.ertekeleshi,
       ertekelnikell: ujAdatok.ertekelnikell,
       kesvebeadvaertekelni: ujAdatok.kesvebeadvaertekelni,
-      szempontok: ujAdatok.szempontok
+      szempontok: ujAdatok.szempontok,
     });
   }
 
-  async feladatLathatosagModositas(adatok: Feladat){
+  async feladatLathatosagModositas(adatok: Feladat) {
     const docRef = doc(this.firestore, `Feladat/${adatok.gid}`);
     await updateDoc(docRef, {
-      lathato: adatok.lathato
+      lathato: adatok.lathato,
     });
   }
 
@@ -353,21 +358,34 @@ export class DataService {
     let q = query(colRef, where('feladat', '==', azonosito));
     const snapshot = await getDocs(q);
     let k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       k.push({ id: doc.id, ...doc.data() });
     });
     return k;
   }
 
-  async lekerHallgatoBeadastEgyFeladathoz(fazonosito: string, hallgato: string): Promise<any[]> {
+  async lekerHallgatoBeadastEgyFeladathoz(
+    fazonosito: string,
+    hallgato: string,
+  ): Promise<any[]> {
     const colRef = collection(this.firestore, 'Beadas');
-    let q = query(colRef, where('feladat', '==', fazonosito),
-    where('beadoazonosito', '==', hallgato));
+    let q = query(
+      colRef,
+      where('feladat', '==', fazonosito),
+      where('beadoazonosito', '==', hallgato),
+    );
     const snapshot = await getDocs(q);
     let k: any[] = [];
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       k.push({ id: doc.id, ...doc.data() });
     });
     return k;
+  }
+
+  async beadasModositas(ujAdatok: Beadas) {
+    const docRef = doc(this.firestore, `Beadas/${ujAdatok.gid}`);
+    await updateDoc(docRef, {
+      beadottcucc: ujAdatok.beadottcucc,
+    });
   }
 }

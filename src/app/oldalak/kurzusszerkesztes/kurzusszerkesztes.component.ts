@@ -19,17 +19,18 @@ import { take } from 'rxjs/operators';
     MatNativeDateModule,
     MatButtonModule,
     MatStepperModule,
-    UjkurzusComponent
+    UjkurzusComponent,
   ],
   templateUrl: './kurzusszerkesztes.component.html',
-  styleUrl: './kurzusszerkesztes.component.scss'
 })
 export class KurzusszerkesztesComponent {
   szerkmod: boolean = true;
   ezKurzus?: Kurzus | undefined;
 
-  constructor(private tser: TarolosService){}
-  ngOnInit(){
-    this.tser.aktualisKurzus$.pipe(take(1)).subscribe(adat => this.ezKurzus = adat);
+  constructor(private tser: TarolosService) {}
+  ngOnInit() {
+    this.tser.aktualisKurzus$
+      .pipe(take(1))
+      .subscribe((adat) => (this.ezKurzus = adat));
   }
 }

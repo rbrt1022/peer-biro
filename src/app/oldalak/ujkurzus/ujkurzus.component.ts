@@ -5,18 +5,26 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatStepperModule } from '@angular/material/stepper';
-import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { inject } from '@angular/core';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
-import {LiveAnnouncer} from '@angular/cdk/a11y';
-import {COMMA, ENTER} from '@angular/cdk/keycodes';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import {
   MatAutocompleteModule,
   type MatAutocompleteSelectedEvent,
 } from '@angular/material/autocomplete';
-import {type MatChipInputEvent, MatChipsModule} from '@angular/material/chips';
+import {
+  type MatChipInputEvent,
+  MatChipsModule,
+} from '@angular/material/chips';
 import { computed, model, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
@@ -29,14 +37,14 @@ import { MatIcon } from '@angular/material/icon';
     MatNativeDateModule,
     MatButtonModule,
     MatStepperModule,
-    FormsModule, 
+    FormsModule,
     ReactiveFormsModule,
     MatAutocompleteModule,
     MatChipsModule,
-    MatIcon
+    MatIcon,
   ],
   templateUrl: './ujkurzus.component.html',
-  styleUrl: './ujkurzus.component.scss'
+  styleUrl: './ujkurzus.component.scss',
 })
 export class UjkurzusComponent {
   /*ezKurzus: Kurzus = {
@@ -49,15 +57,17 @@ export class UjkurzusComponent {
     nev: '',
     kurzuskod: '',
     oktatok: [],
-    hallgatok: []
+    hallgatok: [],
   };
   @Input() szerkmod: boolean = false;
 
   osszesOktato: string[] = [];
-  
-  
+
   private _formBuilder = inject(FormBuilder);
-  constructor(private ds: DataService, private rou: Router){}
+  constructor(
+    private ds: DataService,
+    private rou: Router,
+  ) {}
 
   firstFormGroup = this._formBuilder.group({
     kurzusnev: ['', Validators.required],
@@ -69,64 +79,62 @@ export class UjkurzusComponent {
     if (this.szerkmod && this.ezKurzus) {
       this.firstFormGroup.patchValue({
         kurzusnev: this.ezKurzus.nev,
-        kurzuskod: this.ezKurzus.kurzuskod
+        kurzuskod: this.ezKurzus.kurzuskod,
       });
       this.osszesOktato = await this.ds.lekerOsszesOktato();
-      this.oktatok.update(oktatok => [...oktatok, ...this.ezKurzus!.oktatok]);
+      this.oktatok.update((oktatok) => [...oktatok, ...this.ezKurzus!.oktatok]);
     }
   }
 
-  kurzusletrehozasa(): void
-  {
+  kurzusletrehozasa(): void {
     /*console.log(this.firstFormGroup.value.kurzuskod)*/
-    this.ezKurzus.kurzuskod = this.firstFormGroup.value.kurzuskod+'';
-    this.ezKurzus.nev = this.firstFormGroup.value.kurzusnev+'';
+    this.ezKurzus.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
+    this.ezKurzus.nev = this.firstFormGroup.value.kurzusnev + '';
     //this.ezKurzus.oktatok = this.secondFormGroup.value.oktatok?.split(';');
     /*this.ezKurzus.oktatok = this.secondFormGroup.value.oktatok!
     ?.split(';')                       // feldarabolja
     .map(o => o.trim())                // levágja a felesleges szóközöket
-    .filter(o => o.length > 0);  */      // kiszűri az üreseket
+    .filter(o => o.length > 0);  */ // kiszűri az üreseket
     this.kurzusUjAdatokkal.oktatok = this.oktatok();
 
     this.ds.ujKurzus(this.ezKurzus).then(() => {
-      this.rou.navigate(['/kurzusok'])
+      this.rou.navigate(['/kurzusok']);
     });
-    
   }
 
   kurzusUjAdatokkal: Kurzus = {
     kurzuskod: '',
     nev: '',
     oktatok: [],
-    hallgatok: []
+    hallgatok: [],
   };
 
-  kurzusmodositasa(): void
-  {
-    this.kurzusUjAdatokkal.kurzuskod = this.firstFormGroup.value.kurzuskod+'';
-    this.kurzusUjAdatokkal.nev = this.firstFormGroup.value.kurzusnev+'';
+  kurzusmodositasa(): void {
+    this.kurzusUjAdatokkal.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
+    this.kurzusUjAdatokkal.nev = this.firstFormGroup.value.kurzusnev + '';
     //this.ezKurzus.oktatok = this.secondFormGroup.value.oktatok?.split(';');
     /*this.kurzusUjAdatokkal.oktatok = this.secondFormGroup.value.oktatok!
     ?.split(';')                       // feldarabolja
     .map(o => o.trim())                // levágja a felesleges szóközöket
-    .filter(o => o.length > 0);  */      // kiszűri az üreseket
+    .filter(o => o.length > 0);  */ // kiszűri az üreseket
     this.kurzusUjAdatokkal.oktatok = this.oktatok();
     this.kurzusUjAdatokkal.hallgatok = this.ezKurzus.hallgatok;
 
-    this.ds.kurzusModositas(this.ezKurzus,this.kurzusUjAdatokkal).then(() => {
-      this.rou.navigate(['/kurzusok'])
+    this.ds.kurzusModositas(this.ezKurzus, this.kurzusUjAdatokkal).then(() => {
+      this.rou.navigate(['/kurzusok']);
     });
   }
 
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
   readonly kivalasztottOktato = model('');
   readonly oktatok = signal<string[]>([]);
-  
 
   readonly oktatokListaja = computed(() => {
     const kivalasztottOktato = this.kivalasztottOktato().toLowerCase();
     return kivalasztottOktato
-      ? this.osszesOktato.filter(oktato => oktato.toLowerCase().includes(kivalasztottOktato))
+      ? this.osszesOktato.filter((oktato) =>
+          oktato.toLowerCase().includes(kivalasztottOktato),
+        )
       : this.osszesOktato.slice();
   });
 
@@ -136,7 +144,7 @@ export class UjkurzusComponent {
     const value = (event.value || '').trim();
 
     if (value) {
-      this.oktatok.update(oktatok => [...oktatok, value]);
+      this.oktatok.update((oktatok) => [...oktatok, value]);
     }
 
     // Clear the input value
@@ -144,7 +152,7 @@ export class UjkurzusComponent {
   }
 
   elvesz(oktato: string): void {
-    this.oktatok.update(oktatok => {
+    this.oktatok.update((oktatok) => {
       const index = oktatok.indexOf(oktato);
       if (index < 0) {
         return oktatok;
@@ -157,7 +165,7 @@ export class UjkurzusComponent {
   }
 
   kivalaszt(event: MatAutocompleteSelectedEvent): void {
-    this.oktatok.update(oktatok => [...oktatok, event.option.viewValue]);
+    this.oktatok.update((oktatok) => [...oktatok, event.option.viewValue]);
     this.kivalasztottOktato.set('');
     event.option.deselect();
   }
