@@ -1,0 +1,24 @@
+td{
+    border-bottom: 2px dotted white;
+}
+
+th{
+    border-bottom: 3px solid white;
+}
+
+mat-card{
+    padding: 20px;
+}
+
+mat-form-field{
+    width: 100%;
+}
+
+table{
+    width: inherit;
+    border-collapse: collapse;
+}
+
+th, td{
+    max-width: calc(80vw/5);
+}

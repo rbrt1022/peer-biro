@@ -1,6 +1,49 @@
 <main>
-    <div class="korlatozoszulo">
-        <app-egyszempont></app-egyszempont>
-    </div>
-    <button mat-button (click)="ertekelesletrehozasa()">Értékelés befejezése</button>
+  <div class="korlatozoszulo">
+    <mat-card appearance="outlined">
+      <table>
+        <tr>
+          <th>Szempont neve</th>
+          <th>Megjegyzés</th>
+          <th>Max pontszám</th>
+          <th>Részpont</th>
+          <th>Elért pont</th>
+          <th>Indoklás</th>
+        </tr>
+        @for (item of this.ezFeladat?.szempontok; track $index) {
+          <tr>
+            <!--app-egyszempont [szempont]="item"></app-egyszempont-->
+            <td>{{ item.cim }}</td>
+            <td>{{ item.info }}</td>
+            <td>{{ item.maxpont }}</td>
+            <td>{{ item.reszpont }}</td>
+            <td>
+              <mat-form-field>
+                <input
+                  matInput
+                  type="number"
+                  [formControl]="this.pontszamok.at($index)"
+                  min="0"
+                  max="{{ item.maxpont }}"
+                  step="{{ item.reszpont }}"
+                />
+              </mat-form-field>
+            </td>
+            <td>
+              <mat-form-field>
+                <textarea
+                  matInput
+                  type="text"
+                  [formControl]="this.indoklasok.at($index)"
+                ></textarea>
+              </mat-form-field>
+            </td>
+          </tr>
+        }
+      </table>
+      <button mat-button (click)="ertekelesletrehozasa()">
+        Értékelés befejezése
+      </button>
+    </mat-card>
+  </div>
 </main>
