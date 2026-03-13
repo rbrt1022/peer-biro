@@ -8,10 +8,10 @@
         this.ezFelhasznalo?.szerep == "admin"
       ) {
         <div id="egysor">
-          <div id="plusz" (click)="ujfeladatot()">
+          <div id="plusz" routerLink="/ujfeladat">
             <mat-icon fontIcon="add_box"></mat-icon>
           </div>
-          <div id="hallgatok" (click)="nevsor()">
+          <div id="hallgatok" routerLink="/nevsor">
             <mat-icon fontIcon="contacts"></mat-icon>
           </div>
         </div>

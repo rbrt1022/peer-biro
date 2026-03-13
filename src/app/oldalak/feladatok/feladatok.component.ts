@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { EgyfeladatComponent } from './egyfeladat/egyfeladat.component';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Feladat, Felhasznalo } from '../../kozos/adatszerkezetek/data';
 //import { MatCard, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -19,6 +19,7 @@ import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.
     MatCardTitle,*/
     MatIcon,
     ToltokepernyoComponent,
+    RouterLink,
   ],
   templateUrl: './feladatok.component.html',
   styleUrl: './feladatok.component.scss',
@@ -65,14 +66,6 @@ export class FeladatokComponent {
       console.log('Feladat értékelés hi:' + this.feladatok[index].ertekeleshi);
       console.log('--------');
     }
-  }
-
-  ujfeladatot() {
-    this.rou.navigate(['/ujfeladat']);
-  }
-
-  nevsor() {
-    this.rou.navigate(['/nevsor']);
   }
 
   localtorol(kkod: string) {
