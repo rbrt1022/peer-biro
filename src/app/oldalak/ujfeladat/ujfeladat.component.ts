@@ -18,7 +18,8 @@ import { Router } from '@angular/router';
 import { take } from 'rxjs';
 import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { Input } from '@angular/core';
-
+import { MatCardModule } from '@angular/material/card';
+import { MatSnackBar } from '@angular/material/snack-bar';
 @Component({
   selector: 'app-ujfeladat',
   imports: [
@@ -29,6 +30,7 @@ import { Input } from '@angular/core';
     MatStepperModule,
     FormsModule,
     ReactiveFormsModule,
+    MatCardModule,
   ],
   providers: [],
   //standalone: true,
@@ -44,6 +46,7 @@ export class UjfeladatComponent {
 
   //kurzusnev = ""
   ezKurzus!: Kurzus | undefined;
+  private _snackBar = inject(MatSnackBar);
   //ido = inject(IdoPipe);
 
   @Input() szerkmod: boolean = false;
@@ -95,44 +98,22 @@ export class UjfeladatComponent {
       console.log('Így van lekérve: ' + this.ezFeladat.beadashi);
       console.log('Így van lekérve: ' + this.ezFeladat.utolagosbeadashi);
       console.log('Így van lekérve: ' + this.ezFeladat.ertekeleshi);
-
-      //let beadashidate = this.ido.transform(this.ezFeladat.beadashi) + '';
-
-      /*let ev = this.ezFeladat.beadashi.getFullYear();
-      let ho = (this.ezFeladat.beadashi.getMonth() + 1).toString().padStart(2, '0');
-      let nap = this.ezFeladat.beadashi.getDate().toString().padStart(2, '0');
-      let ora = this.ezFeladat.beadashi.getHours().toString().padStart(2, '0');
-      let perc = this.ezFeladat.beadashi.getMinutes().toString().padStart(2, '0');
-      let beadashidate = `${ev}-${ho}-${nap}T${ora}:${perc}`;*/
-      //console.log(beadashidate);
       let utolagosbeadashido = this.legyenIdo(this.ezFeladat.utolagosbeadashi);
       let beadashido = this.legyenIdo(this.ezFeladat.beadashi);
 
       let ertekelesido = this.legyenIdo(this.ezFeladat.ertekeleshi);
       console.log('Beadási dátum: ' + beadashido);
       console.log('Utólagos beadási dátum: ' + utolagosbeadashido);
-      //console.log("Értékelési dátum: "+ertekelesido);
 
       this.firstFormGroup.patchValue({
         feladatneve: this.ezFeladat.nev,
         beadashi: beadashido,
         utolagosbeadashi: utolagosbeadashido,
         ertekeleshi: ertekelesido,
-        /*beadashi: this.ezFeladat.beadashi.toDateString(),
-        utolagosbeadashi: this.ezFeladat.utolagosbeadashi.toDateString(),
-        ertekeleshi: this.ezFeladat.ertekeleshi.toDateString(),*/
         ertekeleseksz: this.ezFeladat.ertekelnikell + '',
         ertekelesekszke: this.ezFeladat.kesvebeadvaertekelni + '',
       });
     }
-    /*if (this.tser.setAktualisKurzus === undefined)
-    {
-      this.rou.navigateByUrl('/kurzusok');
-    }
-    else{
-      this.kurzusnev = this.tser.kurzusnev + ""
-      this.ezFeladat.kurzuskod = this.tser.kurzuskod
-    }*/
     this.tser.aktualisKurzus$
       .pipe(take(1))
       .subscribe((adat) => (this.ezKurzus = adat));
@@ -159,6 +140,7 @@ export class UjfeladatComponent {
   }
 
   feladatletrehozasa() {
+    const most = new Date();
     console.log('Dátum: ' + this.firstFormGroup.value.beadashi);
     console.log(
       'Utólagos beadási dátum: ' + this.firstFormGroup.value.utolagosbeadashi,
@@ -175,12 +157,43 @@ export class UjfeladatComponent {
     this.ezFeladat!.ertekeleshi = this.normalizeDate(
       this.firstFormGroup.value.ertekeleshi,
     );
+    if (this.ezFeladat!.beadashi > this.ezFeladat!.utolagosbeadashi) {
+      this._snackBar.open(
+        'Az utólagos beadás nem járhat le hamarabb!',
+        'Értettem',
+      );
+      return;
+    } else if (this.ezFeladat!.beadashi < most) {
+      this._snackBar.open('Múltban ki fogja beadni a feladatot?', 'Senki');
+      return;
+    } else if (this.ezFeladat!.ertekeleshi < this.ezFeladat!.beadashi) {
+      this._snackBar.open(
+        'Még be se adták a feladatot, de már legyen értékelve?',
+        'Kegyetlen',
+      );
+      return;
+    }
     this.ezFeladat!.ertekelnikell = Number(
       this.firstFormGroup.value.ertekeleseksz,
     );
     this.ezFeladat!.kesvebeadvaertekelni = Number(
       this.firstFormGroup.value.ertekelesekszke,
     );
+    if (this.ezFeladat!.ertekelnikell <= 0) {
+      this._snackBar.open(
+        'A peer-review lényege az hogy egymást értékeljék a hallgatók.',
+        'Igaz',
+      );
+      return;
+    } else if (
+      this.ezFeladat!.kesvebeadvaertekelni < this.ezFeladat!.ertekelnikell
+    ) {
+      this._snackBar.open(
+        'Mi rosszat tettek azok, akik időben adták be a feladatot?',
+        'Semmit',
+      );
+      return;
+    }
     this.ezFeladat!.kurzuskod = this.ezKurzus!.kurzuskod;
     this.ezFeladat!.lathato = false;
     console.log('Feladat bhi: ' + this.ezFeladat!.beadashi);
@@ -190,7 +203,6 @@ export class UjfeladatComponent {
     try {
       this.ds.ujFeladat(this.ezFeladat).then(() => {
         this.rou.navigate(['/feladatok']);
-        //this.hiba = "Létrejött a kurzus"
       });
     } catch (error) {
       this.hiba = error + '';
