@@ -74,27 +74,11 @@
           <button matButton mat-button="filled" matStepperNext>Tovább</button>
         </form>
       </mat-step>
-      <!--<mat-step [stepControl]="secondFormGroup">
-                <ng-template matStepLabel>Pontozási szempontok</ng-template>
-                <form [formGroup]="secondFormGroup">
-                <div id="szempontok">
-                    @for (item of szempontok; track $index) 
-                    {
-                        <app-ujszempont></app-ujszempont>
-                    }
-                </div>
-                <div class="pluszgomb" (click)="szphadas()"><h1>+</h1></div>
-                <div>
-                    <button matButton mat-button="filled" matStepperPrevious>Vissza</button>
-                    <button matButton mat-button="filled" matStepperNext>Tovább</button>
-                </div>
-                </form>
-            </mat-step>-->
       <mat-step>
         <ng-template matStepLabel>Ellenőrzés</ng-template>
         <div id="osszehasonlito">
           @if (szerkmod) {
-            <div>
+            <mat-card appearance="outlined">
               <h3>Feladat eddigi adatai:</h3>
               <p>Feladat neve: {{ ezFeladat!.nev }}</p>
               <p>Beadási határidő: {{ ezFeladat!.beadashi }}</p>
@@ -107,15 +91,15 @@
                 Értékelések száma késői beadás esetén:
                 {{ ezFeladat!.kesvebeadvaertekelni }}
               </p>
-            </div>
+            </mat-card>
           }
-          <div>
+          <mat-card appearance="outlined">
             <h3>Feladat új adatai:</h3>
             <p>Feladat neve: {{ firstFormGroup.get("feladatneve")?.value }}</p>
             <p>Beadási határidő: {{ firstFormGroup.get("beadashi")?.value }}</p>
             <p>
               Utólagos beadási határidő:
-              {{ firstFormGroup.get("utobeadashi")?.value }}
+              {{ firstFormGroup.get("utolagosbeadashi")?.value }}
             </p>
             <p>
               Értékelés határideje:
@@ -129,7 +113,7 @@
               Értékelések száma késői beadás esetén:
               {{ firstFormGroup.get("ertekelesekszke")?.value }}
             </p>
-          </div>
+          </mat-card>
         </div>
         <div>
           <button mat-button matStepperPrevious>Vissza</button>
@@ -147,7 +131,6 @@
             </button>
           }
         </div>
-        <p>{{ hiba }}</p>
       </mat-step>
     </mat-stepper>
   </div>
