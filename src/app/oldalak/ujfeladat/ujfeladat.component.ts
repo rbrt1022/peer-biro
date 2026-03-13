@@ -223,6 +223,7 @@ export class UjfeladatComponent {
   };
 
   feladatmodositasa() {
+    const most = new Date();
     this.feladatUjAdatokkal.nev = this.firstFormGroup.value.feladatneve + '';
     this.feladatUjAdatokkal.beadashi = new Date(
       this.firstFormGroup.value.beadashi + '',
@@ -233,12 +234,43 @@ export class UjfeladatComponent {
     this.feladatUjAdatokkal.ertekeleshi = new Date(
       this.firstFormGroup.value.ertekeleshi + '',
     );
+    if (this.ezFeladat!.beadashi > this.ezFeladat!.utolagosbeadashi) {
+      this._snackBar.open(
+        'Az utólagos beadás nem járhat le hamarabb!',
+        'Értettem',
+      );
+      return;
+    } else if (this.ezFeladat!.beadashi < most) {
+      this._snackBar.open('Múltban ki fogja beadni a feladatot?', 'Senki');
+      return;
+    } else if (this.ezFeladat!.ertekeleshi < this.ezFeladat!.beadashi) {
+      this._snackBar.open(
+        'Még be se adták a feladatot, de már legyen értékelve?',
+        'Kegyetlen',
+      );
+      return;
+    }
     this.feladatUjAdatokkal.ertekelnikell = Number(
       this.firstFormGroup.value.ertekeleseksz,
     );
     this.feladatUjAdatokkal.kesvebeadvaertekelni = Number(
       this.firstFormGroup.value.ertekelesekszke,
     );
+    if (this.ezFeladat!.ertekelnikell <= 0) {
+      this._snackBar.open(
+        'A peer-review lényege az hogy egymást értékeljék a hallgatók.',
+        'Igaz',
+      );
+      return;
+    } else if (
+      this.ezFeladat!.kesvebeadvaertekelni < this.ezFeladat!.ertekelnikell
+    ) {
+      this._snackBar.open(
+        'Mi rosszat tettek azok, akik időben adták be a feladatot?',
+        'Semmit',
+      );
+      return;
+    }
     this.feladatUjAdatokkal.gid = this.ezFeladat!.gid;
     this.feladatUjAdatokkal.szempontok = this.ezFeladat!.szempontok;
     this.feladatUjAdatokkal.kurzuskod = this.ezFeladat!.kurzuskod;
