@@ -27,6 +27,8 @@ import {
 } from '@angular/material/chips';
 import { computed, model, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-ujkurzus',
@@ -42,17 +44,13 @@ import { MatIcon } from '@angular/material/icon';
     MatAutocompleteModule,
     MatChipsModule,
     MatIcon,
+    ToltokepernyoComponent,
   ],
   templateUrl: './ujkurzus.component.html',
   styleUrl: './ujkurzus.component.scss',
 })
 export class UjkurzusComponent {
-  /*ezKurzus: Kurzus = {
-    nev: '',
-    kurzuskod: '',
-    oktatok: [],
-    hallgatok: []
-  };*/
+  toltesfolymatban = true;
   @Input() ezKurzus: Kurzus = {
     nev: '',
     kurzuskod: '',
@@ -64,11 +62,10 @@ export class UjkurzusComponent {
   osszesOktato: string[] = [];
 
   private _formBuilder = inject(FormBuilder);
-  constructor(
-    private ds: DataService,
-    private rou: Router,
-  ) {}
+  private _dataService = inject(DataService);
+  private _router = inject(Router);
 
+  private _snackBar = inject(MatSnackBar);
   firstFormGroup = this._formBuilder.group({
     kurzusnev: ['', Validators.required],
     kurzuskod: ['', Validators.required],
@@ -76,29 +73,34 @@ export class UjkurzusComponent {
   isLinear = false;
 
   async ngOnInit() {
+    this.osszesOktato = await this._dataService.lekerOsszesOktato();
     if (this.szerkmod && this.ezKurzus) {
       this.firstFormGroup.patchValue({
         kurzusnev: this.ezKurzus.nev,
         kurzuskod: this.ezKurzus.kurzuskod,
       });
-      this.osszesOktato = await this.ds.lekerOsszesOktato();
       this.oktatok.update((oktatok) => [...oktatok, ...this.ezKurzus!.oktatok]);
     }
+    this.toltesfolymatban = false;
   }
 
   kurzusletrehozasa(): void {
-    /*console.log(this.firstFormGroup.value.kurzuskod)*/
+    this.toltesfolymatban = true;
     this.ezKurzus.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
     this.ezKurzus.nev = this.firstFormGroup.value.kurzusnev + '';
-    //this.ezKurzus.oktatok = this.secondFormGroup.value.oktatok?.split(';');
-    /*this.ezKurzus.oktatok = this.secondFormGroup.value.oktatok!
-    ?.split(';')                       // feldarabolja
-    .map(o => o.trim())                // levágja a felesleges szóközöket
-    .filter(o => o.length > 0);  */ // kiszűri az üreseket
-    this.kurzusUjAdatokkal.oktatok = this.oktatok();
+    this.ezKurzus.oktatok = this.oktatok();
+    if (this.ezKurzus.nev === '' || this.ezKurzus.kurzuskod === '') {
+      this._snackBar.open(
+        'Na, hogyan ismerjünk fel egy kurzust kód és név nélkül?',
+        'Sehogy',
+      );
+      this.toltesfolymatban = false;
+      return;
+    }
 
-    this.ds.ujKurzus(this.ezKurzus).then(() => {
-      this.rou.navigate(['/kurzusok']);
+    this._dataService.ujKurzus(this.ezKurzus).then(() => {
+      this._snackBar.open('A kurzus létrehozva!', 'Trollolololollo!');
+      this._router.navigate(['/kurzusok']);
     });
   }
 
@@ -110,19 +112,25 @@ export class UjkurzusComponent {
   };
 
   kurzusmodositasa(): void {
+    this.toltesfolymatban = true;
     this.kurzusUjAdatokkal.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
     this.kurzusUjAdatokkal.nev = this.firstFormGroup.value.kurzusnev + '';
-    //this.ezKurzus.oktatok = this.secondFormGroup.value.oktatok?.split(';');
-    /*this.kurzusUjAdatokkal.oktatok = this.secondFormGroup.value.oktatok!
-    ?.split(';')                       // feldarabolja
-    .map(o => o.trim())                // levágja a felesleges szóközöket
-    .filter(o => o.length > 0);  */ // kiszűri az üreseket
     this.kurzusUjAdatokkal.oktatok = this.oktatok();
     this.kurzusUjAdatokkal.hallgatok = this.ezKurzus.hallgatok;
-
-    this.ds.kurzusModositas(this.ezKurzus, this.kurzusUjAdatokkal).then(() => {
-      this.rou.navigate(['/kurzusok']);
-    });
+    if (this.ezKurzus.nev === '' || this.ezKurzus.kurzuskod === '') {
+      this._snackBar.open(
+        'Na, hogyan ismerjünk fel egy kurzust kód és név nélkül?',
+        'Sehogy',
+      );
+      this.toltesfolymatban = false;
+      return;
+    }
+    this._dataService
+      .kurzusModositas(this.ezKurzus, this.kurzusUjAdatokkal)
+      .then(() => {
+        this._snackBar.open('A kurzus létrehozva!', 'Trollolololollo!');
+        this._router.navigate(['/kurzusok']);
+      });
   }
 
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];

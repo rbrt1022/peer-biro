@@ -8,10 +8,18 @@ import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { EventEmitter } from '@angular/core';
 import { inject } from '@angular/core';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
 @Component({
   selector: 'app-ossznevsor',
-  imports: [MatTabsModule, MatList, MatListItem, MatDivider, MatIcon],
+  imports: [
+    MatTabsModule,
+    MatList,
+    MatListItem,
+    MatDivider,
+    MatIcon,
+    ToltokepernyoComponent,
+  ],
   templateUrl: './ossznevsor.component.html',
   styleUrl: './ossznevsor.component.scss',
 })
@@ -25,10 +33,12 @@ export class OssznevsorComponent {
 
   protected oktatok: Felhasznalo[] = [];
   protected hallgatok: Felhasznalo[] = [];
+  protected toltesfolymatban: boolean = true;
 
   async ngOnInit() {
     this.oktatok = await this.dser.oktatokLekerese();
     this.hallgatok = await this.dser.hallgatokLekerese();
+    this.toltesfolymatban = false;
   }
 
   torolje(azonosito?: string, szerep?: 'hallgato' | 'oktato') {

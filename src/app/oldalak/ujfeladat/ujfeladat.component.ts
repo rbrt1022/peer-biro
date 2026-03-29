@@ -20,6 +20,7 @@ import { Kurzus } from '../../kozos/adatszerkezetek/data';
 import { Input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 @Component({
   selector: 'app-ujfeladat',
   imports: [
@@ -31,9 +32,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     FormsModule,
     ReactiveFormsModule,
     MatCardModule,
+    ToltokepernyoComponent,
   ],
-  providers: [],
-  //standalone: true,
   templateUrl: './ujfeladat.component.html',
   styleUrl: './ujfeladat.component.scss',
 })
@@ -43,6 +43,8 @@ export class UjfeladatComponent {
     private tser: TarolosService,
     private rou: Router,
   ) {}
+
+  toltesfolymatban: boolean = true;
 
   //kurzusnev = ""
   ezKurzus!: Kurzus | undefined;
@@ -114,9 +116,10 @@ export class UjfeladatComponent {
         ertekelesekszke: this.ezFeladat.kesvebeadvaertekelni + '',
       });
     }
-    this.tser.aktualisKurzus$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezKurzus = adat));
+    this.tser.aktualisKurzus$.pipe(take(1)).subscribe((adat) => {
+      this.ezKurzus = adat;
+      this.toltesfolymatban = false;
+    });
   }
 
   private _formBuilder = inject(FormBuilder);
@@ -129,9 +132,6 @@ export class UjfeladatComponent {
     ertekeleseksz: ['', Validators.required],
     ertekelesekszke: ['', Validators.required],
   });
-  secondFormGroup = this._formBuilder.group({
-    secondCtrl: ['', Validators.required],
-  });
 
   szempontok: number[] = [0];
 
@@ -140,6 +140,7 @@ export class UjfeladatComponent {
   }
 
   feladatletrehozasa() {
+    this.toltesfolymatban = true;
     const most = new Date();
     console.log('Dátum: ' + this.firstFormGroup.value.beadashi);
     console.log(
@@ -148,6 +149,11 @@ export class UjfeladatComponent {
     console.log('Értékelési dátum: ' + this.firstFormGroup.value.ertekeleshi);
 
     this.ezFeladat!.nev = this.firstFormGroup.value.feladatneve + '';
+    if (!this.firstFormGroup.valid) {
+      this._snackBar.open('Te temus vagy, te hazug! Akad üres mező!', 'Hihi!');
+      this.toltesfolymatban = false;
+      return;
+    }
     this.ezFeladat!.beadashi = this.normalizeDate(
       this.firstFormGroup.value.beadashi,
     );
@@ -184,6 +190,7 @@ export class UjfeladatComponent {
         'A peer-review lényege az hogy egymást értékeljék a hallgatók.',
         'Igaz',
       );
+      this.toltesfolymatban = false;
       return;
     } else if (
       this.ezFeladat!.kesvebeadvaertekelni < this.ezFeladat!.ertekelnikell
@@ -192,6 +199,7 @@ export class UjfeladatComponent {
         'Mi rosszat tettek azok, akik időben adták be a feladatot?',
         'Semmit',
       );
+      this.toltesfolymatban = false;
       return;
     }
     this.ezFeladat!.kurzuskod = this.ezKurzus!.kurzuskod;
@@ -202,6 +210,10 @@ export class UjfeladatComponent {
 
     try {
       this.ds.ujFeladat(this.ezFeladat).then(() => {
+        this._snackBar.open(
+          'A hallgatók kínzására alkalmas eszköz létrehozva!',
+          'Niiiiice!',
+        );
         this.rou.navigate(['/feladatok']);
       });
     } catch (error) {
@@ -223,6 +235,7 @@ export class UjfeladatComponent {
   };
 
   feladatmodositasa() {
+    this.toltesfolymatban = true;
     const most = new Date();
     this.feladatUjAdatokkal.nev = this.firstFormGroup.value.feladatneve + '';
     this.feladatUjAdatokkal.beadashi = new Date(
@@ -239,15 +252,18 @@ export class UjfeladatComponent {
         'Az utólagos beadás nem járhat le hamarabb!',
         'Értettem',
       );
+      this.toltesfolymatban = false;
       return;
     } else if (this.ezFeladat!.beadashi < most) {
       this._snackBar.open('Múltban ki fogja beadni a feladatot?', 'Senki');
+      this.toltesfolymatban = false;
       return;
     } else if (this.ezFeladat!.ertekeleshi < this.ezFeladat!.beadashi) {
       this._snackBar.open(
         'Még be se adták a feladatot, de már legyen értékelve?',
         'Kegyetlen',
       );
+      this.toltesfolymatban = false;
       return;
     }
     this.feladatUjAdatokkal.ertekelnikell = Number(
@@ -261,6 +277,7 @@ export class UjfeladatComponent {
         'A peer-review lényege az hogy egymást értékeljék a hallgatók.',
         'Igaz',
       );
+      this.toltesfolymatban = false;
       return;
     } else if (
       this.ezFeladat!.kesvebeadvaertekelni < this.ezFeladat!.ertekelnikell
@@ -269,6 +286,7 @@ export class UjfeladatComponent {
         'Mi rosszat tettek azok, akik időben adták be a feladatot?',
         'Semmit',
       );
+      this.toltesfolymatban = false;
       return;
     }
     this.feladatUjAdatokkal.gid = this.ezFeladat!.gid;
@@ -279,9 +297,14 @@ export class UjfeladatComponent {
       this.ds
         .feladatModositas(this.ezFeladat!, this.feladatUjAdatokkal)
         .then(() => {
+          this._snackBar.open(
+            'A hallgatók kínzására alkalmas eszköz módosítva!',
+            'Niiiiice!',
+          );
           this.rou.navigate(['/feladatok']);
         });
     } catch (error) {
+      this.toltesfolymatban = false;
       this.hiba = error + '';
     }
   }

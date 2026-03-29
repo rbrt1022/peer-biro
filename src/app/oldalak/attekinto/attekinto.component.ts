@@ -24,6 +24,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-attekinto',
@@ -54,6 +55,7 @@ export class AttekintoComponent {
   fhLathato = new FormControl(false);
   beadottcucc = new FormControl('');
   dref: DestroyRef = inject(DestroyRef);
+  private _snackBar = inject(MatSnackBar);
   readonly most = toSignal(
     interval(1000).pipe(
       map(() => new Date()),
@@ -122,7 +124,9 @@ export class AttekintoComponent {
   fLathatosagModositas() {
     if (confirm('Biztosan változtatni szeretnél a láthatóságon?')) {
       this.ezFeladat!.lathato = this.fhLathato.value!;
-      this.dser.feladatLathatosagModositas(this.ezFeladat!).then((adat) => {});
+      this.dser.feladatLathatosagModositas(this.ezFeladat!).then(() => {
+        this._snackBar.open('Feladat láthatósága módosítva!', 'Tökéletes');
+      });
     } else {
       this.fhLathato.setValue(this.ezFeladat?.lathato!);
     }
@@ -144,8 +148,12 @@ export class AttekintoComponent {
     dialogRef.afterClosed().subscribe((result) => {
       if (result !== undefined && result !== this.sajatBeadas?.beadottcucc) {
         this.sajatBeadas!.beadottcucc = result;
-        this.dser.beadasModositas(this.sajatBeadas!).then((adat) => {
+        this.dser.beadasModositas(this.sajatBeadas!).then(() => {
           this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
+          this._snackBar.open(
+            'Sikeres módosítás birodalmi tudóspalánta!',
+            'Tökéletes',
+          );
         });
       }
     });

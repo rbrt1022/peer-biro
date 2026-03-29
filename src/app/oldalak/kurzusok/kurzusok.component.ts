@@ -60,19 +60,23 @@ export class KurzusokComponent {
   }
 
   localtorol(kkod: string) {
+    this.toltesfolymatban = true;
     for (let index = 0; index < this.kurzusok.length; index++) {
       if (this.kurzusok[index].kurzuskod == kkod) {
         delete this.kurzusok[index];
         break;
       }
     }
+    this.toltesfolymatban = false;
   }
 
   ujkurzusra() {
+    this.toltesfolymatban = true;
     this.rou.navigate(['/ujkurzus']);
   }
 
   ossznevsorra() {
+    this.toltesfolymatban = true;
     this.rou.navigate(['/ossznevsor']);
   }
 

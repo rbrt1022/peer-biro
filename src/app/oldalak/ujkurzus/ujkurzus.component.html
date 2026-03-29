@@ -1,3 +1,6 @@
+@if (this.toltesfolymatban) {
+  <app-toltokepernyo></app-toltokepernyo>
+}
 <main>
   <div class="korlatozoszulo szovegkozep">
     <mat-stepper [linear]="isLinear" #stepper>
@@ -19,17 +22,6 @@
       </mat-step>
       <mat-step>
         <ng-template matStepLabel>Oktatók</ng-template>
-        <!--form [formGroup]="secondFormGroup">
-                <p>Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító között</p>
-                <mat-form-field>
-                    <mat-label>Oktatók</mat-label>
-                    <input matInput formControlName="oktatok">
-                </mat-form-field>
-                <div>
-                    <button matButton mat-button matStepperPrevious>Vissza</button>
-                    <button matButton mat-button matStepperNext>Tovább</button>
-                </div>
-                </form-->
         <p>
           Az oktatók megadásánál ; legyen az elválasztó karakter több azonosító
           között

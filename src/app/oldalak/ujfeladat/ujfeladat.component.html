@@ -1,33 +1,36 @@
-<main>
-  <div class="korlatozoszulo szovegkozep">
-    @if (!szerkmod) {
-      <h1>
-        Új feladat létrehozása a {{ this.ezKurzus?.nev }}
-        @if (this.ezKurzus!.kurzuskod !== undefined) {
-          ({{ this.ezKurzus?.kurzuskod }})
-        }
-        kurzuson
-      </h1>
-    }
-    @if (szerkmod) {
-      <h1>
-        Feladat módosítása a {{ this.ezKurzus?.nev }}
-        @if (this.ezFeladat!.kurzuskod !== undefined) {
-          ({{ this.ezKurzus?.kurzuskod }})
-        }
-        kurzuson
-      </h1>
-    }
-    <mat-stepper #stepper>
-      <mat-step [stepControl]="firstFormGroup">
-        <form [formGroup]="firstFormGroup">
-          <ng-template matStepLabel>Feladat adatai</ng-template>
-          <mat-form-field appearance="fill">
-            <mat-label>Feladat neve (pl.: M1)</mat-label>
-            <input matInput type="text" formControlName="feladatneve" />
-          </mat-form-field>
-          <br />
-          <!--<mat-form-field appearance="fill">
+@if (this.toltesfolymatban) {
+  <app-toltokepernyo></app-toltokepernyo>
+} @else {
+  <main>
+    <div class="korlatozoszulo szovegkozep">
+      @if (!szerkmod) {
+        <h1>
+          Új feladat létrehozása a {{ this.ezKurzus?.nev }}
+          @if (this.ezKurzus!.kurzuskod !== undefined) {
+            ({{ this.ezKurzus?.kurzuskod }})
+          }
+          kurzuson
+        </h1>
+      }
+      @if (szerkmod) {
+        <h1>
+          Feladat módosítása a {{ this.ezKurzus?.nev }}
+          @if (this.ezFeladat!.kurzuskod !== undefined) {
+            ({{ this.ezKurzus?.kurzuskod }})
+          }
+          kurzuson
+        </h1>
+      }
+      <mat-stepper #stepper>
+        <mat-step [stepControl]="firstFormGroup">
+          <form [formGroup]="firstFormGroup">
+            <ng-template matStepLabel>Feladat adatai</ng-template>
+            <mat-form-field appearance="fill">
+              <mat-label>Feladat neve (pl.: M1)</mat-label>
+              <input matInput type="text" formControlName="feladatneve" />
+            </mat-form-field>
+            <br />
+            <!--<mat-form-field appearance="fill">
                         <mat-label>Beadás határideje</mat-label>
                         <input matInput [matDatepicker]="beadashid" formControlName="beadashid"/>
                         <mat-datepicker-toggle matSuffix [for]="beadashid"></mat-datepicker-toggle>
@@ -38,100 +41,109 @@
 
                         
                     </mat-form-field>-->
-          <mat-form-field appearance="fill">
-            <mat-label>Beadás határideje</mat-label>
-            <input type="datetime-local" matInput formControlName="beadashi" />
-          </mat-form-field>
-          <br />
-          <mat-form-field appearance="fill">
-            <mat-label>Utólagos beadás határideje</mat-label>
-            <input
-              type="datetime-local"
-              matInput
-              formControlName="utolagosbeadashi"
-            />
-          </mat-form-field>
-          <br />
-          <mat-form-field appearance="fill">
-            <mat-label>Értékelés határideje</mat-label>
-            <input
-              type="datetime-local"
-              matInput
-              formControlName="ertekeleshi"
-            />
-          </mat-form-field>
-          <br />
-          <mat-form-field appearance="fill">
-            <mat-label>Értékelések száma</mat-label>
-            <input matInput type="number" formControlName="ertekeleseksz" />
-          </mat-form-field>
-          <br />
-          <mat-form-field appearance="fill">
-            <mat-label>És késés esetén?</mat-label>
-            <input matInput type="number" formControlName="ertekelesekszke" />
-          </mat-form-field>
-          <br />
-          <button matButton mat-button="filled" matStepperNext>Tovább</button>
-        </form>
-      </mat-step>
-      <mat-step>
-        <ng-template matStepLabel>Ellenőrzés</ng-template>
-        <div id="osszehasonlito">
-          @if (szerkmod) {
+            <mat-form-field appearance="fill">
+              <mat-label>Beadás határideje</mat-label>
+              <input
+                type="datetime-local"
+                matInput
+                formControlName="beadashi"
+              />
+            </mat-form-field>
+            <br />
+            <mat-form-field appearance="fill">
+              <mat-label>Utólagos beadás határideje</mat-label>
+              <input
+                type="datetime-local"
+                matInput
+                formControlName="utolagosbeadashi"
+              />
+            </mat-form-field>
+            <br />
+            <mat-form-field appearance="fill">
+              <mat-label>Értékelés határideje</mat-label>
+              <input
+                type="datetime-local"
+                matInput
+                formControlName="ertekeleshi"
+              />
+            </mat-form-field>
+            <br />
+            <mat-form-field appearance="fill">
+              <mat-label>Értékelések száma</mat-label>
+              <input matInput type="number" formControlName="ertekeleseksz" />
+            </mat-form-field>
+            <br />
+            <mat-form-field appearance="fill">
+              <mat-label>És késés esetén?</mat-label>
+              <input matInput type="number" formControlName="ertekelesekszke" />
+            </mat-form-field>
+            <br />
+            <button matButton mat-button="filled" matStepperNext>Tovább</button>
+          </form>
+        </mat-step>
+        <mat-step>
+          <ng-template matStepLabel>Ellenőrzés</ng-template>
+          <div id="osszehasonlito">
+            @if (szerkmod) {
+              <mat-card appearance="outlined">
+                <h3>Feladat eddigi adatai:</h3>
+                <p>Feladat neve: {{ ezFeladat!.nev }}</p>
+                <p>Beadási határidő: {{ ezFeladat!.beadashi }}</p>
+                <p>
+                  Utólagos beadási határidő: {{ ezFeladat!.utolagosbeadashi }}
+                </p>
+                <p>Értékelés határideje: {{ ezFeladat!.ertekeleshi }}</p>
+                <p>Értékelések száma: {{ ezFeladat!.ertekelnikell }}</p>
+                <p>
+                  Értékelések száma késői beadás esetén:
+                  {{ ezFeladat!.kesvebeadvaertekelni }}
+                </p>
+              </mat-card>
+            }
             <mat-card appearance="outlined">
-              <h3>Feladat eddigi adatai:</h3>
-              <p>Feladat neve: {{ ezFeladat!.nev }}</p>
-              <p>Beadási határidő: {{ ezFeladat!.beadashi }}</p>
+              <h3>Feladat új adatai:</h3>
               <p>
-                Utólagos beadási határidő: {{ ezFeladat!.utolagosbeadashi }}
+                Feladat neve: {{ firstFormGroup.get("feladatneve")?.value }}
               </p>
-              <p>Értékelés határideje: {{ ezFeladat!.ertekeleshi }}</p>
-              <p>Értékelések száma: {{ ezFeladat!.ertekelnikell }}</p>
+              <p>
+                Beadási határidő: {{ firstFormGroup.get("beadashi")?.value }}
+              </p>
+              <p>
+                Utólagos beadási határidő:
+                {{ firstFormGroup.get("utolagosbeadashi")?.value }}
+              </p>
+              <p>
+                Értékelés határideje:
+                {{ firstFormGroup.get("ertekeleshi")?.value }}
+              </p>
+              <p>
+                Értékelések száma:
+                {{ firstFormGroup.get("ertekeleseksz")?.value }}
+              </p>
               <p>
                 Értékelések száma késői beadás esetén:
-                {{ ezFeladat!.kesvebeadvaertekelni }}
+                {{ firstFormGroup.get("ertekelesekszke")?.value }}
               </p>
             </mat-card>
-          }
-          <mat-card appearance="outlined">
-            <h3>Feladat új adatai:</h3>
-            <p>Feladat neve: {{ firstFormGroup.get("feladatneve")?.value }}</p>
-            <p>Beadási határidő: {{ firstFormGroup.get("beadashi")?.value }}</p>
-            <p>
-              Utólagos beadási határidő:
-              {{ firstFormGroup.get("utolagosbeadashi")?.value }}
-            </p>
-            <p>
-              Értékelés határideje:
-              {{ firstFormGroup.get("ertekeleshi")?.value }}
-            </p>
-            <p>
-              Értékelések száma:
-              {{ firstFormGroup.get("ertekeleseksz")?.value }}
-            </p>
-            <p>
-              Értékelések száma késői beadás esetén:
-              {{ firstFormGroup.get("ertekelesekszke")?.value }}
-            </p>
-          </mat-card>
-        </div>
-        <div>
-          <button mat-button matStepperPrevious>Vissza</button>
-          <button mat-button (click)="stepper.reset()">
-            Új adatok törlése
-          </button>
-          @if (!szerkmod) {
-            <button matButton mat-button (click)="feladatletrehozasa()">
-              Létrehozás
+          </div>
+          <div>
+            <button mat-button matStepperPrevious>Vissza</button>
+            <button mat-button (click)="stepper.reset()">
+              Új adatok törlése
             </button>
-          }
-          @if (szerkmod) {
-            <button matButton mat-button (click)="feladatmodositasa()">
-              Módosítás
-            </button>
-          }
-        </div>
-      </mat-step>
-    </mat-stepper>
-  </div>
-</main>
+            @if (!szerkmod) {
+              <button matButton mat-button (click)="feladatletrehozasa()">
+                Létrehozás
+              </button>
+            }
+            @if (szerkmod) {
+              <button matButton mat-button (click)="feladatmodositasa()">
+                Módosítás
+              </button>
+            }
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </div>
+  </main>
+}

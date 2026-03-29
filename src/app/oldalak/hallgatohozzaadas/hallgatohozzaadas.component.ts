@@ -27,6 +27,7 @@ import { DataService } from '../../kozos/service/data/data.service';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { take } from 'rxjs/operators';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-hallgatohozzaadas',
@@ -47,6 +48,7 @@ export class HallgatohozzaadasComponent {
   frissitettKurzus: Kurzus | undefined;
   osszesHallgato: string[] = [];
 
+  private _snackBar = inject(MatSnackBar);
   constructor(
     private tser: TarolosService,
     private dser: DataService,
@@ -74,6 +76,10 @@ export class HallgatohozzaadasComponent {
     this.dser
       .kurzusModositas(this.ezKurzus!, this.frissitettKurzus!)
       .then(() => {
+        this._snackBar.open(
+          'Agyatlan tökfejek listája módosítva!',
+          'Tökéletes',
+        );
         this.rou.navigateByUrl('/nevsor');
       })
       .catch((error) => {
