@@ -172,6 +172,7 @@ export class UjfeladatComponent {
       return;
     } else if (this.ezFeladat!.beadashi < most) {
       this._snackBar.open('Múltban ki fogja beadni a feladatot?', 'Senki');
+      this.toltesfolymatban = false;
       return;
     } else if (this.ezFeladat!.ertekeleshi < this.ezFeladat!.beadashi) {
       this._snackBar.open(
