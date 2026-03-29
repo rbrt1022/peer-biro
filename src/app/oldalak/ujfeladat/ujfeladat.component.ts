@@ -168,6 +168,7 @@ export class UjfeladatComponent {
         'Az utólagos beadás nem járhat le hamarabb!',
         'Értettem',
       );
+      this.toltesfolymatban = false;
       return;
     } else if (this.ezFeladat!.beadashi < most) {
       this._snackBar.open('Múltban ki fogja beadni a feladatot?', 'Senki');
@@ -177,6 +178,7 @@ export class UjfeladatComponent {
         'Még be se adták a feladatot, de már legyen értékelve?',
         'Kegyetlen',
       );
+      this.toltesfolymatban = false;
       return;
     }
     this.ezFeladat!.ertekelnikell = Number(
