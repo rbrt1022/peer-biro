@@ -23,6 +23,8 @@ import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
 @Component({
   selector: 'app-beadas',
@@ -34,11 +36,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
     MatInputModule,
     FormsModule,
     ReactiveFormsModule,
+    ToltokepernyoComponent,
   ],
   templateUrl: './beadas.component.html',
   styleUrl: './beadas.component.scss',
 })
 export class BeadasComponent {
+  toltesfolymatban = false;
+  private _snackBar = inject(MatSnackBar);
   constructor(
     private ds: DataService,
     private tser: TarolosService,
@@ -101,6 +106,7 @@ export class BeadasComponent {
   };
 
   beadasletrehozasa() {
+    this.toltesfolymatban = true;
     this.ezBeadas.beadottcucc = this.beadashelye.value.ghl + '';
     this.ezBeadas.beadoazonosito = this.ezFelhasznalo?.azonosito + '';
     this.ezBeadas.feladat = this.ezFeladat?.gid + '';
@@ -110,7 +116,16 @@ export class BeadasComponent {
     } else {
       this.ezBeadas.ertekelnikell = this.ezFeladat?.ertekelnikell!;
     }
+    if (this.ezBeadas.beadottcucc === '') {
+      this._snackBar.open(
+        'Csak egy tanács: üresen nem adunk be feladatot!',
+        'Értettem',
+      );
+      this.toltesfolymatban = false;
+      return;
+    }
     this.ds.ujBeadas(this.ezBeadas).then(() => {
+      this._snackBar.open('Sikeres feladatbeadás!', 'Értettem');
       this.rou.navigateByUrl('/attekinto');
     });
   }

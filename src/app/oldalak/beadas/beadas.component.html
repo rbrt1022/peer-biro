@@ -1,34 +1,39 @@
-<main>
-  <div class="korlatozoszulo szovegkozep">
-    <mat-card appearance="outlined">
-      <mat-card-content>
-        <h1>
-          Feldatbeadás {{ ezKurzus?.nev }} ({{ ezKurzus?.kurzuskod }}) kurzus
-          {{ ezFeladat?.nev }} feladatához
-        </h1>
-        <p>Megjegyzés helye: loren ipsum</p>
-        <form [formGroup]="beadashelye">
-          <mat-form-field>
-            <mat-label>
-              Linkek (pl.: GitHub repository, FireBase deploy)
-            </mat-label>
-            <textarea matInput formControlName="ghl"></textarea>
-          </mat-form-field>
-        </form>
-        <br />
-        @if (!this.beadasHataridoLejart()) {
-          <p>Időben történő feladatbeadás.</p>
-        } @else if (!this.kesedelmesBeadasHataridoLejart()) {
-          <p>Késedelmes feladatbeadás.</p>
-        } @else {
-          <p>A feladat már nem adható be.</p>
-        }
-        @if (!kesedelmesBeadasHataridoLejart()) {
-          <button matButton mat-button="filled" (click)="beadasletrehozasa()">
-            Beadás
-          </button>
-        }
-      </mat-card-content>
-    </mat-card>
-  </div>
-</main>
+@if (this.toltesfolymatban) {
+  <app-toltokepernyo></app-toltokepernyo>
+} @else {
+  <main>
+    <div class="korlatozoszulo szovegkozep">
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <h1>
+            Feldatbeadás {{ ezKurzus?.nev }} ({{ ezKurzus?.kurzuskod }}) kurzus
+            {{ ezFeladat?.nev }} feladatához
+          </h1>
+          <p>Megjegyzés helye: loren ipsum</p>
+          <form [formGroup]="beadashelye">
+            <mat-form-field>
+              <mat-label>
+                Beadnivaló (pl.: egyszerű szöveg, GitHub repository, FireBase
+                deploy)
+              </mat-label>
+              <textarea matInput formControlName="ghl"></textarea>
+            </mat-form-field>
+          </form>
+          <br />
+          @if (!this.beadasHataridoLejart()) {
+            <p>Időben történő feladatbeadás.</p>
+          } @else if (!this.kesedelmesBeadasHataridoLejart()) {
+            <p>Késedelmes feladatbeadás.</p>
+          } @else {
+            <p>A feladat már nem adható be.</p>
+          }
+          @if (!kesedelmesBeadasHataridoLejart()) {
+            <button matButton mat-button="filled" (click)="beadasletrehozasa()">
+              Beadás
+            </button>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </main>
+}
