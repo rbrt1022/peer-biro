@@ -1,6 +1,10 @@
 <main>
   <div class="korlatozoszulo">
     <mat-card appearance="outlined">
+      <h1>Az értékelendő produktum:</h1>
+      <h2 id="nemvedett">{{ this.produktum }}</h2>
+    </mat-card>
+    <mat-card appearance="outlined">
       <table>
         <tr>
           <th>Szempont neve</th>
@@ -12,20 +16,23 @@
         </tr>
         @for (item of this.ezFeladat?.szempontok; track $index) {
           <tr>
-            <!--app-egyszempont [szempont]="item"></app-egyszempont-->
             <td>{{ item.cim }}</td>
             <td>{{ item.info }}</td>
             <td>{{ item.maxpont }}</td>
             <td>{{ item.reszpont }}</td>
             <td>
+              @if (this.pontszamok.at($index).invalid) {
+                <p class="ervenytelen">Csalunk az értékelésen?</p>
+              }
               <mat-form-field>
                 <input
                   matInput
                   type="number"
                   [formControl]="this.pontszamok.at($index)"
+                  step="{{ item.reszpont }}"
                   min="0"
                   max="{{ item.maxpont }}"
-                  step="{{ item.reszpont }}"
+                  required
                 />
               </mat-form-field>
             </td>

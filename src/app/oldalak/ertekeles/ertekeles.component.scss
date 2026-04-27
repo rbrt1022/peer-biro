@@ -22,3 +22,12 @@ table{
 th, td{
     max-width: calc(80vw/5);
 }
+
+#nemvedett{
+    user-select: text;
+}
+
+.ervenytelen{
+    color: red;
+    font-size: 0.8em;
+}

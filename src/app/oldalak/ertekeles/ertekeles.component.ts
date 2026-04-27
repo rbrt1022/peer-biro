@@ -1,19 +1,25 @@
-import { Component } from '@angular/core';
-import { FormArray, FormControl, FormsModule } from '@angular/forms';
+import { Component, inject } from '@angular/core';
 import {
+  FormArray,
+  FormControl,
+  FormsModule,
+  Validators,
+} from '@angular/forms';
+import {
+  Beadas,
   Ertekeles,
   ErtekeltSzempont,
   Felhasznalo,
-  Szempont,
+  Feladat,
 } from '../../kozos/adatszerkezetek/data';
 import { DataService } from '../../kozos/service/data/data.service';
 import { MatButton } from '@angular/material/button';
 import { Router } from '@angular/router';
-import { Feladat } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatCard } from '@angular/material/card';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInput, MatLabel, MatFormField } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-ertekeles',
@@ -35,6 +41,8 @@ export class ErtekelesComponent {
     private ts: TarolosService,
   ) {}
 
+  private _snackBar = inject(MatSnackBar);
+
   ezFeladat: Feladat | undefined;
   egyErtekeles: Ertekeles = {
     ki: '',
@@ -42,10 +50,11 @@ export class ErtekelesComponent {
     szempontok: [],
   };
   ezFelhasznalo: Felhasznalo | undefined;
+  produktum: string | undefined;
 
   pontszamok: FormArray<FormControl<string | null>> = new FormArray<
     FormControl<string | null>
-  >([]);
+  >([], [Validators.required, Validators.min(0)]);
 
   indoklasok: FormArray<FormControl<string | null>> = new FormArray<
     FormControl<string | null>
@@ -55,18 +64,53 @@ export class ErtekelesComponent {
     this.ts.aktualisFeladat$.subscribe((feladat) => {
       this.ezFeladat = feladat;
     });
-    this.ezFeladat?.szempontok.forEach((szempont) => {
+    this.ezFeladat?.szempontok.forEach(() => {
       this.pontszamok.push(new FormControl('0'));
       this.indoklasok.push(new FormControl(''));
     });
     this.ts.felhasznalo$.subscribe((felhasznalo) => {
       this.ezFelhasznalo = felhasznalo;
     });
+    this.kitertekelahallgato();
+    for (let i = 0; i < this.pontszamok.length; i++) {
+      this.pontszamok
+        .at(i)
+        .setValidators([Validators.max(this.ezFeladat!.szempontok[i].maxpont)]);
+    }
+  }
+
+  async kitertekelahallgato() {
+    const beadasok: Beadas[] = [];
+    await this.ds
+      .lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid)
+      .then((beadasokEgyFeladathoz) => {
+        beadasokEgyFeladathoz.forEach((beadas) => {
+          beadasok.push(beadas as Beadas);
+        });
+      });
+    console.log(beadasok);
+    const innenvalassz: Beadas[] = [];
+    for (let i = 0; i <= this.ezFeladat?.kesvebeadvaertekelni!; i++) {
+      for (let j = 0; j < beadasok.length; j++) {
+        if (beadasok[j].ertekeltek == i) {
+          innenvalassz.push(beadasok[j]);
+        }
+      }
+      if (innenvalassz.length > 0) {
+        break;
+      }
+    }
+    const randomindex = Math.floor(Math.random() * innenvalassz.length);
+    this.egyErtekeles.mit = innenvalassz[randomindex].gid;
+    this.produktum = innenvalassz[randomindex].beadottcucc;
   }
 
   ertekelesletrehozasa() {
-    this.egyErtekeles.ki = this.ezFelhasznalo?.azonosito || '';
-    this.egyErtekeles.mit = '';
+    if (this.pontszamok.invalid) {
+      this._snackBar.open('Elég a bűnözésből!', 'Értettem');
+      return;
+    }
+    this.egyErtekeles.ki = this.ezFelhasznalo?.azonosito!;
     for (let i = 0; i < this.ezFeladat!.szempontok.length; i++) {
       const szempontb = this.ezFeladat!.szempontok[i].cim;
       const pontszamb = Number(this.pontszamok.at(i).value!);
