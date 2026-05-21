@@ -14,6 +14,8 @@ import {
 } from '@angular/fire/firestore';
 import {
   Beadas,
+  Ertekeles,
+  ErtekeltBeadas,
   Feladat,
   Felhasznalo,
   Kurzus,
@@ -387,5 +389,37 @@ export class DataService {
     await updateDoc(docRef, {
       beadottcucc: ujAdatok.beadottcucc,
     });
+  }
+
+  async lekerErtekelesekBeadasokhoz(azonosito: string): Promise<any[]> {
+    const vissza: ErtekeltBeadas[] = [];
+    const beadasok: Beadas[] = await this.lekerBeadasokEgyFeladathoz(azonosito);
+    const colRef2 = collection(this.firestore, 'Ertekeles');
+    for (let index = 0; index < beadasok.length; index++) {
+      vissza.push({ beadas: beadasok[index], ertekelesek: [] });
+      let q2 = query(colRef2, where('mit', '==', beadasok[index].gid));
+      const snapshot = await getDocs(q2);
+      snapshot.forEach((doc) => {
+        vissza[index].ertekelesek.push(doc.data() as Ertekeles);
+      });
+    }
+
+    return vissza;
+  }
+
+  async lekerErtekelesEgyBeadashoz(feladatAzonosito: string, hallgato: string) {
+    const adat = await this.lekerErtekelesekBeadasokhoz(feladatAzonosito);
+
+    if (!adat || adat.length === 0) return null;
+
+    for (let index = 0; index < adat.length; index++) {
+      if (adat[index].beadas.beadoazonosito == hallgato) {
+        console.log('Megvan a hallgató értékelése: ', adat[index]);
+
+        return adat[index];
+      }
+    }
+
+    return null;
   }
 }

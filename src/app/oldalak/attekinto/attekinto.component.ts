@@ -1,5 +1,9 @@
 import { Component, computed, DestroyRef, inject, Signal } from '@angular/core';
-import { Felhasznalo, Kurzus } from '../../kozos/adatszerkezetek/data';
+import {
+  ErtekeltBeadas,
+  Felhasznalo,
+  Kurzus,
+} from '../../kozos/adatszerkezetek/data';
 import { Feladat } from '../../kozos/adatszerkezetek/data';
 import { Beadas } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
@@ -65,6 +69,10 @@ export class AttekintoComponent {
       initialValue: new Date(),
     },
   );
+
+  ertekeltBeadasok: ErtekeltBeadas[] = [];
+  ertekeltBeadas: ErtekeltBeadas | null = null;
+
   beadasHataridoLejart: Signal<boolean> = computed(() => {
     if (this.ezFeladat?.beadashi! < this.most()) {
       return true;
@@ -72,6 +80,7 @@ export class AttekintoComponent {
     return false;
   });
 
+  //Valamiért akad a töltés ha igazra teszem
   toltesfolymatban = false;
   private readonly tser = inject(TarolosService);
   private readonly rou = inject(Router);
@@ -109,6 +118,27 @@ export class AttekintoComponent {
         this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
         this.toltesfolymatban = false;
       });
+
+    if (this.ezFelhasznalo?.szerep !== 'hallgato') {
+      this.dser
+        .lekerErtekelesekBeadasokhoz(this.ezFeladat!.gid)
+        .then((adat) => {
+          this.ertekeltBeadasok = adat;
+          console.log('Értékelt beadások:', this.ertekeltBeadasok);
+        });
+    } else {
+      console.log('Hallgató.');
+
+      this.dser
+        .lekerErtekelesEgyBeadashoz(
+          this.ezFeladat!.gid,
+          this.ezFelhasznalo!.azonosito!,
+        )
+        .then((adat) => {
+          console.log(adat);
+          this.ertekeltBeadas = adat;
+        });
+    }
 
     this.fhLathato.setValue(this.ezFeladat?.lathato!);
   }

@@ -1,32 +1,37 @@
-mat-expansion-panel{
-    margin-bottom: 10px;
+mat-expansion-panel {
+  margin-bottom: 10px;
 }
 
-#plusz{
-    background-color: rgb(149, 215, 174);
-    width: 50%;
-    height: 60px;
-    border-radius: 10px;
-    margin: 2px auto;
-    text-align: center;
-    transition: all 1s;
+#plusz {
+  background-color: rgb(149, 215, 174);
+  width: 50%;
+  height: 60px;
+  border-radius: 10px;
+  margin: 2px auto;
+  text-align: center;
+  transition: all 1s;
 }
 
-#plusz:hover{
-    background-color: red;
-    cursor: pointer;
+#plusz:hover {
+  background-color: red;
+  cursor: pointer;
 }
 
-.mat-icon{
-    margin-top: 17.5px;
-    transform: scale(2);
-    color: black
+.mat-icon {
+  margin-top: 17.5px;
+  transform: scale(2);
+  color: black;
 }
 
-mat-card{
-    margin: 10px auto;
+mat-card {
+  margin: 10px auto;
 }
 
-input{
-    cursor: default;
+input {
+  cursor: default;
+}
+
+.szempont {
+  border: solid 3px white;
+  border-radius: 20px;
 }

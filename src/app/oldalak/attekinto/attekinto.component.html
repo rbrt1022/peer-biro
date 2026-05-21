@@ -82,7 +82,39 @@
               </mat-panel-description>
             </mat-expansion-panel-header>
             <div>
-              <p>A beadásokra még nem érkezett értékelés.</p>
+              @for (item of ertekeltBeadasok; track $index) {
+                <mat-expansion-panel>
+                  <mat-expansion-panel-header>
+                    <mat-panel-description>
+                      <h2>Értékelt: {{ item.beadas.beadoazonosito }}</h2>
+                    </mat-panel-description>
+                  </mat-expansion-panel-header>
+                  @for (
+                    item2 of ertekeltBeadasok[$index].ertekelesek;
+                    track $index
+                  ) {
+                    <mat-expansion-panel>
+                      <mat-expansion-panel-header>
+                        <mat-panel-description>
+                          <h3>Értékelő: {{ item2.ki }}</h3>
+                        </mat-panel-description>
+                      </mat-expansion-panel-header>
+                      @for (item3 of item2.szempontok; track $index) {
+                        <p class="szempont">
+                          Szempont neve: {{ item3.cim }} <br />
+                          Pontszám: {{ item3.pontszam }} /
+                          {{ this.ezFeladat!.szempontok[$index].maxpont }}
+                          <br />
+                          Indok: {{ item3.indoklas ? item3.indoklas : "-" }}
+                        </p>
+                      }
+                    </mat-expansion-panel>
+                  }
+                </mat-expansion-panel>
+              }
+              @if (!ertekeltBeadasok) {
+                <p>A beadásokra még nem érkezett értékelés.</p>
+              }
             </div>
           </mat-expansion-panel>
         } @else if (this.ezFelhasznalo?.szerep === "hallgato") {
@@ -115,8 +147,6 @@
                 szerkesztheted.
               </p>
             }
-            <p>Mostani idő: {{ this.most() }}</p>
-            <p>Beadási határidő: {{ this.ezFeladat?.beadashi! }}</p>
           </mat-expansion-panel>
           <mat-expansion-panel [expanded]="true">
             <mat-expansion-panel-header>
@@ -126,6 +156,13 @@
             </mat-expansion-panel-header>
             @if (this.most() < this.ezFeladat?.beadashi!) {
               <p>A feladat még beadható, az értékelést MÉG nem kezdheted el.</p>
+            } @else if (
+              this.sajatBeadas?.ertekelt! >= this.sajatBeadas?.ertekelnikell!
+            ) {
+              <p>
+                Már értékeltél annyi beadást, amennyit kellett, nem kell többet
+                értékelned.
+              </p>
             } @else {
               <button matButton mat-button="filled" (click)="ertekelesre()">
                 Javítás megkezdése
@@ -139,7 +176,27 @@
               </mat-panel-description>
             </mat-expansion-panel-header>
             <div>
-              <p>A beadásodra még nem érkezett értékelés.</p>
+              @if (!ertekeltBeadas) {
+                <p>A beadásodra még nem érkezett értékelés.</p>
+              } @else {
+                @for (item of ertekeltBeadas.ertekelesek; track $index) {
+                  <mat-expansion-panel>
+                    <mat-expansion-panel-header>
+                      <mat-panel-description>
+                        <h3>Értékelő: {{ item.ki }}</h3>
+                      </mat-panel-description>
+                    </mat-expansion-panel-header>
+                    @for (item2 of item.szempontok; track $index) {
+                      <p class="szempont">
+                        Szempont neve: {{ item2.cim }} <br />
+                        Pontszám: {{ item2.pontszam }} /
+                        {{ this.ezFeladat!.szempontok[$index].maxpont }} <br />
+                        Indok: {{ item2.indoklas ? item2.indoklas : "-" }}
+                      </p>
+                    }
+                  </mat-expansion-panel>
+                }
+              }
             </div>
           </mat-expansion-panel>
         }

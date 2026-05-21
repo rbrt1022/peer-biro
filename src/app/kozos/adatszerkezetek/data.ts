@@ -54,3 +54,9 @@ export interface Ertekeles {
   mit: string; //beadas.gid
   szempontok: ErtekeltSzempont[];
 }
+
+//Lokális felhasználásra
+export interface ErtekeltBeadas {
+  beadas: Beadas;
+  ertekelesek: Ertekeles[];
+}
