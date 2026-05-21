@@ -53,6 +53,7 @@ export interface Ertekeles {
   ki: string; //h-s azonosító
   mit: string; //beadas.gid
   szempontok: ErtekeltSzempont[];
+  osszpont: number;
 }
 
 //Lokális felhasználásra

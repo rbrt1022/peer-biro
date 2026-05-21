@@ -48,6 +48,7 @@ export class ErtekelesComponent {
     ki: '',
     mit: '',
     szempontok: [],
+    osszpont: 0,
   };
   ezFelhasznalo: Felhasznalo | undefined;
   produktum: string | undefined;
@@ -92,7 +93,10 @@ export class ErtekelesComponent {
     const innenvalassz: Beadas[] = [];
     for (let i = 0; i <= this.ezFeladat?.kesvebeadvaertekelni!; i++) {
       for (let j = 0; j < beadasok.length; j++) {
-        if (beadasok[j].ertekeltek == i) {
+        if (
+          beadasok[j].ertekeltek == i &&
+          beadasok[j].beadoazonosito != this.ezFelhasznalo?.azonosito
+        ) {
           innenvalassz.push(beadasok[j]);
         }
       }
@@ -121,9 +125,10 @@ export class ErtekelesComponent {
         indoklas: indok,
       };
       this.egyErtekeles.szempontok.push(ujSzempont);
+      this.egyErtekeles.osszpont += pontszamb;
     }
     this.ds.ujErtekeles(this.egyErtekeles).then(() => {
-      this.rou.navigate(['/attekinto']);
+      this.rou.navigate(['/attekinto'], { replaceUrl: true });
     });
   }
 }
