@@ -96,7 +96,12 @@
                     <mat-expansion-panel>
                       <mat-expansion-panel-header>
                         <mat-panel-description>
-                          <h3>Értékelő: {{ item2.ki }}</h3>
+                          <h3>
+                            Értékelő: {{ item2.ki }} - Szerzett pontszám:
+                            {{ item2.osszpont }} / {{ this.osszpont }} ({{
+                              (item2.osszpont / this.osszpont) * 100
+                            }}%)
+                          </h3>
                         </mat-panel-description>
                       </mat-expansion-panel-header>
                       @for (item3 of item2.szempontok; track $index) {
@@ -183,7 +188,12 @@
                   <mat-expansion-panel>
                     <mat-expansion-panel-header>
                       <mat-panel-description>
-                        <h3>Értékelő: {{ item.ki }}</h3>
+                        <h3>
+                          Értékelő: {{ item.ki }} - Szerzett pontszám:
+                          {{ item.osszpont }} / {{ this.osszpont }} ({{
+                            (item.osszpont / this.osszpont) * 100
+                          }}%)
+                        </h3>
                       </mat-panel-description>
                     </mat-expansion-panel-header>
                     @for (item2 of item.szempontok; track $index) {

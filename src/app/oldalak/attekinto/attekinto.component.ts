@@ -69,6 +69,7 @@ export class AttekintoComponent {
       initialValue: new Date(),
     },
   );
+  osszpont = 0;
 
   ertekeltBeadasok: ErtekeltBeadas[] = [];
   ertekeltBeadas: ErtekeltBeadas | null = null;
@@ -90,9 +91,12 @@ export class AttekintoComponent {
     this.tser.aktualisKurzus$
       .pipe(take(1))
       .subscribe((adat) => (this.ezKurzus = adat));
-    this.tser.aktualisFeladat$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFeladat = adat));
+    this.tser.aktualisFeladat$.pipe(take(1)).subscribe((adat) => {
+      this.ezFeladat = adat;
+      for (let i = 0; i < this.ezFeladat!.szempontok.length; i++) {
+        this.osszpont += this.ezFeladat!.szempontok[i].maxpont;
+      }
+    });
     this.tser.felhasznalo$
       .pipe(take(1))
       .subscribe((adat) => (this.ezFelhasznalo = adat));
