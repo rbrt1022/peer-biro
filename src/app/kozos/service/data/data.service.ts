@@ -8,9 +8,10 @@ import {
   query,
   where,
   getDocs,
-  docData,
   deleteDoc,
   updateDoc,
+  writeBatch,
+  increment,
 } from '@angular/fire/firestore';
 import {
   Beadas,
@@ -82,11 +83,80 @@ export class DataService {
 
   async ujErtekeles(data: any) {
     try {
-      const col = collection(this.firestore, 'Ertekeles');
-      const docRef = await addDoc(col, data);
-      console.log('Értékelés mentve, ID:', docRef.id);
+      const batch = writeBatch(this.firestore);
+
+      const ertekelesRef = collection(this.firestore, 'Ertekeles');
+
+      const ertekelesDocRef = doc(ertekelesRef);
+
+      //Értékelés létrehozása
+      batch.set(ertekelesDocRef, data);
+
+      //Értékelőnél mező értékének növelése.
+      const snap = await getDocs(
+        query(
+          collection(this.firestore, 'Beadas'),
+          where('beadoazonosito', '==', data.ki),
+        ),
+      );
+
+      if (!snap.empty) {
+        batch.update(snap.docs[0].ref, { ertekelt: increment(1) });
+      }
+
+      //Értékelt hallgatónál mező értékének növelése.
+      const ertekeltBeadasdocRef = doc(this.firestore, 'Beadas', data.mit);
+
+      batch.update(ertekeltBeadasdocRef, {
+        ertekeltek: increment(1),
+      });
+
+      await batch.commit();
     } catch (e) {
       console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+  async ErtekelesBefejezese(data: any) {
+    try {
+      // 1. Hivatkozás a gyűjteményre
+      const colRef = collection(this.firestore, 'Ertekeles');
+
+      // 2. Lekérdezés összeállítása a 'ki' és 'mit' mezők alapján
+      const q = query(
+        colRef,
+        where('ki', '==', data.ki),
+        where('mit', '==', data.mit),
+      );
+
+      // 3. A lekérdezés futtatása
+      const querySnapshot = await getDocs(q);
+
+      // 4. Ellenőrizzük, hogy találtunk-e ilyen értékelést
+      if (querySnapshot.empty) {
+        console.warn(
+          'Nem található értékelés a megadott "ki" és "mit" adatokkal:',
+          data.ki,
+          data.mit,
+        );
+        return;
+      }
+
+      // 5. Mivel a ki-mit páros egyedi, kivesszük az első találatot (Snapshot-ot)
+      const megtalaltDoc = querySnapshot.docs[0];
+
+      // 6. A megtalált dokumentum ID-ja alapján létrehozzuk a pontos dokumentum hivatkozást
+      const docRef = doc(this.firestore, 'Ertekeles', megtalaltDoc.id);
+
+      // 7. Frissítjük a dokumentumot az új adatokkal (pl. a beírt szempontokkal és pontokkal)
+      await updateDoc(docRef, data);
+
+      console.log(
+        'Értékelés sikeresen frissítve! Dokumentum ID:',
+        megtalaltDoc.id,
+      );
+    } catch (e) {
+      console.error('Hiba az értékelés keresése vagy frissítése során:', e);
     }
   }
 

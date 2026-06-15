@@ -107,6 +107,22 @@ export class ErtekelesComponent {
     const randomindex = Math.floor(Math.random() * innenvalassz.length);
     this.egyErtekeles.mit = innenvalassz[randomindex].gid;
     this.produktum = innenvalassz[randomindex].beadottcucc;
+
+    //Folyamatban lévő értékelés létehozása
+    const ujErtekeles: Ertekeles = {
+      ki: this.ezFelhasznalo?.azonosito!,
+      mit: innenvalassz[randomindex].gid,
+      szempontok: [
+        {
+          cim: 'Értékelés folyamatban',
+          pontszam: 0,
+          indoklas:
+            'Ez az értékelés (még) nem végleges. Ha így marad, akkor a másik hallgató nem fejezte be az értékelést.',
+        },
+      ],
+      osszpont: 0,
+    };
+    await this.ds.ujErtekeles(ujErtekeles);
   }
 
   ertekelesletrehozasa() {
@@ -127,7 +143,7 @@ export class ErtekelesComponent {
       this.egyErtekeles.szempontok.push(ujSzempont);
       this.egyErtekeles.osszpont += pontszamb;
     }
-    this.ds.ujErtekeles(this.egyErtekeles).then(() => {
+    this.ds.ErtekelesBefejezese(this.egyErtekeles).then(() => {
       this.rou.navigate(['/attekinto'], { replaceUrl: true });
     });
   }
