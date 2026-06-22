@@ -167,7 +167,13 @@ export class AttekintoComponent {
   }
 
   ertekelesre() {
-    this.rou.navigate(['/ertekeles']);
+    if (
+      confirm(
+        'Csak akkor kezdd el az értékelést, ha be is tudod fejezni! Sikerülni fog?',
+      )
+    ) {
+      this.rou.navigate(['/ertekeles']);
+    }
   }
 
   szempontokSzerkesztesre() {

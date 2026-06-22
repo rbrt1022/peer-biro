@@ -145,6 +145,7 @@ export class ErtekelesComponent {
     }
     this.ds.ErtekelesBefejezese(this.egyErtekeles).then(() => {
       this.rou.navigate(['/attekinto'], { replaceUrl: true });
+      this._snackBar.open('Értékeltél, bajnok!', 'Szupi!');
     });
   }
 }
