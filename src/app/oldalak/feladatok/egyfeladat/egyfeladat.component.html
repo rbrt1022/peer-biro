@@ -3,7 +3,7 @@
     <mat-card-title>{{ feladat.nev }}</mat-card-title>
     <mat-card-subtitle
       >Határidő:
-      {{ feladat.beadashi | date: "yyyy.MM.dd hh:mm" }}</mat-card-subtitle
+      {{ feladat.beadashi | date: "yyyy.MM.dd HH:mm" }}</mat-card-subtitle
     >
   </mat-card-header>
   @if (this.fhjog == "admin" || this.fhjog == "oktato") {
