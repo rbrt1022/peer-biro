@@ -250,18 +250,23 @@ export class UjfeladatComponent {
     this.feladatUjAdatokkal.ertekeleshi = new Date(
       this.firstFormGroup.value.ertekeleshi + '',
     );
-    if (this.ezFeladat!.beadashi > this.ezFeladat!.utolagosbeadashi) {
+    if (
+      this.feladatUjAdatokkal!.beadashi >
+      this.feladatUjAdatokkal!.utolagosbeadashi
+    ) {
       this._snackBar.open(
         'Az utólagos beadás nem járhat le hamarabb!',
         'Értettem',
       );
       this.toltesfolymatban = false;
       return;
-    } else if (this.ezFeladat!.beadashi < most) {
+    } else if (this.feladatUjAdatokkal!.beadashi < most) {
       this._snackBar.open('Múltban ki fogja beadni a feladatot?', 'Senki');
       this.toltesfolymatban = false;
       return;
-    } else if (this.ezFeladat!.ertekeleshi < this.ezFeladat!.beadashi) {
+    } else if (
+      this.feladatUjAdatokkal!.ertekeleshi < this.feladatUjAdatokkal!.beadashi
+    ) {
       this._snackBar.open(
         'Még be se adták a feladatot, de már legyen értékelve?',
         'Kegyetlen',
