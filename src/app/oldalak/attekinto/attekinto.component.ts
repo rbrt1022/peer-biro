@@ -211,13 +211,8 @@ export class AttekintoComponent {
           ) {
             if (this.ertekeltBeadasok[i].ertekelesek[j]) {
               delete this.ertekeltBeadasok[i].ertekelesek[j];
+              return;
             }
-          }
-          if (false) {
-            console.log('töröltem');
-
-            delete this.ertekeltBeadasok[i];
-            break;
           }
         }
       });
