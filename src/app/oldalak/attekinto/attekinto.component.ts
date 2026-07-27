@@ -172,7 +172,7 @@ export class AttekintoComponent {
         'Csak akkor kezdd el az értékelést, ha be is tudod fejezni! Sikerülni fog?',
       )
     ) {
-      this.rou.navigate(['/ertekeles']);
+      this.rou.navigate(['/ertekeles'], { replaceUrl: true });
     }
   }
 

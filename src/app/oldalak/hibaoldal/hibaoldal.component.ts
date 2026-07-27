@@ -11,6 +11,6 @@ export class HibaoldalComponent {
   constructor(private rou: Router) {}
 
   kurzusokra() {
-    this.rou.navigate(['/kurzusok']);
+    this.rou.navigate(['/kurzusok'], { replaceUrl: true });
   }
 }

@@ -100,7 +100,7 @@ export class UjkurzusComponent {
 
     this._dataService.ujKurzus(this.ezKurzus).then(() => {
       this._snackBar.open('A kurzus létrehozva!', 'Trollolololollo!');
-      this._router.navigate(['/kurzusok']);
+      this._router.navigate(['/kurzusok'], { replaceUrl: true });
     });
   }
 
@@ -129,7 +129,7 @@ export class UjkurzusComponent {
       .kurzusModositas(this.ezKurzus, this.kurzusUjAdatokkal)
       .then(() => {
         this._snackBar.open('A kurzus létrehozva!', 'Trollolololollo!');
-        this._router.navigate(['/kurzusok']);
+        this._router.navigate(['/kurzusok'], { replaceUrl: true });
       });
   }
 

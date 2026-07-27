@@ -72,7 +72,7 @@ export class KurzusokComponent {
 
   ujkurzusra() {
     this.toltesfolymatban = true;
-    this.rou.navigate(['/ujkurzus']);
+    (this.rou.navigate(['/ujkurzus']), { replaceUrl: true });
   }
 
   ossznevsorra() {

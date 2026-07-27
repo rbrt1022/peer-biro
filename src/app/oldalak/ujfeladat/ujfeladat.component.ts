@@ -217,7 +217,7 @@ export class UjfeladatComponent {
           'A hallgatók kínzására alkalmas eszköz létrehozva!',
           'Niiiiice!',
         );
-        this.rou.navigate(['/feladatok']);
+        this.rou.navigate(['/feladatok'], { replaceUrl: true });
       });
     } catch (error) {
       this.hiba = error + '';
@@ -309,7 +309,7 @@ export class UjfeladatComponent {
             'A hallgatók kínzására alkalmas eszköz módosítva!',
             'Niiiiice!',
           );
-          this.rou.navigate(['/feladatok']);
+          this.rou.navigate(['/feladatok'], { replaceUrl: true });
         });
     } catch (error) {
       this.toltesfolymatban = false;
