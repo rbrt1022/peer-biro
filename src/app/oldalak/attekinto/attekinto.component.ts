@@ -198,6 +198,26 @@ export class AttekintoComponent {
       }
     });
   }
+
+  torolje(ki: string, mit: string, feladat: string) {
+    if (confirm('A hallgatóknak az segítség most, hogy értékelést törölsz?')) {
+      this.dser.ertekelesTorles(ki, mit).then(() => {
+        this._snackBar.open('Értékelés törölve!', 'Tökéletes');
+        for (let i = 0; i < this.ertekeltBeadasok.length; i++) {
+          if (
+            this.ertekeltBeadasok[i].beadas.gid === ki &&
+            this.ertekeltBeadasok[i].beadas.beadoazonosito === mit &&
+            this.ertekeltBeadasok[i].beadas.feladat === feladat
+          ) {
+            console.log('töröltem');
+
+            delete this.ertekeltBeadasok[i];
+            break;
+          }
+        }
+      });
+    }
+  }
 }
 
 @Component({

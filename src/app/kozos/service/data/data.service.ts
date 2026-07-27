@@ -90,7 +90,7 @@ export class DataService {
       const ertekelesDocRef = doc(ertekelesRef);
 
       //Értékelés létrehozása
-      batch.set(ertekelesDocRef, data);
+      batch.set(ertekelesDocRef, { gid: ertekelesDocRef.id, ...data });
 
       //Értékelőnél mező értékének növelése.
       const snap = await getDocs(
@@ -110,6 +110,61 @@ export class DataService {
       batch.update(ertekeltBeadasdocRef, {
         ertekeltek: increment(1),
       });
+
+      await batch.commit();
+    } catch (e) {
+      console.error('Hiba adatfeltöltéskor:', e);
+    }
+  }
+
+  async ertekelesTorles(ki: string, mit: string) {
+    try {
+      console.log(ki, mit);
+
+      const batch = writeBatch(this.firestore);
+
+      //Értékelőnél mező értékének csökkentése.
+      const snap = await getDocs(
+        query(
+          collection(this.firestore, 'Beadas'),
+          where('beadoazonosito', '==', ki),
+        ),
+      );
+
+      if (!snap.empty) {
+        batch.update(snap.docs[0].ref, { ertekelt: increment(-1) });
+      }
+
+      //Értékelt hallgatónál mező értékének csökkentése.
+      const ertekeltBeadasdocRef = doc(this.firestore, 'Beadas', mit);
+
+      batch.update(ertekeltBeadasdocRef, {
+        ertekeltek: increment(-1),
+      });
+
+      // 1. Megkeressük a törlendő dokumentumot a paraméterek alapján
+      const ertekelesCol = collection(this.firestore, 'Ertekeles');
+      const q = query(
+        ertekelesCol,
+        where('ki', '==', ki),
+        where('mit', '==', mit),
+      );
+
+      const querySnapshot = await getDocs(q);
+      console.log(querySnapshot);
+
+      // Ha nincs találat, nincs mit törölni
+      if (querySnapshot.empty) {
+        console.warn('Nem találtam ilyen értékelést, nincs mit törölni!');
+        return;
+      }
+
+      // 2. Kinyerjük a megtalált dokumentum ID-ját
+      const torlendoDocId = querySnapshot.docs[0].id;
+
+      // 3. Létrehozzuk a referenciát és töröljük a dokumentumot
+      const torlendoRef = doc(this.firestore, 'Ertekeles', torlendoDocId);
+      batch.delete(torlendoRef);
 
       await batch.commit();
     } catch (e) {
