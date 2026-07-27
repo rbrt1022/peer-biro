@@ -85,69 +85,70 @@
             >
             </mat-paginator>
           </mat-expansion-panel>
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-description>
-                <h2>Értékelések a beadásokra</h2>
-              </mat-panel-description>
-            </mat-expansion-panel-header>
-            <div>
-              @for (item of ertekeltBeadasok; track $index) {
-                @if (item) {
-                  <mat-expansion-panel>
-                    <mat-expansion-panel-header>
-                      <mat-panel-description>
-                        <h2>Értékelt: {{ item.beadas.beadoazonosito }}</h2>
-                      </mat-panel-description>
-                    </mat-expansion-panel-header>
-                    @for (
-                      item2 of ertekeltBeadasok[$index].ertekelesek;
-                      track $index
-                    ) {
-                      <mat-expansion-panel>
-                        <mat-expansion-panel-header>
-                          <mat-panel-description>
-                            <h3>
-                              Értékelő: {{ item2.ki }} - Szerzett pontszám:
-                              {{ item2.osszpont }} / {{ this.osszpont }} ({{
-                                (item2.osszpont / this.osszpont) * 100
-                              }}%)
-                            </h3>
-                            <button
-                              matMiniFab
-                              aria-label="Törlés"
-                              class="torlo"
-                              (click)="
-                                torolje(
-                                  item2.ki,
-                                  item2.mit,
-                                  this.ezFeladat!.gid
-                                )
-                              "
-                            >
-                              <mat-icon>delete</mat-icon>
-                            </button>
-                          </mat-panel-description>
-                        </mat-expansion-panel-header>
-                        @for (item3 of item2.szempontok; track $index) {
-                          <p class="szempont">
-                            Szempont neve: {{ item3.cim }} <br />
-                            Pontszám: {{ item3.pontszam }} /
-                            {{ this.ezFeladat!.szempontok[$index].maxpont }}
-                            <br />
-                            Indok: {{ item3.indoklas ? item3.indoklas : "-" }}
-                          </p>
+          @if (beadasHataridoLejart()) {
+            <mat-expansion-panel>
+              <mat-expansion-panel-header>
+                <mat-panel-description>
+                  <h2>Értékelések a beadásokra</h2>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <div>
+                @for (item of ertekeltBeadasok; track $index) {
+                  @if (item.ertekelesek.length != 0) {
+                    <mat-expansion-panel class="othercolor">
+                      <mat-expansion-panel-header>
+                        <mat-panel-description>
+                          <h2>Értékelt: {{ item.beadas.beadoazonosito }}</h2>
+                        </mat-panel-description>
+                      </mat-expansion-panel-header>
+                      @for (
+                        item2 of ertekeltBeadasok[$index].ertekelesek;
+                        track $index
+                      ) {
+                        @if (ertekeltBeadasok[$index].ertekelesek[$index]) {
+                          <mat-expansion-panel>
+                            <mat-expansion-panel-header>
+                              <mat-panel-description>
+                                <h3>
+                                  Értékelő: {{ item2.ki }} - Szerzett pontszám:
+                                  {{ item2.osszpont }} / {{ this.osszpont }} ({{
+                                    (item2.osszpont / this.osszpont) * 100
+                                  }}%)
+                                </h3>
+                                <button
+                                  matMiniFab
+                                  aria-label="Törlés"
+                                  class="torlo"
+                                  (click)="
+                                    torolje(item2.ki, item2.mit, item2.gid)
+                                  "
+                                >
+                                  <mat-icon>delete</mat-icon>
+                                </button>
+                              </mat-panel-description>
+                            </mat-expansion-panel-header>
+                            @for (item3 of item2.szempontok; track $index) {
+                              <p class="szempont">
+                                Szempont neve: {{ item3.cim }} <br />
+                                Pontszám: {{ item3.pontszam }} /
+                                {{ this.ezFeladat!.szempontok[$index].maxpont }}
+                                <br />
+                                Indok:
+                                {{ item3.indoklas ? item3.indoklas : "-" }}
+                              </p>
+                            }
+                          </mat-expansion-panel>
                         }
-                      </mat-expansion-panel>
-                    }
-                  </mat-expansion-panel>
+                      }
+                    </mat-expansion-panel>
+                  }
                 }
-              }
-              @if (!ertekeltBeadasok) {
-                <p>A beadásokra még nem érkezett értékelés.</p>
-              }
-            </div>
-          </mat-expansion-panel>
+                @if (!ertekeltBeadasok) {
+                  <p>A beadásokra még nem érkezett értékelés.</p>
+                }
+              </div>
+            </mat-expansion-panel>
+          }
         } @else if (this.ezFelhasznalo!.szerep === "hallgato") {
           <mat-expansion-panel [expanded]="true">
             <mat-expansion-panel-header>

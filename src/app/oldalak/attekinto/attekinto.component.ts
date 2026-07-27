@@ -199,16 +199,21 @@ export class AttekintoComponent {
     });
   }
 
-  torolje(ki: string, mit: string, feladat: string) {
+  torolje(ki: string, mit: string, gid: string) {
     if (confirm('A hallgatóknak az segítség most, hogy értékelést törölsz?')) {
-      this.dser.ertekelesTorles(ki, mit).then(() => {
+      this.dser.ertekelesTorles(ki, mit, gid, this.ezFeladat?.gid!).then(() => {
         this._snackBar.open('Értékelés törölve!', 'Tökéletes');
         for (let i = 0; i < this.ertekeltBeadasok.length; i++) {
-          if (
-            this.ertekeltBeadasok[i].beadas.gid === ki &&
-            this.ertekeltBeadasok[i].beadas.beadoazonosito === mit &&
-            this.ertekeltBeadasok[i].beadas.feladat === feladat
+          for (
+            let j = 0;
+            j < this.ertekeltBeadasok[i].ertekelesek.length;
+            j++
           ) {
+            if (this.ertekeltBeadasok[i].ertekelesek[j]) {
+              delete this.ertekeltBeadasok[i].ertekelesek[j];
+            }
+          }
+          if (false) {
             console.log('töröltem');
 
             delete this.ertekeltBeadasok[i];

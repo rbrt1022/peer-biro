@@ -45,6 +45,7 @@ export class ErtekelesComponent {
 
   ezFeladat: Feladat | undefined;
   egyErtekeles: Ertekeles = {
+    gid: '',
     ki: '',
     mit: '',
     szempontok: [],
@@ -52,6 +53,7 @@ export class ErtekelesComponent {
   };
   ezFelhasznalo: Felhasznalo | undefined;
   produktum: string | undefined;
+  ertekelesGid: string | undefined;
 
   pontszamok: FormArray<FormControl<string | null>> = new FormArray<
     FormControl<string | null>
@@ -110,6 +112,7 @@ export class ErtekelesComponent {
 
     //Folyamatban lévő értékelés létehozása
     const ujErtekeles: Ertekeles = {
+      gid: '',
       ki: this.ezFelhasznalo?.azonosito!,
       mit: innenvalassz[randomindex].gid,
       szempontok: [
@@ -122,7 +125,7 @@ export class ErtekelesComponent {
       ],
       osszpont: 0,
     };
-    await this.ds.ujErtekeles(ujErtekeles);
+    this.ertekelesGid = await this.ds.ujErtekeles(ujErtekeles);
   }
 
   ertekelesletrehozasa() {
@@ -131,6 +134,7 @@ export class ErtekelesComponent {
       return;
     }
     this.egyErtekeles.ki = this.ezFelhasznalo?.azonosito!;
+    this.egyErtekeles.gid = this.ertekelesGid!;
     for (let i = 0; i < this.ezFeladat!.szempontok.length; i++) {
       const szempontb = this.ezFeladat!.szempontok[i].cim;
       const pontszamb = Number(this.pontszamok.at(i).value!);
@@ -143,9 +147,11 @@ export class ErtekelesComponent {
       this.egyErtekeles.szempontok.push(ujSzempont);
       this.egyErtekeles.osszpont += pontszamb;
     }
-    this.ds.ErtekelesBefejezese(this.egyErtekeles).then(() => {
-      this.rou.navigate(['/attekinto'], { replaceUrl: true });
-      this._snackBar.open('Értékeltél, bajnok!', 'Szupi!');
-    });
+    this.ds
+      .ErtekelesBefejezese(this.egyErtekeles, this.ertekelesGid!)
+      .then(() => {
+        this.rou.navigate(['/attekinto'], { replaceUrl: true });
+        this._snackBar.open('Értékeltél, bajnok!', 'Szupi!');
+      });
   }
 }

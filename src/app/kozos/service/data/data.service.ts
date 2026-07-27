@@ -81,7 +81,7 @@ export class DataService {
     }
   }
 
-  async ujErtekeles(data: any) {
+  async ujErtekeles(data: any): Promise<string> {
     try {
       const batch = writeBatch(this.firestore);
 
@@ -112,12 +112,19 @@ export class DataService {
       });
 
       await batch.commit();
+      return ertekelesDocRef.id;
     } catch (e) {
       console.error('Hiba adatfeltöltéskor:', e);
+      return '';
     }
   }
 
-  async ertekelesTorles(ki: string, mit: string) {
+  async ertekelesTorles(
+    ki: string,
+    mit: string,
+    torlendoDocId: string,
+    feladat: string,
+  ) {
     try {
       console.log(ki, mit);
 
@@ -128,6 +135,7 @@ export class DataService {
         query(
           collection(this.firestore, 'Beadas'),
           where('beadoazonosito', '==', ki),
+          where('feladat', '==', feladat),
         ),
       );
 
@@ -142,27 +150,6 @@ export class DataService {
         ertekeltek: increment(-1),
       });
 
-      // 1. Megkeressük a törlendő dokumentumot a paraméterek alapján
-      const ertekelesCol = collection(this.firestore, 'Ertekeles');
-      const q = query(
-        ertekelesCol,
-        where('ki', '==', ki),
-        where('mit', '==', mit),
-      );
-
-      const querySnapshot = await getDocs(q);
-      console.log(querySnapshot);
-
-      // Ha nincs találat, nincs mit törölni
-      if (querySnapshot.empty) {
-        console.warn('Nem találtam ilyen értékelést, nincs mit törölni!');
-        return;
-      }
-
-      // 2. Kinyerjük a megtalált dokumentum ID-ját
-      const torlendoDocId = querySnapshot.docs[0].id;
-
-      // 3. Létrehozzuk a referenciát és töröljük a dokumentumot
       const torlendoRef = doc(this.firestore, 'Ertekeles', torlendoDocId);
       batch.delete(torlendoRef);
 
@@ -172,44 +159,13 @@ export class DataService {
     }
   }
 
-  async ErtekelesBefejezese(data: any) {
+  async ErtekelesBefejezese(data: any, gid: string) {
     try {
-      // 1. Hivatkozás a gyűjteményre
-      const colRef = collection(this.firestore, 'Ertekeles');
+      const docRef = doc(this.firestore, 'Ertekeles', gid);
 
-      // 2. Lekérdezés összeállítása a 'ki' és 'mit' mezők alapján
-      const q = query(
-        colRef,
-        where('ki', '==', data.ki),
-        where('mit', '==', data.mit),
-      );
-
-      // 3. A lekérdezés futtatása
-      const querySnapshot = await getDocs(q);
-
-      // 4. Ellenőrizzük, hogy találtunk-e ilyen értékelést
-      if (querySnapshot.empty) {
-        console.warn(
-          'Nem található értékelés a megadott "ki" és "mit" adatokkal:',
-          data.ki,
-          data.mit,
-        );
-        return;
-      }
-
-      // 5. Mivel a ki-mit páros egyedi, kivesszük az első találatot (Snapshot-ot)
-      const megtalaltDoc = querySnapshot.docs[0];
-
-      // 6. A megtalált dokumentum ID-ja alapján létrehozzuk a pontos dokumentum hivatkozást
-      const docRef = doc(this.firestore, 'Ertekeles', megtalaltDoc.id);
-
-      // 7. Frissítjük a dokumentumot az új adatokkal (pl. a beírt szempontokkal és pontokkal)
       await updateDoc(docRef, data);
 
-      console.log(
-        'Értékelés sikeresen frissítve! Dokumentum ID:',
-        megtalaltDoc.id,
-      );
+      console.log('Értékelés sikeresen frissítve! Dokumentum ID:', gid);
     } catch (e) {
       console.error('Hiba az értékelés keresése vagy frissítése során:', e);
     }

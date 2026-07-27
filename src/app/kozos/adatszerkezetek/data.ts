@@ -50,6 +50,7 @@ export interface ErtekeltSzempont {
 }
 
 export interface Ertekeles {
+  gid: string;
   ki: string; //h-s azonosító
   mit: string; //beadas.gid
   szempontok: ErtekeltSzempont[];
