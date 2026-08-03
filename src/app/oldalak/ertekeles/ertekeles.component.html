@@ -1,56 +1,60 @@
-<main>
-  <div class="korlatozoszulo">
-    <mat-card appearance="outlined">
-      <h1>Az értékelendő produktum:</h1>
-      <h2 id="nemvedett">{{ this.produktum }}</h2>
-    </mat-card>
-    <mat-card appearance="outlined">
-      <table>
-        <tr>
-          <th>Szempont neve</th>
-          <th>Megjegyzés</th>
-          <th>Max pontszám</th>
-          <th>Részpont</th>
-          <th>Elért pont</th>
-          <th>Indoklás</th>
-        </tr>
-        @for (item of this.ezFeladat?.szempontok; track $index) {
+@if (toltesFolyamatban) {
+  <app-toltokepernyo></app-toltokepernyo>
+} @else {
+  <main>
+    <div class="korlatozoszulo">
+      <mat-card appearance="outlined">
+        <h1>Az értékelendő produktum:</h1>
+        <h2 id="nemvedett">{{ this.produktum }}</h2>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <table>
           <tr>
-            <td>{{ item.cim }}</td>
-            <td>{{ item.info }}</td>
-            <td>{{ item.maxpont }}</td>
-            <td>{{ item.reszpont }}</td>
-            <td>
-              @if (this.pontszamok.at($index).invalid) {
-                <p class="ervenytelen">Csalunk az értékelésen?</p>
-              }
-              <mat-form-field>
-                <input
-                  matInput
-                  type="number"
-                  [formControl]="this.pontszamok.at($index)"
-                  step="{{ item.reszpont }}"
-                  min="0"
-                  max="{{ item.maxpont }}"
-                  required
-                />
-              </mat-form-field>
-            </td>
-            <td>
-              <mat-form-field>
-                <textarea
-                  matInput
-                  type="text"
-                  [formControl]="this.indoklasok.at($index)"
-                ></textarea>
-              </mat-form-field>
-            </td>
+            <th>Szempont neve</th>
+            <th>Megjegyzés</th>
+            <th>Max pontszám</th>
+            <th>Részpont</th>
+            <th>Elért pont</th>
+            <th>Indoklás</th>
           </tr>
-        }
-      </table>
-      <button mat-button (click)="ertekelesletrehozasa()">
-        Értékelés befejezése
-      </button>
-    </mat-card>
-  </div>
-</main>
+          @for (item of this.ezFeladat?.szempontok; track $index) {
+            <tr>
+              <td>{{ item.cim }}</td>
+              <td>{{ item.info }}</td>
+              <td>{{ item.maxpont }}</td>
+              <td>{{ item.reszpont }}</td>
+              <td>
+                @if (this.pontszamok.at($index).invalid) {
+                  <p class="ervenytelen">Csalunk az értékelésen?</p>
+                }
+                <mat-form-field>
+                  <input
+                    matInput
+                    type="number"
+                    [formControl]="this.pontszamok.at($index)"
+                    step="{{ item.reszpont }}"
+                    min="0"
+                    max="{{ item.maxpont }}"
+                    required
+                  />
+                </mat-form-field>
+              </td>
+              <td>
+                <mat-form-field>
+                  <textarea
+                    matInput
+                    type="text"
+                    [formControl]="this.indoklasok.at($index)"
+                  ></textarea>
+                </mat-form-field>
+              </td>
+            </tr>
+          }
+        </table>
+        <button mat-button (click)="ertekelesletrehozasa()">
+          Értékelés befejezése
+        </button>
+      </mat-card>
+    </div>
+  </main>
+}

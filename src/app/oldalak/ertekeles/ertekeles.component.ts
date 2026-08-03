@@ -20,6 +20,8 @@ import { MatCard } from '@angular/material/card';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInput, MatLabel, MatFormField } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 @Component({
   selector: 'app-ertekeles',
@@ -30,6 +32,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     MatCard,
     MatInput,
     MatFormField,
+    ToltokepernyoComponent,
   ],
   templateUrl: './ertekeles.component.html',
   styleUrl: './ertekeles.component.scss',
@@ -63,6 +66,8 @@ export class ErtekelesComponent {
     FormControl<string | null>
   >([]);
 
+  toltesFolyamatban = true;
+
   ngOnInit() {
     this.ts.aktualisFeladat$.subscribe((feladat) => {
       this.ezFeladat = feladat;
@@ -78,7 +83,10 @@ export class ErtekelesComponent {
     for (let i = 0; i < this.pontszamok.length; i++) {
       this.pontszamok
         .at(i)
-        .setValidators([Validators.max(this.ezFeladat!.szempontok[i].maxpont)]);
+        .setValidators([
+          Validators.max(this.ezFeladat!.szempontok[i].maxpont),
+          this.reszpontValidator(this.ezFeladat!.szempontok[i].reszpont),
+        ]);
     }
   }
 
@@ -106,6 +114,11 @@ export class ErtekelesComponent {
         break;
       }
     }
+    if (innenvalassz.length == 0) {
+      this._snackBar.open('Nincs több értékelhető beadás!', 'Értettem');
+      this.rou.navigate(['/attekinto'], { replaceUrl: true });
+      return;
+    }
     const randomindex = Math.floor(Math.random() * innenvalassz.length);
     this.egyErtekeles.mit = innenvalassz[randomindex].gid;
     this.produktum = innenvalassz[randomindex].beadottcucc;
@@ -126,6 +139,7 @@ export class ErtekelesComponent {
       osszpont: 0,
     };
     this.ertekelesGid = await this.ds.ujErtekeles(ujErtekeles);
+    this.toltesFolyamatban = false;
   }
 
   ertekelesletrehozasa() {
@@ -153,5 +167,11 @@ export class ErtekelesComponent {
         this.rou.navigate(['/attekinto'], { replaceUrl: true });
         this._snackBar.open('Értékeltél, bajnok!', 'Szupi!');
       });
+  }
+
+  reszpontValidator(lepeskoz: number): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      return control.value % lepeskoz === 0 ? null : { rosszLepeskoz: true };
+    };
   }
 }
