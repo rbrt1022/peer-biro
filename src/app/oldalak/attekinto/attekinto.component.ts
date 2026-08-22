@@ -1,20 +1,26 @@
-import { Component, computed, DestroyRef, inject, Signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Signal,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   ErtekeltBeadas,
   Felhasznalo,
   Kurzus,
 } from '../../kozos/adatszerkezetek/data';
-import { Feladat } from '../../kozos/adatszerkezetek/data';
-import { Beadas } from '../../kozos/adatszerkezetek/data';
+import { Feladat, Beadas } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { interval, map, take } from 'rxjs';
@@ -47,14 +53,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrl: './attekinto.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AttekintoComponent {
+export class AttekintoComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   ezKurzus: Kurzus | undefined;
   ezFeladat: Feladat | undefined;
   ezFelhasznalo: Felhasznalo | undefined;
   beadasok: Beadas[] = [];
   megjelenitettbeadasok: Beadas[] = [];
-  beadasazoldalon: number = 5;
+  beadasazoldalon = 5;
   sajatBeadas: Beadas | undefined;
   fhLathato = new FormControl(false);
   beadottcucc = new FormControl('');
@@ -75,7 +81,7 @@ export class AttekintoComponent {
   ertekeltBeadas: ErtekeltBeadas | null = null;
 
   beadasHataridoLejart: Signal<boolean> = computed(() => {
-    if (this.ezFeladat?.beadashi! < this.most()) {
+    if (this.ezFeladat!.beadashi < this.most()) {
       return true;
     }
     return false;
@@ -119,7 +125,7 @@ export class AttekintoComponent {
       )
       .then((adat) => {
         this.sajatBeadas = adat[0];
-        this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
+        this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
         this.toltesfolymatban = false;
       });
 
@@ -144,10 +150,12 @@ export class AttekintoComponent {
         });
     }
 
-    this.fhLathato.setValue(this.ezFeladat?.lathato!);
+    if (this.ezFeladat?.lathato) {
+      this.fhLathato.setValue(this.ezFeladat?.lathato);
+    }
   }
 
-  oldalvaltozas(event: any) {
+  oldalvaltozas(event: PageEvent) {
     const indexkezdo = event.pageIndex * event.pageSize;
     this.megjelenitettbeadasok = this.beadasok.slice(
       indexkezdo,
@@ -162,7 +170,7 @@ export class AttekintoComponent {
         this._snackBar.open('Feladat láthatósága módosítva!', 'Tökéletes');
       });
     } else {
-      this.fhLathato.setValue(this.ezFeladat?.lathato!);
+      this.fhLathato.setValue(this.ezFeladat!.lathato);
     }
   }
 
@@ -189,7 +197,7 @@ export class AttekintoComponent {
       if (result !== undefined && result !== this.sajatBeadas?.beadottcucc) {
         this.sajatBeadas!.beadottcucc = result;
         this.dser.beadasModositas(this.sajatBeadas!).then(() => {
-          this.beadottcucc.setValue(this.sajatBeadas?.beadottcucc!);
+          this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
           this._snackBar.open(
             'Sikeres módosítás birodalmi tudóspalánta!',
             'Tökéletes',
@@ -201,7 +209,7 @@ export class AttekintoComponent {
 
   torolje(ki: string, mit: string, gid: string) {
     if (confirm('A hallgatóknak az segítség most, hogy értékelést törölsz?')) {
-      this.dser.ertekelesTorles(ki, mit, gid, this.ezFeladat?.gid!).then(() => {
+      this.dser.ertekelesTorles(ki, mit, gid, this.ezFeladat!.gid).then(() => {
         this._snackBar.open('Értékelés törölve!', 'Tökéletes');
         for (let i = 0; i < this.ertekeltBeadasok.length; i++) {
           for (
@@ -221,7 +229,7 @@ export class AttekintoComponent {
 }
 
 @Component({
-  selector: 'beadas-szerkesztes-dialog',
+  selector: 'app-beadas-szerkesztes-dialog',
   templateUrl: './beadas-szerkesztes-dialog.html',
   styleUrl: './beadas-szerkesztes-dialog.scss',
   imports: [
