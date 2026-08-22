@@ -1,27 +1,30 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
-  FormArray,
-  FormControl,
-  FormsModule,
-  Validators,
-} from '@angular/forms';
-import {
-  Beadas,
-  Ertekeles,
-  ErtekeltSzempont,
-  Felhasznalo,
-  Feladat,
+  IpbBeadas,
+  IpbErtekeles,
+  IpbErtekeltSzempont,
+  IpbFelhasznalo,
+  IpbFeladat,
 } from '../../kozos/adatszerkezetek/data';
 import { DataService } from '../../kozos/service/data/data.service';
 import { MatButton } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatCard } from '@angular/material/card';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInput, MatLabel, MatFormField } from '@angular/material/input';
+import { MatInput, MatFormField } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import {
+  AbstractControl,
+  ValidationErrors,
+  ValidatorFn,
+  ReactiveFormsModule,
+  FormArray,
+  FormControl,
+  FormsModule,
+  Validators,
+} from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-ertekeles',
@@ -37,50 +40,48 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
   templateUrl: './ertekeles.component.html',
   styleUrl: './ertekeles.component.scss',
 })
-export class ErtekelesComponent {
-  constructor(
-    private ds: DataService,
-    private rou: Router,
-    private ts: TarolosService,
-  ) {}
+export class ErtekelesComponent implements OnInit {
+  private readonly _dataService: DataService = inject(DataService);
+  private readonly _tarolosService: TarolosService = inject(TarolosService);
+  private readonly _router: Router = inject(Router);
 
   private _snackBar = inject(MatSnackBar);
 
-  ezFeladat: Feladat | undefined;
-  egyErtekeles: Ertekeles = {
+  protected ezFeladat: IpbFeladat | undefined;
+  protected egyErtekeles: IpbErtekeles = {
     gid: '',
     ki: '',
     mit: '',
     szempontok: [],
     osszpont: 0,
   };
-  ezFelhasznalo: Felhasznalo | undefined;
-  produktum: string | undefined;
-  ertekelesGid: string | undefined;
+  protected ezFelhasznalo: IpbFelhasznalo | undefined;
+  protected produktum: string | undefined;
+  protected ertekelesGid: string | undefined;
 
-  pontszamok: FormArray<FormControl<string | null>> = new FormArray<
+  protected pontszamok: FormArray<FormControl<string | null>> = new FormArray<
     FormControl<string | null>
   >([], [Validators.required, Validators.min(0)]);
 
-  indoklasok: FormArray<FormControl<string | null>> = new FormArray<
+  protected indoklasok: FormArray<FormControl<string | null>> = new FormArray<
     FormControl<string | null>
   >([]);
 
-  toltesFolyamatban = true;
+  protected toltesFolyamatban = true;
 
-  ngOnInit() {
-    this.ts.aktualisFeladat$.subscribe((feladat) => {
-      this.ezFeladat = feladat;
-    });
+  async ngOnInit(): Promise<void> {
+    this.ezFeladat = await firstValueFrom(
+      this._tarolosService.aktualisFeladat$,
+    );
     this.ezFeladat?.szempontok.forEach(() => {
       this.pontszamok.push(new FormControl('0'));
       this.indoklasok.push(new FormControl(''));
     });
-    this.ts.felhasznalo$.subscribe((felhasznalo) => {
-      this.ezFelhasznalo = felhasznalo;
-    });
-    this.kitertekelahallgato();
-    for (let i = 0; i < this.pontszamok.length; i++) {
+    this.ezFelhasznalo = await firstValueFrom(
+      this._tarolosService.felhasznalo$,
+    );
+    this._kitertekelahallgato();
+    for (let i: number = 0; i < this.pontszamok.length; i++) {
       this.pontszamok
         .at(i)
         .setValidators([
@@ -90,44 +91,54 @@ export class ErtekelesComponent {
     }
   }
 
-  async kitertekelahallgato() {
-    const beadasok: Beadas[] = [];
-    await this.ds
+  private async _kitertekelahallgato(): Promise<void> {
+    const beadasok: IpbBeadas[] = [];
+    await this._dataService
       .lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid)
       .then((beadasokEgyFeladathoz) => {
         beadasokEgyFeladathoz.forEach((beadas) => {
-          beadasok.push(beadas as Beadas);
+          beadasok.push(beadas as IpbBeadas);
         });
       });
-    console.log(beadasok);
-    const innenvalassz: Beadas[] = [];
-    for (let i = 0; i <= this.ezFeladat?.kesvebeadvaertekelni!; i++) {
-      for (let j = 0; j < beadasok.length; j++) {
+    const innenvalassz: IpbBeadas[] = [];
+    for (let i: number = 0; i <= this.ezFeladat!.kesvebeadvaertekelni!; i++) {
+      for (const beadas of beadasok) {
         if (
-          beadasok[j].ertekeltek == i &&
-          beadasok[j].beadoazonosito != this.ezFelhasznalo?.azonosito
+          beadas.ertekeltek === i &&
+          beadas.beadoazonosito !== this.ezFelhasznalo?.azonosito
         ) {
-          innenvalassz.push(beadasok[j]);
+          innenvalassz.push(beadas);
         }
       }
+
       if (innenvalassz.length > 0) {
         break;
       }
     }
     if (innenvalassz.length == 0) {
       this._snackBar.open('Nincs több értékelhető beadás!', 'Értettem');
-      this.rou.navigate(['/attekinto'], { replaceUrl: true });
+      this._router.navigate(['/attekinto'], { replaceUrl: true });
       return;
     }
-    const randomindex = Math.floor(Math.random() * innenvalassz.length);
+    const randomindex: number = Math.floor(Math.random() * innenvalassz.length);
     this.egyErtekeles.mit = innenvalassz[randomindex].gid;
     this.produktum = innenvalassz[randomindex].beadottcucc;
+    this._ertekelesLetrehozasa(
+      this.ezFelhasznalo!.azonosito!,
+      innenvalassz[randomindex].gid,
+    );
 
-    //Folyamatban lévő értékelés létehozása
-    const ujErtekeles: Ertekeles = {
+    this.toltesFolyamatban = false;
+  }
+
+  private async _ertekelesLetrehozasa(
+    azonosito: string,
+    gid: string,
+  ): Promise<void> {
+    const ujErtekeles: IpbErtekeles = {
       gid: '',
-      ki: this.ezFelhasznalo?.azonosito!,
-      mit: innenvalassz[randomindex].gid,
+      ki: azonosito,
+      mit: gid,
       szempontok: [
         {
           cim: 'Értékelés folyamatban',
@@ -138,22 +149,21 @@ export class ErtekelesComponent {
       ],
       osszpont: 0,
     };
-    this.ertekelesGid = await this.ds.ujErtekeles(ujErtekeles);
-    this.toltesFolyamatban = false;
+    this.ertekelesGid = await this._dataService.ujErtekeles(ujErtekeles);
   }
 
-  ertekelesletrehozasa() {
+  protected ertekelesBefejezese(): void {
     if (this.pontszamok.invalid) {
       this._snackBar.open('Elég a bűnözésből!', 'Értettem');
       return;
     }
-    this.egyErtekeles.ki = this.ezFelhasznalo?.azonosito!;
+    this.egyErtekeles.ki = this.ezFelhasznalo!.azonosito!;
     this.egyErtekeles.gid = this.ertekelesGid!;
-    for (let i = 0; i < this.ezFeladat!.szempontok.length; i++) {
-      const szempontb = this.ezFeladat!.szempontok[i].cim;
-      const pontszamb = Number(this.pontszamok.at(i).value!);
-      const indok = this.indoklasok.at(i).value + '';
-      const ujSzempont: ErtekeltSzempont = {
+    for (let i: number = 0; i < this.ezFeladat!.szempontok.length; i++) {
+      const szempontb: string = this.ezFeladat!.szempontok[i].cim;
+      const pontszamb: number = Number(this.pontszamok.at(i).value!);
+      const indok: string = this.indoklasok.at(i).value + '';
+      const ujSzempont: IpbErtekeltSzempont = {
         cim: szempontb,
         pontszam: pontszamb,
         indoklas: indok,
@@ -161,15 +171,15 @@ export class ErtekelesComponent {
       this.egyErtekeles.szempontok.push(ujSzempont);
       this.egyErtekeles.osszpont += pontszamb;
     }
-    this.ds
+    this._dataService
       .ErtekelesBefejezese(this.egyErtekeles, this.ertekelesGid!)
       .then(() => {
-        this.rou.navigate(['/attekinto'], { replaceUrl: true });
+        this._router.navigate(['/attekinto'], { replaceUrl: true });
         this._snackBar.open('Értékeltél, bajnok!', 'Szupi!');
       });
   }
 
-  reszpontValidator(lepeskoz: number): ValidatorFn {
+  protected reszpontValidator(lepeskoz: number): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       return control.value % lepeskoz === 0 ? null : { rosszLepeskoz: true };
     };

@@ -4,8 +4,8 @@
   <main>
     <div class="korlatozoszulo">
       @if (
-        this.ezFelhasznalo?.szerep == "oktato" ||
-        this.ezFelhasznalo?.szerep == "admin"
+        this.ezFelhasznalo?.szerep === "oktato" ||
+        this.ezFelhasznalo?.szerep === "admin"
       ) {
         <div id="egysor">
           <div id="plusz" routerLink="/ujfeladat">
@@ -30,7 +30,7 @@
         }
       }
     </div>
-    @if (feladatok.length == 0) {
+    @if (feladatok.length === 0) {
       <main>
         <div class="szovegkozep">
           <h1>Nincsenek feladatok a kurzusban.</h1>

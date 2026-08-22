@@ -1,14 +1,24 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { Feladat, Felhasznalo } from '../../../kozos/adatszerkezetek/data';
+import {
+  IpbFeladat,
+  IpbFelhasznalo,
+} from '../../../kozos/adatszerkezetek/data';
 import { DatePipe } from '@angular/common';
 import { TarolosService } from '../../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
 import { DataService } from '../../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { take } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-egyfeladat',
@@ -16,72 +26,68 @@ import { take } from 'rxjs';
   templateUrl: './egyfeladat.component.html',
   styleUrl: './egyfeladat.component.scss',
 })
-export class EgyfeladatComponent {
+export class EgyfeladatComponent implements OnInit {
   private _snackBar = inject(MatSnackBar);
-  @Input() feladat!: Feladat;
-  @Output() localKT = new EventEmitter<string>();
-  @Input() fhjog!: 'admin' | 'oktato' | 'hallgato' | 'torolt';
-  ezFelhasznalo: Felhasznalo | undefined;
+  @Input() public feladat!: IpbFeladat;
+  @Output() public localKT = new EventEmitter<string>();
+  @Input() public fhjog!: 'admin' | 'oktato' | 'hallgato' | 'torolt';
+  protected ezFelhasznalo: IpbFelhasznalo | undefined;
 
-  jelenlegiDatum: Date = new Date();
-  pontosanVagyKesve = '';
+  protected jelenlegiDatum: Date = new Date();
+  protected pontosanVagyKesve: string = '';
 
-  constructor(
-    protected dser: DataService,
-    protected tser: TarolosService,
-    private rou: Router,
-  ) {}
+  private readonly _dataService: DataService = inject(DataService);
+  private readonly _tarolosService: TarolosService = inject(TarolosService);
+  private readonly _router: Router = inject(Router);
 
-  ngOnInit() {
-    console.log(this.feladat.beadashi);
-    console.log('Típusa:' + typeof this.feladat.beadashi);
+  async ngOnInit(): Promise<void> {
     this.feladat.beadashi = new Date(
-      (this.feladat.beadashi as any).seconds * 1000,
+      (this.feladat.beadashi as unknown as { seconds: number }).seconds * 1000,
     );
     this.feladat.utolagosbeadashi = new Date(
-      (this.feladat.utolagosbeadashi as any).seconds * 1000,
+      (this.feladat.utolagosbeadashi as unknown as { seconds: number })
+        .seconds * 1000,
     );
     this.feladat.ertekeleshi = new Date(
-      (this.feladat.ertekeleshi as any).seconds * 1000,
+      (this.feladat.ertekeleshi as unknown as { seconds: number }).seconds *
+        1000,
     );
-    this.tser.felhasznalo$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFelhasznalo = adat));
+    this.ezFelhasznalo = await firstValueFrom(
+      this._tarolosService.felhasznalo$,
+    );
   }
 
-  torolje(id: string) {
+  protected torolje(id: string): void {
     if (confirm('Biztos?')) {
-      this.dser.feladatTorles(id).then(() => {
+      this._dataService.feladatTorles(id).then(() => {
         this.localKT.emit(id);
         this._snackBar.open('Feladat sikeresen törölve.', 'Rendben');
       });
-    } else {
-      console.log('Mégsem');
     }
   }
 
-  szerkessze() {
-    this.tser.setAktualisFeladat(this.feladat);
-    this.rou.navigateByUrl('/feladatszerkesztes');
+  protected szerkessze(): void {
+    this._tarolosService.setAktualisFeladat(this.feladat);
+    this._router.navigateByUrl('/feladatszerkesztes');
   }
 
-  feladatra(feladatgid: string) {
-    this.tser.setAktualisFeladat(this.feladat);
-    if (this.fhjog == 'hallgato') {
-      this.dser
+  public feladatra(): void {
+    this._tarolosService.setAktualisFeladat(this.feladat);
+    if (this.fhjog === 'hallgato') {
+      this._dataService
         .lekerHallgatoBeadastEgyFeladathoz(
           this.feladat.gid,
           this.ezFelhasznalo!.azonosito!,
         )
         .then((beadas) => {
           if (beadas[0] != undefined) {
-            this.rou.navigateByUrl('/attekinto');
+            this._router.navigateByUrl('/attekinto');
           } else {
-            this.rou.navigateByUrl('/beadas');
+            this._router.navigateByUrl('/beadas');
           }
         });
     } else {
-      this.rou.navigateByUrl('/attekinto');
+      this._router.navigateByUrl('/attekinto');
     }
   }
 }

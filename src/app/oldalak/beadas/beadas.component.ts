@@ -1,4 +1,11 @@
-import { Component, inject, computed, Signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  computed,
+  Signal,
+  DestroyRef,
+  OnInit,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,18 +18,16 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import {
-  Beadas,
-  Felhasznalo,
-  Feladat,
-  Kurzus,
+  IpbBeadas,
+  IpbFelhasznalo,
+  IpbFeladat,
+  IpbKurzus,
 } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
-import { take, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { firstValueFrom, interval } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
@@ -41,22 +46,20 @@ import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.
   templateUrl: './beadas.component.html',
   styleUrl: './beadas.component.scss',
 })
-export class BeadasComponent {
-  toltesfolymatban = false;
+export class BeadasComponent implements OnInit {
+  protected toltesfolymatban = false;
   private _snackBar = inject(MatSnackBar);
-  constructor(
-    private ds: DataService,
-    private tser: TarolosService,
-    private rou: Router,
-  ) {}
+  private readonly _dataService: DataService = inject(DataService);
+  private readonly _tarolosService: TarolosService = inject(TarolosService);
+  private readonly _router: Router = inject(Router);
   private _formBuilder = inject(FormBuilder);
 
-  ezFelhasznalo: Felhasznalo | undefined;
-  ezFeladat: Feladat | undefined;
-  ezKurzus: Kurzus | undefined;
+  protected ezFelhasznalo: IpbFelhasznalo | undefined;
+  protected ezFeladat: IpbFeladat | undefined;
+  protected ezKurzus: IpbKurzus | undefined;
 
-  dref: DestroyRef = inject(DestroyRef);
-  readonly most = toSignal(
+  private dref: DestroyRef = inject(DestroyRef);
+  protected readonly most = toSignal(
     interval(1000).pipe(
       map(() => new Date()),
       takeUntilDestroyed(this.dref),
@@ -66,36 +69,34 @@ export class BeadasComponent {
     },
   );
 
-  beadasHataridoLejart: Signal<boolean> = computed(() => {
-    if (this.ezFeladat?.beadashi! < this.most()) {
+  protected beadasHataridoLejart: Signal<boolean> = computed(() => {
+    if (this.ezFeladat!.beadashi! < this.most()) {
       return true;
     }
     return false;
   });
-  kesedelmesBeadasHataridoLejart: Signal<boolean> = computed(() => {
-    if (this.ezFeladat?.utolagosbeadashi! < this.most()) {
+  protected kesedelmesBeadasHataridoLejart: Signal<boolean> = computed(() => {
+    if (this.ezFeladat!.utolagosbeadashi! < this.most()) {
       return true;
     }
     return false;
   });
 
-  ngOnInit() {
-    this.tser.felhasznalo$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFelhasznalo = adat));
-    this.tser.aktualisFeladat$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFeladat = adat));
-    this.tser.aktualisKurzus$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezKurzus = adat));
+  async ngOnInit(): Promise<void> {
+    this.ezFelhasznalo = await firstValueFrom(
+      this._tarolosService.felhasznalo$,
+    );
+    this.ezFeladat = await firstValueFrom(
+      this._tarolosService.aktualisFeladat$,
+    );
+    this.ezKurzus = await firstValueFrom(this._tarolosService.aktualisKurzus$);
   }
 
-  beadashelye = this._formBuilder.group({
+  protected beadashelye = this._formBuilder.group({
     ghl: ['', Validators.required],
   });
 
-  ezBeadas: Partial<Beadas> = {
+  protected ezBeadas: Partial<IpbBeadas> = {
     beadoazonosito: '',
     beadottcucc: '',
     beadasdatuma: new Date(),
@@ -105,16 +106,16 @@ export class BeadasComponent {
     ertekeltek: 0,
   };
 
-  beadasletrehozasa() {
+  protected beadasletrehozasa(): void {
     this.toltesfolymatban = true;
     this.ezBeadas.beadottcucc = this.beadashelye.value.ghl + '';
     this.ezBeadas.beadoazonosito = this.ezFelhasznalo?.azonosito + '';
     this.ezBeadas.feladat = this.ezFeladat?.gid + '';
     this.ezBeadas.beadasdatuma = new Date();
-    if (this.ezFeladat?.beadashi! < this.ezBeadas.beadasdatuma) {
-      this.ezBeadas.ertekelnikell = this.ezFeladat?.kesvebeadvaertekelni!;
+    if (this.ezFeladat!.beadashi! < this.ezBeadas.beadasdatuma) {
+      this.ezBeadas.ertekelnikell = this.ezFeladat!.kesvebeadvaertekelni!;
     } else {
-      this.ezBeadas.ertekelnikell = this.ezFeladat?.ertekelnikell!;
+      this.ezBeadas.ertekelnikell = this.ezFeladat!.ertekelnikell!;
     }
     if (this.ezBeadas.beadottcucc === '') {
       this._snackBar.open(
@@ -124,9 +125,9 @@ export class BeadasComponent {
       this.toltesfolymatban = false;
       return;
     }
-    this.ds.ujBeadas(this.ezBeadas).then(() => {
+    this._dataService.ujBeadas(this.ezBeadas).then(() => {
       this._snackBar.open('Sikeres feladatbeadás!', 'Értettem');
-      this.rou.navigateByUrl('/attekinto');
+      this._router.navigateByUrl('/attekinto');
     });
   }
 }

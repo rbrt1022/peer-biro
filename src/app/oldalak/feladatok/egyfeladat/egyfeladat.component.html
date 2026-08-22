@@ -1,12 +1,12 @@
 <mat-card appearance="outlined" class="listazott">
-  <mat-card-header (click)="feladatra(feladat.gid)">
+  <mat-card-header (click)="feladatra()">
     <mat-card-title>{{ feladat.nev }}</mat-card-title>
     <mat-card-subtitle
       >Határidő:
       {{ feladat.beadashi | date: "yyyy.MM.dd HH:mm" }}</mat-card-subtitle
     >
   </mat-card-header>
-  @if (this.fhjog == "admin" || this.fhjog == "oktato") {
+  @if (this.fhjog === "admin" || this.fhjog === "oktato") {
     <button
       matMiniFab
       aria-label="Szerkesztés"
