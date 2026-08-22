@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { AuthService } from '../../service/auth/auth.service';
 import { TarolosService } from '../../service/tarolos/tarolos.service';
-import { Felhasznalo } from '../../adatszerkezetek/data';
+import { IpbFelhasznalo } from '../../adatszerkezetek/data';
 
 export const felhasznaloGuard: CanActivateFn = () => {
   const router: Router = inject(Router);
@@ -45,7 +45,7 @@ export const adminGuard: CanActivateFn = () => {
 
   return tarolosService.felhasznalo$.pipe(
     take(1),
-    map((felhasznalo: Felhasznalo | undefined) => {
+    map((felhasznalo: IpbFelhasznalo | undefined) => {
       if (!felhasznalo) {
         router.navigate(['/kurzusok']);
         return false;

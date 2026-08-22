@@ -1,9 +1,9 @@
 import { CanActivateFn, Router } from '@angular/router';
 import {
-  Beadas,
-  Feladat,
-  Felhasznalo,
-  Kurzus,
+  IpbBeadas,
+  IpbFeladat,
+  IpbFelhasznalo,
+  IpbKurzus,
 } from '../../adatszerkezetek/data';
 import { TarolosService } from '../../service/tarolos/tarolos.service';
 import { inject } from '@angular/core';
@@ -18,7 +18,7 @@ export const kurzusGuard: CanActivateFn = async () => {
   const taroloService: TarolosService = inject(TarolosService);
   const router: Router = inject(Router);
 
-  const ezKurzus: Kurzus | undefined = await firstValueFrom(
+  const ezKurzus: IpbKurzus | undefined = await firstValueFrom(
     taroloService.aktualisKurzus$,
   );
   if (ezKurzus === undefined) {
@@ -33,11 +33,11 @@ export const beadasGuard: CanActivateFn = async () => {
   const dataService: DataService = inject(DataService);
   const router: Router = inject(Router);
 
-  let beadasok: Beadas[] = [];
-  const ezFelhasznalo: Felhasznalo | undefined = await firstValueFrom(
+  let beadasok: IpbBeadas[] = [];
+  const ezFelhasznalo: IpbFelhasznalo | undefined = await firstValueFrom(
     taroloService.felhasznalo$,
   );
-  const ezFeladat: Feladat | undefined = await firstValueFrom(
+  const ezFeladat: IpbFeladat | undefined = await firstValueFrom(
     taroloService.aktualisFeladat$,
   );
   dataService

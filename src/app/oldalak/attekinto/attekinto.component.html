@@ -23,9 +23,9 @@
               Feladat láthatósága
             </mat-checkbox>
             @if (this.most() < this.ezFeladat?.beadashi!) {
-              <div id="plusz" (click)="szempontokSzerkesztesre()">
+              <button id="plusz" (click)="szempontokSzerkesztesre()">
                 <mat-icon fontIcon="edit"></mat-icon>
-              </div>
+              </button>
               <h3>
                 Figyelem! A szempontok addig módosíthatóak, amíg a beadás
                 határideje le nem jár.
@@ -60,7 +60,7 @@
                 <h2>Beadások a feladatra</h2>
               </mat-panel-description>
             </mat-expansion-panel-header>
-            @if (this.beadasok.length == 0) {
+            @if (this.beadasok.length === 0) {
               <h2>Erre a feladatra még nem érkezett beadás.</h2>
             }
 
@@ -94,7 +94,7 @@
               </mat-expansion-panel-header>
               <div>
                 @for (item of ertekeltBeadasok; track $index) {
-                  @if (item.ertekelesek.length != 0) {
+                  @if (item.ertekelesek.length !== 0) {
                     <mat-expansion-panel class="othercolor">
                       <mat-expansion-panel-header>
                         <mat-panel-description>

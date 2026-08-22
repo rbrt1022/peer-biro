@@ -1,17 +1,17 @@
-export interface Felhasznalo {
+export interface IpbFelhasznalo {
   azonosito: string | undefined;
   neptunkod: string;
   szerep: 'hallgato' | 'oktato' | 'admin' | 'torolt';
 }
 
-export interface Kurzus {
+export interface IpbKurzus {
   kurzuskod: string;
   nev: string;
   oktatok: string[]; //inf-es azonosítók
   hallgatok: string[]; //h-s azonositók
 }
 
-export interface Feladat {
+export interface IpbFeladat {
   gid: string;
   nev: string;
   beadashi: Date;
@@ -19,12 +19,12 @@ export interface Feladat {
   ertekeleshi: Date;
   ertekelnikell: number;
   kesvebeadvaertekelni: number;
-  szempontok: Szempont[]; //Szempont
+  szempontok: IpbSzempont[]; //IpbSzempont
   kurzuskod: string;
   lathato: boolean;
 }
 
-export interface Szempont {
+export interface IpbSzempont {
   cim: string;
   maxpont: number;
   reszpont: number;
@@ -32,7 +32,7 @@ export interface Szempont {
   //indoklas: string;
 }
 
-export interface Beadas {
+export interface IpbBeadas {
   gid: string;
   beadoazonosito: string; //h-s azonosító
   beadottcucc: string;
@@ -43,22 +43,22 @@ export interface Beadas {
   ertekeltek: number; //ennyi értékelést kapott
 }
 
-export interface ErtekeltSzempont {
+export interface IpbErtekeltSzempont {
   cim: string;
   pontszam: number;
   indoklas: string;
 }
 
-export interface Ertekeles {
+export interface IpbErtekeles {
   gid: string;
   ki: string; //h-s azonosító
   mit: string; //beadas.gid
-  szempontok: ErtekeltSzempont[];
+  szempontok: IpbErtekeltSzempont[];
   osszpont: number;
 }
 
 //Lokális felhasználásra
-export interface ErtekeltBeadas {
-  beadas: Beadas;
-  ertekelesek: Ertekeles[];
+export interface IpbErtekeltBeadas {
+  beadas: IpbBeadas;
+  ertekelesek: IpbErtekeles[];
 }

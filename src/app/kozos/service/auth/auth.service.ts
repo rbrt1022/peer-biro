@@ -1,61 +1,65 @@
 import { Injectable, inject } from '@angular/core';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, UserCredential, authState, User, deleteUser } from '@angular/fire/auth';
-import { Felhasznalo } from '../../adatszerkezetek/data';
+import {
+  Auth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  UserCredential,
+  authState,
+  User,
+  deleteUser,
+} from '@angular/fire/auth';
 import { Observable } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private bejelentkezettFelhasznalo: Observable<User | null>; //User az firebase-es user, nálam nem létezik
-  private fhn: string | undefined
+  private fhn: string | undefined;
   private auth = inject(Auth);
-  constructor(){
+  constructor() {
     this.bejelentkezettFelhasznalo = authState(this.auth);
-    this.kiVagyTe().subscribe(fh => {
-      console.log('Bejelentkezett azonosító (authService):', fh?.email);
-      //return fh?.email?.split('@')[0]
-      this.fhn = fh?.email?.split('@')[0]
-    });
+    // eslint-disable-next-line no-restricted-syntax
+    this.kiVagyTe()
+      .pipe(takeUntilDestroyed())
+      .subscribe((fh) => {
+        this.fhn = fh?.email?.split('@')[0];
+      });
   }
-  
-  
 
-  regisztralj(email: string, password: string): Promise<UserCredential> {
+  public regisztralj(email: string, password: string): Promise<UserCredential> {
     return createUserWithEmailAndPassword(this.auth, email, password);
   }
 
-  bejelentkezzel(email: string, password: string): Promise<UserCredential> {
+  public bejelentkezzel(
+    email: string,
+    password: string,
+  ): Promise<UserCredential> {
     return signInWithEmailAndPassword(this.auth, email, password);
   }
 
-  
-  kijelentkez(): Promise<void> {
+  public kijelentkez(): Promise<void> {
     localStorage.setItem('bejelentkezve', 'false');
     return signOut(this.auth).then(() => {
-      window.location.href = "/bejelentkezes";
+      window.location.href = '/bejelentkezes';
     });
   }
-  
-  kiVagyTe(): Observable<User | null> {
+
+  public kiVagyTe(): Observable<User | null> {
     return this.bejelentkezettFelhasznalo;
   }
-  
-  frissitBejelentkezesiStatus(bejelentkezveE: boolean): void {
+
+  public frissitBejelentkezesiStatus(bejelentkezveE: boolean): void {
     localStorage.setItem('bejelentkezve', bejelentkezveE ? 'true' : 'false');
   }
 
-  fhnevlekeres(): string | undefined{
-    //console.log(this.bejelentkezettFelhasznalo);
-    //return this.bejelentkezettFelhasznalo;
-    console.log(this.fhn);
-    
-    return this.fhn
-
+  public fhnevlekeres(): string | undefined {
+    return this.fhn;
   }
 
-  fhtorol(fh: User){
-    return deleteUser(fh)
-    
+  public fhtorol(fh: User): Promise<void> {
+    return deleteUser(fh);
   }
 }

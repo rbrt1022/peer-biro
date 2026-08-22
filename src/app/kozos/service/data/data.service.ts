@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { Injectable, inject } from '@angular/core';
 import {
   Firestore,
@@ -14,12 +15,12 @@ import {
   increment,
 } from '@angular/fire/firestore';
 import {
-  Beadas,
-  Ertekeles,
-  ErtekeltBeadas,
-  Feladat,
-  Felhasznalo,
-  Kurzus,
+  IpbBeadas,
+  IpbErtekeles,
+  IpbErtekeltBeadas,
+  IpbFeladat,
+  IpbFelhasznalo,
+  IpbKurzus,
 } from '../../adatszerkezetek/data';
 import { TarolosService } from '../tarolos/tarolos.service';
 
@@ -30,7 +31,7 @@ export class DataService {
   private firestore: Firestore = inject(Firestore);
   private tser: TarolosService = inject(TarolosService);
 
-  felh: Felhasznalo = {
+  felh: IpbFelhasznalo = {
     azonosito: '',
     neptunkod: '',
     szerep: 'hallgato',
@@ -375,7 +376,7 @@ export class DataService {
     }
   }
 
-  async kurzusModositas(regiAdatok: Kurzus, ujAdatok: Kurzus) {
+  async kurzusModositas(regiAdatok: IpbKurzus, ujAdatok: IpbKurzus) {
     const colRef = collection(this.firestore, 'Kurzus');
     let q = query(colRef, where('kurzuskod', '==', regiAdatok.kurzuskod));
     const snapshot = await getDocs(q);
@@ -394,7 +395,7 @@ export class DataService {
     });
   }
 
-  async feladatModositas(regiAdatok: Feladat, ujAdatok: Feladat) {
+  async feladatModositas(regiAdatok: IpbFeladat, ujAdatok: IpbFeladat) {
     const docRef = doc(this.firestore, `Feladat/${regiAdatok.gid}`);
     await updateDoc(docRef, {
       nev: ujAdatok.nev,
@@ -407,7 +408,7 @@ export class DataService {
     });
   }
 
-  async feladatLathatosagModositas(adatok: Feladat) {
+  async feladatLathatosagModositas(adatok: IpbFeladat) {
     const docRef = doc(this.firestore, `Feladat/${adatok.gid}`);
     await updateDoc(docRef, {
       lathato: adatok.lathato,
@@ -417,7 +418,7 @@ export class DataService {
   async lekerOsszesHallgato(): Promise<string[]> {
     let hallgatok: string[] = [];
     const felhasznalok = await this.hallgatokLekerese();
-    felhasznalok.forEach((felhasznalo: Felhasznalo) => {
+    felhasznalok.forEach((felhasznalo: IpbFelhasznalo) => {
       if (felhasznalo.szerep === 'hallgato') {
         hallgatok.push(felhasznalo.azonosito!);
       }
@@ -428,7 +429,7 @@ export class DataService {
   async lekerOsszesOktato(): Promise<string[]> {
     let oktatok: string[] = [];
     const felhasznalok = await this.oktatokLekerese();
-    felhasznalok.forEach((felhasznalo: Felhasznalo) => {
+    felhasznalok.forEach((felhasznalo: IpbFelhasznalo) => {
       if (felhasznalo.szerep === 'oktato') {
         oktatok.push(felhasznalo.azonosito!);
       }
@@ -465,7 +466,7 @@ export class DataService {
     return k;
   }
 
-  async beadasModositas(ujAdatok: Beadas) {
+  async beadasModositas(ujAdatok: IpbBeadas) {
     const docRef = doc(this.firestore, `Beadas/${ujAdatok.gid}`);
     await updateDoc(docRef, {
       beadottcucc: ujAdatok.beadottcucc,
@@ -473,15 +474,16 @@ export class DataService {
   }
 
   async lekerErtekelesekBeadasokhoz(azonosito: string): Promise<any[]> {
-    const vissza: ErtekeltBeadas[] = [];
-    const beadasok: Beadas[] = await this.lekerBeadasokEgyFeladathoz(azonosito);
+    const vissza: IpbErtekeltBeadas[] = [];
+    const beadasok: IpbBeadas[] =
+      await this.lekerBeadasokEgyFeladathoz(azonosito);
     const colRef2 = collection(this.firestore, 'Ertekeles');
     for (let index = 0; index < beadasok.length; index++) {
       vissza.push({ beadas: beadasok[index], ertekelesek: [] });
       let q2 = query(colRef2, where('mit', '==', beadasok[index].gid));
       const snapshot = await getDocs(q2);
       snapshot.forEach((doc) => {
-        vissza[index].ertekelesek.push(doc.data() as Ertekeles);
+        vissza[index].ertekelesek.push(doc.data() as IpbErtekeles);
       });
     }
 

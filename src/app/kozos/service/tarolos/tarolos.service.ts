@@ -1,37 +1,43 @@
 import { Injectable } from '@angular/core';
-import { Feladat, Felhasznalo, Kurzus } from '../../adatszerkezetek/data';
+import {
+  IpbFeladat,
+  IpbFelhasznalo,
+  IpbKurzus,
+} from '../../adatszerkezetek/data';
 import { Observable, BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TarolosService {
-  private _felhasznalo = new BehaviorSubject<Felhasznalo | undefined>(
+  private _felhasznalo = new BehaviorSubject<IpbFelhasznalo | undefined>(
     undefined,
   );
-  private _aktualisKurzus = new BehaviorSubject<Kurzus | undefined>(undefined);
-  private _aktualisFeladat = new BehaviorSubject<Feladat | undefined>(
+  private _aktualisKurzus = new BehaviorSubject<IpbKurzus | undefined>(
+    undefined,
+  );
+  private _aktualisFeladat = new BehaviorSubject<IpbFeladat | undefined>(
     undefined,
   );
 
   // 2. Publikusan csak Observable-ként tesszük elérhetővé (így kívülről nem módosítható közvetlenül)
-  readonly felhasznalo$: Observable<Felhasznalo | undefined> =
+  public readonly felhasznalo$: Observable<IpbFelhasznalo | undefined> =
     this._felhasznalo.asObservable();
-  readonly aktualisKurzus$: Observable<Kurzus | undefined> =
+  public readonly aktualisKurzus$: Observable<IpbKurzus | undefined> =
     this._aktualisKurzus.asObservable();
-  readonly aktualisFeladat$: Observable<Feladat | undefined> =
+  public readonly aktualisFeladat$: Observable<IpbFeladat | undefined> =
     this._aktualisFeladat.asObservable();
 
   // 3. Setter metódus az adatok frissítéséhez
-  setFelhasznalo(felhasznalo: Felhasznalo): void {
+  public setFelhasznalo(felhasznalo: IpbFelhasznalo): void {
     this._felhasznalo.next(felhasznalo);
   }
 
-  setAktualisKurzus(kurzus: Kurzus): void {
+  public setAktualisKurzus(kurzus: IpbKurzus): void {
     this._aktualisKurzus.next(kurzus);
   }
 
-  setAktualisFeladat(feladat: Feladat): void {
+  public setAktualisFeladat(feladat: IpbFeladat): void {
     this._aktualisFeladat.next(feladat);
   }
 }

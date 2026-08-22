@@ -8,11 +8,12 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import {
-  ErtekeltBeadas,
-  Felhasznalo,
-  Kurzus,
+  IpbErtekeltBeadas,
+  IpbFelhasznalo,
+  IpbKurzus,
+  IpbFeladat,
+  IpbBeadas,
 } from '../../kozos/adatszerkezetek/data';
-import { Feladat, Beadas } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
@@ -23,7 +24,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { interval, map, take } from 'rxjs';
+import { interval, map, firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatInputModule } from '@angular/material/input';
 import {
@@ -54,19 +55,19 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttekintoComponent implements OnInit {
-  readonly dialog = inject(MatDialog);
-  ezKurzus: Kurzus | undefined;
-  ezFeladat: Feladat | undefined;
-  ezFelhasznalo: Felhasznalo | undefined;
-  beadasok: Beadas[] = [];
-  megjelenitettbeadasok: Beadas[] = [];
-  beadasazoldalon = 5;
-  sajatBeadas: Beadas | undefined;
-  fhLathato = new FormControl(false);
-  beadottcucc = new FormControl('');
-  dref: DestroyRef = inject(DestroyRef);
+  private readonly _dialog = inject(MatDialog);
+  protected ezKurzus: IpbKurzus | undefined;
+  protected ezFeladat: IpbFeladat | undefined;
+  protected ezFelhasznalo: IpbFelhasznalo | undefined;
+  protected beadasok: IpbBeadas[] = [];
+  protected megjelenitettbeadasok: IpbBeadas[] = [];
+  protected beadasazoldalon = 5;
+  protected sajatBeadas: IpbBeadas | undefined;
+  protected fhLathato = new FormControl(false);
+  protected beadottcucc = new FormControl('');
+  protected dref: DestroyRef = inject(DestroyRef);
   private _snackBar = inject(MatSnackBar);
-  readonly most = toSignal(
+  protected readonly most = toSignal(
     interval(1000).pipe(
       map(() => new Date()),
       takeUntilDestroyed(this.dref),
@@ -75,12 +76,12 @@ export class AttekintoComponent implements OnInit {
       initialValue: new Date(),
     },
   );
-  osszpont = 0;
+  protected osszpont = 0;
 
-  ertekeltBeadasok: ErtekeltBeadas[] = [];
-  ertekeltBeadas: ErtekeltBeadas | null = null;
+  protected ertekeltBeadasok: IpbErtekeltBeadas[] = [];
+  protected ertekeltBeadas: IpbErtekeltBeadas | null = null;
 
-  beadasHataridoLejart: Signal<boolean> = computed(() => {
+  protected beadasHataridoLejart: Signal<boolean> = computed(() => {
     if (this.ezFeladat!.beadashi < this.most()) {
       return true;
     }
@@ -88,33 +89,30 @@ export class AttekintoComponent implements OnInit {
   });
 
   //Valamiért akad a töltés ha igazra teszem
-  toltesfolymatban = false;
+  protected toltesfolymatban = false;
   private readonly tser = inject(TarolosService);
   private readonly rou = inject(Router);
   private readonly dser = inject(DataService);
 
-  ngOnInit() {
-    this.tser.aktualisKurzus$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezKurzus = adat));
-    this.tser.aktualisFeladat$.pipe(take(1)).subscribe((adat) => {
-      this.ezFeladat = adat;
-      for (let i = 0; i < this.ezFeladat!.szempontok.length; i++) {
-        this.osszpont += this.ezFeladat!.szempontok[i].maxpont;
+  async ngOnInit(): Promise<void> {
+    await this._helyiadatok();
+    this._firebaseadatok();
+  }
+
+  private async _helyiadatok(): Promise<void> {
+    this.ezKurzus = await firstValueFrom(this.tser.aktualisKurzus$);
+    this.ezFeladat = await firstValueFrom(this.tser.aktualisFeladat$);
+    if (this.ezFeladat && this.ezFeladat.szempontok) {
+      for (const szempont of this.ezFeladat.szempontok) {
+        this.osszpont += szempont.maxpont;
       }
-    });
-    this.tser.felhasznalo$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFelhasznalo = adat));
+    }
+    this.ezFelhasznalo = await firstValueFrom(this.tser.felhasznalo$);
+  }
 
-    console.log('Feladatazonosító: ' + this.ezFeladat?.gid);
-
+  private _firebaseadatok(): void {
     this.dser.lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid).then((adat) => {
       this.beadasok = adat;
-      console.log('Beadások az áttekintőnél:', this.beadasok);
-      this.beadasok.forEach((beadas) => {
-        console.log('Egy beadás:', beadas.gid);
-      });
       this.megjelenitettbeadasok = this.beadasok.slice(0, this.beadasazoldalon);
     });
 
@@ -126,7 +124,6 @@ export class AttekintoComponent implements OnInit {
       .then((adat) => {
         this.sajatBeadas = adat[0];
         this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
-        this.toltesfolymatban = false;
       });
 
     if (this.ezFelhasznalo?.szerep !== 'hallgato') {
@@ -134,18 +131,14 @@ export class AttekintoComponent implements OnInit {
         .lekerErtekelesekBeadasokhoz(this.ezFeladat!.gid)
         .then((adat) => {
           this.ertekeltBeadasok = adat;
-          console.log('Értékelt beadások:', this.ertekeltBeadasok);
         });
     } else {
-      console.log('Hallgató.');
-
       this.dser
         .lekerErtekelesEgyBeadashoz(
           this.ezFeladat!.gid,
           this.ezFelhasznalo!.azonosito!,
         )
         .then((adat) => {
-          console.log(adat);
           this.ertekeltBeadas = adat;
         });
     }
@@ -155,15 +148,15 @@ export class AttekintoComponent implements OnInit {
     }
   }
 
-  oldalvaltozas(event: PageEvent) {
-    const indexkezdo = event.pageIndex * event.pageSize;
+  protected oldalvaltozas(event: PageEvent): void {
+    const indexkezdo: number = event.pageIndex * event.pageSize;
     this.megjelenitettbeadasok = this.beadasok.slice(
       indexkezdo,
       indexkezdo + event.pageSize,
     );
   }
 
-  fLathatosagModositas() {
+  protected fLathatosagModositas(): void {
     if (confirm('Biztosan változtatni szeretnél a láthatóságon?')) {
       this.ezFeladat!.lathato = this.fhLathato.value!;
       this.dser.feladatLathatosagModositas(this.ezFeladat!).then(() => {
@@ -174,7 +167,7 @@ export class AttekintoComponent implements OnInit {
     }
   }
 
-  ertekelesre() {
+  protected ertekelesre(): void {
     if (
       confirm(
         'Csak akkor kezdd el az értékelést, ha be is tudod fejezni! Sikerülni fog?',
@@ -184,42 +177,53 @@ export class AttekintoComponent implements OnInit {
     }
   }
 
-  szempontokSzerkesztesre() {
+  protected szempontokSzerkesztesre(): void {
     this.rou.navigate(['/szempontszerkesztes']);
   }
 
-  beadottCuccModositasa() {
-    const dialogRef = this.dialog.open(BeadasSzerkesztesDialog, {
-      data: { beadottcucc: this.sajatBeadas!.beadottcucc },
-    });
+  protected async beadottCuccModositasa(): Promise<void> {
+    const dialogRef: MatDialogRef<BeadasSzerkesztesDialog> = this._dialog.open(
+      BeadasSzerkesztesDialog,
+      {
+        data: { beadottcucc: this.sajatBeadas!.beadottcucc },
+      },
+    );
 
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result !== undefined && result !== this.sajatBeadas?.beadottcucc) {
-        this.sajatBeadas!.beadottcucc = result;
-        this.dser.beadasModositas(this.sajatBeadas!).then(() => {
-          this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
-          this._snackBar.open(
-            'Sikeres módosítás birodalmi tudóspalánta!',
-            'Tökéletes',
-          );
-        });
-      }
-    });
+    const result: string | undefined = await firstValueFrom(
+      dialogRef.afterClosed(),
+    );
+
+    if (result !== undefined && result !== this.sajatBeadas?.beadottcucc) {
+      this.sajatBeadas!.beadottcucc = result;
+
+      await this.dser.beadasModositas(this.sajatBeadas!);
+
+      this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
+      this._snackBar.open(
+        'Sikeres módosítás birodalmi tudóspalánta!',
+        'Tökéletes',
+      );
+    }
   }
 
-  torolje(ki: string, mit: string, gid: string) {
+  protected torolje(ki: string, mit: string, gid: string): void {
     if (confirm('A hallgatóknak az segítség most, hogy értékelést törölsz?')) {
       this.dser.ertekelesTorles(ki, mit, gid, this.ezFeladat!.gid).then(() => {
         this._snackBar.open('Értékelés törölve!', 'Tökéletes');
-        for (let i = 0; i < this.ertekeltBeadasok.length; i++) {
-          for (
-            let j = 0;
-            j < this.ertekeltBeadasok[i].ertekelesek.length;
-            j++
-          ) {
-            if (this.ertekeltBeadasok[i].ertekelesek[j]) {
-              delete this.ertekeltBeadasok[i].ertekelesek[j];
-              return;
+        // 1. Végigmegyünk a beadásokon a modern for...of ciklussal (Nincs [i]!)
+        for (const beadas of this.ertekeltBeadasok) {
+          // 2. A belső tömbön is végigmegyünk. Az .entries() visszaadja az indexet és az értéket is!
+          for (const [j, ertekeles] of beadas.ertekelesek.entries()) {
+            // Ha létezik az értékelés (truthy érték)
+            if (ertekeles) {
+              // A tiltott 'delete' helyett undefined-ra állítjuk, így nem lesz lyukas a tömb:
+              beadas.ertekelesek.splice(j, 1);
+
+              // Ha azt szeretnéd, hogy az elem TÉNYLEG eltűnjön és a tömb is rövidebb legyen,
+              // akkor használd a splice-t a fenti sor helyett:
+              // beadas.ertekelesek.splice(j, 1);
+
+              return; // Kilépünk a függvényből
             }
           }
         }
@@ -241,17 +245,17 @@ export class AttekintoComponent implements OnInit {
     ReactiveFormsModule,
   ],
 })
-export class BeadasSzerkesztesDialog {
-  readonly dialogRef = inject(MatDialogRef<BeadasSzerkesztesDialog>);
-  beadottcucc = new FormControl('');
+export class BeadasSzerkesztesDialog implements OnInit {
+  private readonly dialogRef = inject(MatDialogRef<BeadasSzerkesztesDialog>);
+  protected beadottcucc = new FormControl('');
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.beadottcucc.setValue(
       this.dialogRef.componentInstance.data.beadottcucc,
     );
   }
 
-  onNoClick(): void {
+  protected onNoClick(): void {
     this.dialogRef.close();
   }
 }

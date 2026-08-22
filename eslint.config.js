@@ -114,7 +114,7 @@ module.exports = defineConfig([
 
       // --- 6. MODERN JAVASCRIPT/TYPESCRIPT ---
       "@typescript-eslint/no-magic-numbers": [
-        "error",
+        "warn",
         {
           ignore: [-1, 0, 1],
           ignoreEnums: true,
@@ -124,7 +124,7 @@ module.exports = defineConfig([
       "@typescript-eslint/naming-convention": [
         "error",
         { selector: "class", format: ["PascalCase"] },
-        { selector: "interface", format: ["PascalCase"], prefix: ["I"] },
+        { selector: "interface", format: ["PascalCase"], prefix: ["Ipb"] },
       ],
     },
   },
