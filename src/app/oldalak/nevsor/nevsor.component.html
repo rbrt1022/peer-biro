@@ -3,24 +3,11 @@
     <h1>
       A {{ this.ezKurzus?.nev }}
       @if (this.ezKurzus?.kurzuskod) {
-        ({{ this.ezKurzus?.kurzuskod }})
+        ({{ this.ezKurzus!.kurzuskod }})
       }
       kurzus névsora
     </h1>
-    <!--<table>
-            <caption>Oktatók</caption>
-            <tr>
-                <th>Infes azonosító</th>
-                <!--th>Neptunkód</th-->
-    <!--</tr>
-            @for (item of this.ezKurzus?.oktatok; track $index) {
-                <tr>
-                    <td>{{item}}</td>
-                    <!--td></td-->
-    <!--</tr>
-            }
-        </table>-->
-    <mat-expansion-panel [expanded]="panelOpenState1()">
+    <mat-expansion-panel [expanded]="panelOpenStateOktatok()">
       <mat-expansion-panel-header>
         <mat-panel-description>Oktatók</mat-panel-description>
       </mat-expansion-panel-header>
@@ -28,26 +15,13 @@
         <p>{{ item }}</p>
       }
     </mat-expansion-panel>
-    <!--<table>
-            <caption>Hallgatók</caption>
-            <tr>
-                <th>H-s azonosító</th>
-                th>Neptunkód</th
-            </tr>
-            @for (item of this.ezKurzus?.hallgatok; track $index) {
-                <tr>
-                    <td>{{item}}</td>
-                    <!--td></td
-                </tr>
-            }
-        </table>-->
-    <mat-expansion-panel [expanded]="panelOpenState2()">
+    <mat-expansion-panel [expanded]="panelOpenStateHallgatok()">
       <mat-expansion-panel-header>
         <mat-panel-description>Hallgatók</mat-panel-description>
       </mat-expansion-panel-header>
-      <div id="plusz" (click)="hallgatoHozzaadasra()">
+      <button id="plusz" (click)="hallgatoHozzaadasra()">
         <mat-icon fontIcon="edit"></mat-icon>
-      </div>
+      </button>
       @for (item of this.ezKurzus?.hallgatok; track $index) {
         <p>{{ item }}</p>
       }

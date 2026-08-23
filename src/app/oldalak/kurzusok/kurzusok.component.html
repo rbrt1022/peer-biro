@@ -1,17 +1,17 @@
 @if (this.toltesfolymatban) {
   <app-toltokepernyo></app-toltokepernyo>
 } @else {
-  @if (this.ezFelhasznalo?.szerep != undefined) {
+  @if (this.ezFelhasznalo?.szerep !== undefined) {
     <main>
       <div class="korlatozoszulo">
-        @if (this.ezFelhasznalo?.szerep == "admin") {
+        @if (this.ezFelhasznalo?.szerep === "admin") {
           <div id="egysor">
-            <div id="plusz" (click)="ujkurzusra()">
+            <button id="plusz" (click)="ujkurzusra()">
               <mat-icon fontIcon="add_box"></mat-icon>
-            </div>
-            <div id="hallgatok" (click)="ossznevsorra()">
+            </button>
+            <button id="hallgatok" (click)="ossznevsorra()">
               <mat-icon fontIcon="contacts"></mat-icon>
-            </div>
+            </button>
           </div>
         }
         @for (egyKurzus of kurzusok; track egyKurzus) {
@@ -24,14 +24,14 @@
           }
         }
       </div>
-      @if (kurzusok.length == 0) {
+      @if (kurzusok.length === 0) {
         <div class="szovegkozep">
           <h1>Nincsenek kurzusok a rendszerben.</h1>
         </div>
       }
     </main>
   }
-  @if (this.ezFelhasznalo?.szerep == undefined) {
+  @if (this.ezFelhasznalo?.szerep === undefined) {
     <main>
       <div class="szovegkozep">
         <h1>A rendszerben nem találhatóak az adataid.</h1>

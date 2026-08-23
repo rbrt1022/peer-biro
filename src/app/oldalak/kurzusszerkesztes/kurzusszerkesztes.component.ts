@@ -6,7 +6,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatStepperModule } from '@angular/material/stepper';
 import { UjkurzusComponent } from '../ujkurzus/ujkurzus.component';
-import { Kurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { take } from 'rxjs/operators';
 
@@ -23,9 +23,11 @@ import { take } from 'rxjs/operators';
   ],
   templateUrl: './kurzusszerkesztes.component.html',
 })
+
+//TODO: Kurzusszerkesztés ne legyen külön komponens.
 export class KurzusszerkesztesComponent {
   szerkmod: boolean = true;
-  ezKurzus?: Kurzus | undefined;
+  ezKurzus?: IpbKurzus | undefined;
 
   constructor(private tser: TarolosService) {}
   ngOnInit() {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -8,9 +8,9 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './hibaoldal.component.html',
 })
 export class HibaoldalComponent {
-  constructor(private rou: Router) {}
+  private readonly _router: Router = inject(Router);
 
-  kurzusokra() {
-    this.rou.navigate(['/kurzusok'], { replaceUrl: true });
+  protected kurzusokra(): void {
+    this._router.navigate(['/kurzusok'], { replaceUrl: true });
   }
 }

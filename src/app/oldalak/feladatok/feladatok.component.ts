@@ -44,11 +44,12 @@ export class FeladatokComponent implements OnInit {
   }
 
   protected localtorol(kkod: string): void {
-    for (let index: number = 0; index < this.feladatok.length; index++) {
-      if (this.feladatok[index].gid === kkod) {
-        delete this.feladatok[index];
-        break;
-      }
+    const torlendoIndex: number = this.feladatok.findIndex(
+      (feladat) => feladat.gid === kkod,
+    );
+
+    if (torlendoIndex !== -1) {
+      this.feladatok.splice(torlendoIndex, 1); // Kivesz pontosan 1 elemet az adott indexről
     }
   }
 }

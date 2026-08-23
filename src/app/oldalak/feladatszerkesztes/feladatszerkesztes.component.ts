@@ -2,17 +2,19 @@ import { Component } from '@angular/core';
 import { UjfeladatComponent } from '../ujfeladat/ujfeladat.component';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { take } from 'rxjs';
-import { Feladat } from '../../kozos/adatszerkezetek/data';
+import { IpbFeladat } from '../../kozos/adatszerkezetek/data';
 
 @Component({
   selector: 'app-feladatszerkesztes',
   imports: [UjfeladatComponent],
   templateUrl: './feladatszerkesztes.component.html',
 })
+
+//TODO: Feladatszerkesztés ne legyen külön komponens.
 export class FeladatszerkesztesComponent {
   constructor(private tser: TarolosService) {}
 
-  ezFeladat: Feladat | undefined;
+  ezFeladat: IpbFeladat | undefined;
   szerkmod: boolean = true;
 
   ngOnInit() {

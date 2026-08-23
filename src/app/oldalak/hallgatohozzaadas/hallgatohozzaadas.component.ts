@@ -1,16 +1,15 @@
-import { OnInit } from '@angular/core';
-import { Kurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
   model,
   signal,
+  OnInit,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -26,8 +25,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { DataService } from '../../kozos/service/data/data.service';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
-import { take } from 'rxjs/operators';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-hallgatohozzaadas',
@@ -43,56 +42,49 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   ],
   templateUrl: './hallgatohozzaadas.component.html',
 })
-export class HallgatohozzaadasComponent {
-  ezKurzus: Kurzus | undefined;
-  frissitettKurzus: Kurzus | undefined;
-  osszesHallgato: string[] = [];
+export class HallgatohozzaadasComponent implements OnInit {
+  protected ezKurzus: IpbKurzus | undefined;
+  protected frissitettKurzus: IpbKurzus | undefined;
+  protected osszesHallgato: string[] = [];
 
-  private _snackBar = inject(MatSnackBar);
-  constructor(
-    private tser: TarolosService,
-    private dser: DataService,
-    private rou: Router,
-  ) {}
+  private readonly _snackBar = inject(MatSnackBar);
+  private readonly _dataService: DataService = inject(DataService);
+  private readonly _tarolosService: TarolosService = inject(TarolosService);
+  private readonly _router: Router = inject(Router);
 
-  async ngOnInit() {
-    this.tser.aktualisKurzus$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezKurzus = adat));
-    this.tser.aktualisKurzus$
-      .pipe(take(1))
-      .subscribe((adat) => (this.frissitettKurzus = adat));
-    this.osszesHallgato = await this.dser.lekerOsszesHallgato();
-    console.log('Szerkesztés előtt' + this.frissitettKurzus);
+  async ngOnInit(): Promise<void> {
+    this.ezKurzus = await firstValueFrom(this._tarolosService.aktualisKurzus$);
+    this.frissitettKurzus = this.ezKurzus;
+    this.osszesHallgato = await this._dataService.lekerOsszesHallgato();
     this.hallgatok.update((hallgatok) => [
       ...hallgatok,
       ...this.ezKurzus!.hallgatok,
     ]);
   }
 
-  hallgatotadjhozza() {
+  protected hallgatotadjhozza(): void {
     this.frissitettKurzus!.hallgatok = this.hallgatok();
-    console.log('Szerkesztés után' + this.frissitettKurzus);
-    this.dser
+    this._dataService
       .kurzusModositas(this.ezKurzus!, this.frissitettKurzus!)
       .then(() => {
         this._snackBar.open(
           'Agyatlan tökfejek listája módosítva!',
           'Tökéletes',
         );
-        this.rou.navigateByUrl('/nevsor');
+        this._router.navigateByUrl('/nevsor');
       })
       .catch((error) => {
         alert('Hiba történt a hallgatók hozzáadásakor: ' + error);
       });
   }
 
-  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-  readonly kivalasztottHallgato = model('');
-  readonly hallgatok = signal<string[]>([]);
+  protected readonly separatorKeysCodes: number[] = [ENTER, COMMA];
+  protected readonly kivalasztottHallgato = model('');
+  protected readonly hallgatok = signal<string[]>([]);
 
-  readonly hallgatokListaja = computed(() => {
-    const kivalasztottHallgato = this.kivalasztottHallgato().toLowerCase();
+  protected readonly hallgatokListaja = computed(() => {
+    const kivalasztottHallgato: string =
+      this.kivalasztottHallgato().toLowerCase();
     return kivalasztottHallgato
       ? this.osszesHallgato.filter((hallgato) =>
           hallgato.toLowerCase().includes(kivalasztottHallgato),
@@ -100,33 +92,32 @@ export class HallgatohozzaadasComponent {
       : this.osszesHallgato.slice();
   });
 
-  readonly announcer = inject(LiveAnnouncer);
+  private readonly _announcer = inject(LiveAnnouncer);
 
-  hozzaadd(event: MatChipInputEvent): void {
-    const value = (event.value || '').trim();
+  protected hozzaadd(event: MatChipInputEvent): void {
+    const value: string = (event.value || '').trim();
 
     if (value) {
       this.hallgatok.update((hallgatok) => [...hallgatok, value]);
     }
 
-    // Clear the input value
     this.kivalasztottHallgato.set('');
   }
 
-  elvesz(hallgato: string): void {
+  protected elvesz(hallgato: string): void {
     this.hallgatok.update((hallgatok) => {
-      const index = hallgatok.indexOf(hallgato);
+      const index: number = hallgatok.indexOf(hallgato);
       if (index < 0) {
         return hallgatok;
       }
 
       hallgatok.splice(index, 1);
-      this.announcer.announce(`Removed ${hallgato}`);
+      this._announcer.announce(`Removed ${hallgato}`);
       return [...hallgatok];
     });
   }
 
-  kivalaszt(event: MatAutocompleteSelectedEvent): void {
+  protected kivalaszt(event: MatAutocompleteSelectedEvent): void {
     this.hallgatok.update((hallgatok) => [
       ...hallgatok,
       event.option.viewValue,

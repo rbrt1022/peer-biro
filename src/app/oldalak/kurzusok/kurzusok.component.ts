@@ -1,16 +1,16 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { EgykurzusComponent } from './egykurzus/egykurzus.component';
 import { AuthService } from '../../kozos/service/auth/auth.service';
 import { DataService } from '../../kozos/service/data/data.service';
-import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
-import { Kurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbFelhasznalo, IpbKurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { firstValueFrom, take } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
+import { User } from 'firebase/auth';
 
 @Component({
   selector: 'app-kurzusok',
@@ -25,33 +25,30 @@ import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.
   styleUrl: './kurzusok.component.scss',
   standalone: true,
 })
-export class KurzusokComponent {
-  ezFelhasznalo: Felhasznalo | undefined = {
+export class KurzusokComponent implements OnInit {
+  protected ezFelhasznalo: IpbFelhasznalo | undefined = {
     azonosito: '',
     neptunkod: '',
     szerep: 'hallgato',
   };
-  kurzusok: Kurzus[] = [];
-  toltesfolymatban = true;
+  protected kurzusok: IpbKurzus[] = [];
+  protected toltesfolymatban = true;
 
-  private readonly as = inject(AuthService);
-  private readonly ds = inject(DataService);
-  private readonly tser = inject(TarolosService);
-  private readonly rou = inject(Router);
+  private readonly _authService = inject(AuthService);
+  private readonly _dataService = inject(DataService);
+  private readonly _tarolosService = inject(TarolosService);
+  private readonly _router = inject(Router);
 
-  async ngOnInit() {
-    //Felhasználó és szerep/jogkör lekérése
-    await this.ds.lekerFelhasznalo(this.as.fhnevlekeres() + '').then(() => {
-      this.tser.felhasznalo$
-        .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
-        .subscribe((adat) => (this.ezFelhasznalo = adat));
-    });
+  async ngOnInit(): Promise<void> {
+    await this._dataService.lekerFelhasznalo(
+      this._authService.fhnevlekeres() + '',
+    );
+    this.ezFelhasznalo = await firstValueFrom(
+      this._tarolosService.felhasznalo$,
+    );
 
-    console.log(this.ezFelhasznalo);
-
-    //Kurzusok lekérése
     if (this.ezFelhasznalo?.azonosito != undefined) {
-      this.kurzusok = await this.ds.lekerKurzusok(
+      this.kurzusok = await this._dataService.lekerKurzusok(
         this.ezFelhasznalo.azonosito,
         this.ezFelhasznalo.szerep,
       );
@@ -59,38 +56,41 @@ export class KurzusokComponent {
     this.toltesfolymatban = false;
   }
 
-  localtorol(kkod: string) {
+  protected localtorol(kkod: string): void {
     this.toltesfolymatban = true;
-    for (let index = 0; index < this.kurzusok.length; index++) {
-      if (this.kurzusok[index].kurzuskod == kkod) {
-        delete this.kurzusok[index];
-        break;
-      }
+
+    const torlendoIndex: number = this.kurzusok.findIndex(
+      (kurzus) => kurzus.kurzuskod === kkod,
+    );
+
+    if (torlendoIndex !== -1) {
+      this.kurzusok.splice(torlendoIndex, 1);
     }
+
     this.toltesfolymatban = false;
   }
 
-  ujkurzusra() {
+  protected ujkurzusra(): void {
     this.toltesfolymatban = true;
-    (this.rou.navigate(['/ujkurzus']), { replaceUrl: true });
+    this._router.navigate(['/ujkurzus'], { replaceUrl: true });
   }
 
-  ossznevsorra() {
+  protected ossznevsorra(): void {
     this.toltesfolymatban = true;
-    this.rou.navigate(['/ossznevsor']);
+    this._router.navigate(['/ossznevsor']);
   }
 
-  async fht() {
-    const fh = await firstValueFrom(this.as.kiVagyTe());
+  public async fht(): Promise<void> {
+    const fh: User | null = await firstValueFrom(this._authService.kiVagyTe());
     if (fh) {
-      this.as
+      this._authService
         .fhtorol(fh)
         .then(() => {
           localStorage.setItem('bejelentkezve', 'false');
           window.location.href = '/bejelentkezes';
         })
-        .catch((error) => {
-          this.as.kijelentkez();
+        .catch(() => {
+          this._authService.kijelentkez();
         });
     }
   }

@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal, OnInit, inject } from '@angular/core';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
-import { Kurzus } from '../../kozos/adatszerkezetek/data';
-import { take } from 'rxjs';
+import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
+import { firstValueFrom } from 'rxjs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
@@ -13,31 +12,19 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './nevsor.component.html',
   styleUrl: './nevsor.component.scss',
 })
-export class NevsorComponent {
-  constructor(
-    private tser: TarolosService,
-    private rou: Router,
-  ) {}
-  ezKurzus!: Kurzus | undefined;
+export class NevsorComponent implements OnInit {
+  private readonly _tarolosService: TarolosService = inject(TarolosService);
+  private readonly _router: Router = inject(Router);
+  protected ezKurzus!: IpbKurzus | undefined;
 
-  ngOnInit() {
-    /*if (this.tser.aktualisKurzus$ === undefined)
-    {
-      this.rou.navigateByUrl('/kurzusok')
-    }
-    else{
-      //this.ezKurzus.nev = this.tser.kurzusnev + ""
-      //this.ezKurzus.kurzuskod = this.tser.kurzuskod
-    }*/
-    this.tser.aktualisKurzus$
-      .pipe(take(1)) // "Vegyél ki egy értéket, aztán zárd le a csapot"
-      .subscribe((adat) => (this.ezKurzus = adat));
+  async ngOnInit(): Promise<void> {
+    this.ezKurzus = await firstValueFrom(this._tarolosService.aktualisKurzus$);
   }
 
-  readonly panelOpenState1 = signal(false);
-  readonly panelOpenState2 = signal(true);
+  protected readonly panelOpenStateOktatok = signal(false);
+  protected readonly panelOpenStateHallgatok = signal(true);
 
-  hallgatoHozzaadasra() {
-    this.rou.navigateByUrl('/hallgatohozzaadas');
+  protected hallgatoHozzaadasra(): void {
+    this._router.navigateByUrl('/hallgatohozzaadas');
   }
 }
