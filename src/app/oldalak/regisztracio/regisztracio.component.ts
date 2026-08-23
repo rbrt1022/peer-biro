@@ -5,11 +5,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../../kozos/service/auth/auth.service';
-//import { FormBuilder } from '@angular/forms';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { DataService } from '../../kozos/service/data/data.service';
-import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
+import { IpbFelhasznalo } from '../../kozos/adatszerkezetek/data';
 
 @Component({
   selector: 'app-regisztracio',
@@ -20,28 +19,22 @@ import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
     MatDividerModule,
     MatButtonModule,
     ReactiveFormsModule,
+    RouterLink,
   ],
   standalone: true,
   templateUrl: './regisztracio.component.html',
 })
 export class RegisztracioComponent {
-  constructor(
-    private authService: AuthService,
-    private rou: Router,
-    private ds: DataService,
-  ) {}
+  private readonly _authService: AuthService = inject(AuthService);
+  private readonly _dataService: DataService = inject(DataService);
 
   private fb = inject(FormBuilder);
-  /*private fh: Felhasznalo = {
-    azonosito: "",
-    szerep: "hallgato",
-    neptunkod: ""
-  }*/
 
-  email = '';
-  szerep = '';
+  private _email = '';
+  private _szerep: 'hallgato' | 'oktato' | 'admin' | 'torolt' | undefined =
+    'hallgato';
 
-  regForm = this.fb.group({
+  protected regForm = this.fb.group({
     azonosito: ['', [Validators.required]],
     neptun: [
       '',
@@ -51,51 +44,41 @@ export class RegisztracioComponent {
     jelszoUjra: ['', Validators.required],
   });
 
-  async onRegister() {
+  protected async onRegister(): Promise<void> {
     if (/^[h]\d{6}$/.test(this.regForm.value.azonosito!)) {
-      console.log('Hallgató, h-s');
-      this.email = this.regForm.value.azonosito + '@stud.u-szeged.hu';
-      this.szerep = 'hallgato';
+      this._email = this.regForm.value.azonosito + '@stud.u-szeged.hu';
+      this._szerep = 'hallgato';
     } else {
-      console.error('Oktato, infes');
-      this.email = this.regForm.value.azonosito + '@inf.u-szeged.hu';
-      this.szerep = 'oktato';
+      this._email = this.regForm.value.azonosito + '@inf.u-szeged.hu';
+      this._szerep = 'oktato';
     }
 
     try {
       if (this.regForm.value.jelszo !== this.regForm.value.jelszoUjra) {
-        console.error('A két jelszó nem egyezik!');
         return;
       }
 
       if (this.regForm.invalid) {
-        console.error('Form hibás!');
         return;
       }
 
-      console.log(this.email);
-      const user = await this.authService.regisztralj(
-        this.email,
+      await this._authService.regisztralj(
+        this._email,
         this.regForm.value.jelszo + '',
       );
-      console.log('Sikeres regisztráció:', user);
 
-      const userData = {
-        azonosito: this.regForm.value.azonosito,
-        szerep: this.szerep,
-        neptunkod: this.regForm.value.neptun,
+      const userData: Partial<IpbFelhasznalo> = {
+        azonosito: this.regForm.value.azonosito + '',
+        szerep: this._szerep,
+        neptunkod: this.regForm.value.neptun + '',
       };
 
-      await this.ds.ujFelhasznalo(userData);
+      await this._dataService.ujFelhasznalo(userData);
       localStorage.setItem('bejelentkezve', 'true');
-      //localStorage.setItem("fhn",String(this.regForm.value.azonosito))
       window.location.href = '/kurzusok';
     } catch (err) {
+      // eslint-disable-next-line no-console
       console.error('Hiba regisztrációnál:', err);
     }
-  }
-
-  bejelentkezeshez() {
-    this.rou.navigateByUrl('/bejelentkezes');
   }
 }

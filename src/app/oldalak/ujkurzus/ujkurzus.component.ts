@@ -1,4 +1,12 @@
-import { Component, Input } from '@angular/core';
+import {
+  Component,
+  Input,
+  inject,
+  computed,
+  model,
+  signal,
+  OnInit,
+} from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -11,8 +19,7 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { inject } from '@angular/core';
-import { Kurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
@@ -25,7 +32,6 @@ import {
   type MatChipInputEvent,
   MatChipsModule,
 } from '@angular/material/chips';
-import { computed, model, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -49,30 +55,30 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   templateUrl: './ujkurzus.component.html',
   styleUrl: './ujkurzus.component.scss',
 })
-export class UjkurzusComponent {
-  toltesfolymatban = true;
-  @Input() ezKurzus: Kurzus = {
+export class UjkurzusComponent implements OnInit {
+  protected toltesfolymatban = true;
+  @Input() public ezKurzus: IpbKurzus = {
     nev: '',
     kurzuskod: '',
     oktatok: [],
     hallgatok: [],
   };
-  @Input() szerkmod: boolean = false;
+  @Input() public szerkmod: boolean = false;
 
-  osszesOktato: string[] = [];
+  protected osszesOktato: string[] = [];
 
   private _formBuilder = inject(FormBuilder);
   private _dataService = inject(DataService);
   private _router = inject(Router);
 
   private _snackBar = inject(MatSnackBar);
-  firstFormGroup = this._formBuilder.group({
+  protected firstFormGroup = this._formBuilder.group({
     kurzusnev: ['', Validators.required],
     kurzuskod: ['', Validators.required],
   });
-  isLinear = false;
+  protected isLinear = false;
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     this.osszesOktato = await this._dataService.lekerOsszesOktato();
     if (this.szerkmod && this.ezKurzus) {
       this.firstFormGroup.patchValue({
@@ -84,7 +90,7 @@ export class UjkurzusComponent {
     this.toltesfolymatban = false;
   }
 
-  kurzusletrehozasa(): void {
+  protected kurzusletrehozasa(): void {
     this.toltesfolymatban = true;
     this.ezKurzus.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
     this.ezKurzus.nev = this.firstFormGroup.value.kurzusnev + '';
@@ -104,14 +110,14 @@ export class UjkurzusComponent {
     });
   }
 
-  kurzusUjAdatokkal: Kurzus = {
+  protected kurzusUjAdatokkal: IpbKurzus = {
     kurzuskod: '',
     nev: '',
     oktatok: [],
     hallgatok: [],
   };
 
-  kurzusmodositasa(): void {
+  protected kurzusmodositasa(): void {
     this.toltesfolymatban = true;
     this.kurzusUjAdatokkal.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
     this.kurzusUjAdatokkal.nev = this.firstFormGroup.value.kurzusnev + '';
@@ -133,12 +139,12 @@ export class UjkurzusComponent {
       });
   }
 
-  readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-  readonly kivalasztottOktato = model('');
-  readonly oktatok = signal<string[]>([]);
+  protected readonly separatorKeysCodes: number[] = [ENTER, COMMA];
+  protected readonly kivalasztottOktato = model('');
+  protected readonly oktatok = signal<string[]>([]);
 
-  readonly oktatokListaja = computed(() => {
-    const kivalasztottOktato = this.kivalasztottOktato().toLowerCase();
+  protected readonly oktatokListaja = computed(() => {
+    const kivalasztottOktato: string = this.kivalasztottOktato().toLowerCase();
     return kivalasztottOktato
       ? this.osszesOktato.filter((oktato) =>
           oktato.toLowerCase().includes(kivalasztottOktato),
@@ -146,10 +152,10 @@ export class UjkurzusComponent {
       : this.osszesOktato.slice();
   });
 
-  readonly announcer = inject(LiveAnnouncer);
+  protected readonly announcer = inject(LiveAnnouncer);
 
-  hozzaadd(event: MatChipInputEvent): void {
-    const value = (event.value || '').trim();
+  protected hozzaadd(event: MatChipInputEvent): void {
+    const value: string = (event.value || '').trim();
 
     if (value) {
       this.oktatok.update((oktatok) => [...oktatok, value]);
@@ -159,9 +165,9 @@ export class UjkurzusComponent {
     this.kivalasztottOktato.set('');
   }
 
-  elvesz(oktato: string): void {
+  protected elvesz(oktato: string): void {
     this.oktatok.update((oktatok) => {
-      const index = oktatok.indexOf(oktato);
+      const index: number = oktatok.indexOf(oktato);
       if (index < 0) {
         return oktatok;
       }
@@ -172,7 +178,7 @@ export class UjkurzusComponent {
     });
   }
 
-  kivalaszt(event: MatAutocompleteSelectedEvent): void {
+  protected kivalaszt(event: MatAutocompleteSelectedEvent): void {
     this.oktatok.update((oktatok) => [...oktatok, event.option.viewValue]);
     this.kivalasztottOktato.set('');
     event.option.deselect();

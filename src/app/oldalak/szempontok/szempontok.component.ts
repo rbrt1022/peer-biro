@@ -1,8 +1,14 @@
-import { Component, inject, ViewChild, ElementRef } from '@angular/core';
 import {
-  Feladat,
-  Szempont,
-  Felhasznalo,
+  Component,
+  inject,
+  ViewChild,
+  ElementRef,
+  OnInit,
+} from '@angular/core';
+import {
+  IpbFeladat,
+  IpbSzempont,
+  IpbFelhasznalo,
 } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
@@ -15,7 +21,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatIcon } from '@angular/material/icon';
-import { take } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-szempontok',
@@ -34,47 +40,43 @@ import { take } from 'rxjs';
   templateUrl: './szempontok.component.html',
   styleUrl: './szempontok.component.scss',
 })
-export class SzempontokComponent {
-  ezFeladat: Feladat | undefined;
-  ezFeladatUj: Feladat | undefined;
-  ezFelhasznalo: Felhasznalo | undefined;
-  szempontok: Szempont[] | undefined;
+export class SzempontokComponent implements OnInit {
+  protected ezFeladat: IpbFeladat | undefined;
+  protected ezFeladatUj: IpbFeladat | undefined;
+  protected ezFelhasznalo: IpbFelhasznalo | undefined;
+  protected szempontok: IpbSzempont[] | undefined;
 
-  szerkmod: boolean = false;
-  aktualIdx: number = 0;
+  protected szerkmod: boolean = false;
+  protected aktualIdx: number = 0;
 
-  @ViewChild('idenavigalok') idenavigalok!: ElementRef;
+  @ViewChild('idenavigalok') protected idenavigalok!: ElementRef;
 
-  constructor(
-    private tser: TarolosService,
-    private ds: DataService,
-    private rou: Router,
-    private snackBar: MatSnackBar,
-  ) {}
+  private readonly _tarolosService: TarolosService = inject(TarolosService);
+  private readonly _dataService: DataService = inject(DataService);
+  private readonly _router: Router = inject(Router);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
 
-  ngOnInit() {
-    this.tser.aktualisFeladat$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFeladat = adat));
-    this.tser.aktualisFeladat$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFeladatUj = adat));
-    this.tser.felhasznalo$
-      .pipe(take(1))
-      .subscribe((adat) => (this.ezFelhasznalo = adat));
+  async ngOnInit(): Promise<void> {
+    this.ezFeladat = await firstValueFrom(
+      this._tarolosService.aktualisFeladat$,
+    );
+    this.ezFeladatUj = this.ezFeladat;
+    this.ezFelhasznalo = await firstValueFrom(
+      this._tarolosService.felhasznalo$,
+    );
     this.szempontok = this.ezFeladat?.szempontok;
   }
 
   private _fb = inject(FormBuilder);
-  ujSzempontForm = this._fb.group({
+  protected ujSzempontForm = this._fb.group({
     szNev: ['', Validators.required],
     szMaxPont: ['', Validators.required],
     szReszPont: ['', Validators.required],
     szInfo: ['', Validators.required],
   });
 
-  szempontFelvetel() {
-    const egySzempont: Szempont = {
+  protected szempontFelvetel(): void {
+    const egySzempont: IpbSzempont = {
       cim: '',
       maxpont: 0,
       reszpont: 0,
@@ -88,31 +90,26 @@ export class SzempontokComponent {
     egySzempont.info = this.ujSzempontForm.value.szInfo + '';
 
     this.szempontok!.push(egySzempont!);
-    this.szempontok?.forEach((e) => {
-      console.log(e.cim);
-    });
-    this.snackBar.open('Szempont felvéve', 'Zsííííír!');
+    this._snackBar.open('Szempont felvéve', 'Zsííííír!');
     this.ujSzempontForm.reset();
   }
 
-  szempontMentese() {
+  protected szempontMentese(): void {
     this.ezFeladatUj!.szempontok = this.szempontok!;
 
-    this.ds.feladatModositas(this.ezFeladat!, this.ezFeladatUj!).then(() => {
-      this.rou.navigateByUrl('/attekinto');
-    });
+    this._dataService
+      .feladatModositas(this.ezFeladat!, this.ezFeladatUj!)
+      .then(() => {
+        this._router.navigateByUrl('/attekinto');
+      });
   }
 
-  szempontTorles(index: number) {
+  protected szempontTorles(index: number): void {
     this.szempontok!.splice(index, 1);
   }
 
-  szempontSzerkesztes(index: number) {
-    //this.szempontMentese("szerkesztes");
-    console.log(index);
-
+  protected szempontSzerkesztes(index: number): void {
     this.szerkmod = true;
-    console.log(this.szerkmod);
 
     this.aktualIdx = index;
     this.ujSzempontForm.setValue({
@@ -127,7 +124,7 @@ export class SzempontokComponent {
     });
   }
 
-  szempontModositasa(index: number) {
+  protected szempontModositasa(index: number): void {
     this.szerkmod = false;
     this.szempontok![index].cim = this.ujSzempontForm.value.szNev + '';
     this.szempontok![index].maxpont = parseFloat(
@@ -137,11 +134,11 @@ export class SzempontokComponent {
       this.ujSzempontForm.value.szReszPont + '',
     );
     this.szempontok![index].info = this.ujSzempontForm.value.szInfo!;
-    this.snackBar.open('Szempont módosítva', 'Zsííííír!');
+    this._snackBar.open('Szempont módosítva', 'Zsííííír!');
     this.ujSzempontForm.reset();
   }
 
-  megsemSzerkeszt() {
+  protected megsemSzerkeszt(): void {
     this.szerkmod = false;
     this.ujSzempontForm.reset();
   }

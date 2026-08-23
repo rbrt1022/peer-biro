@@ -1,23 +1,10 @@
-/*.pluszgomb{
-    background-color: rgb(149, 215, 174);
-    padding: 0 10px 0 10px;
-    width: 60vw;
-    margin: 10px auto;
-    border-radius: 10px;
-    transition: all 5ms;
+#osszehasonlito {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
 }
 
-.pluszgomb:hover{
-    background-color: red;
-}*/
-
-#osszehasonlito{
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-}
-
-mat-card{
-    width: 40vw;
-    margin: 10px;
+mat-card {
+  width: 40vw;
+  margin: 10px;
 }

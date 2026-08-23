@@ -1,13 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, OnInit, inject } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatList, MatListItem, MatDivider } from '@angular/material/list';
 import { DataService } from '../../kozos/service/data/data.service';
-import { Felhasznalo } from '../../kozos/adatszerkezetek/data';
+import { IpbFelhasznalo } from '../../kozos/adatszerkezetek/data';
 import { MatIcon } from '@angular/material/icon';
-import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { EventEmitter } from '@angular/core';
-import { inject } from '@angular/core';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 
 @Component({
@@ -23,38 +20,46 @@ import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.
   templateUrl: './ossznevsor.component.html',
   styleUrl: './ossznevsor.component.scss',
 })
-export class OssznevsorComponent {
-  constructor(
-    private dser: DataService,
-    private rou: Router,
-  ) {}
-  private _snackBar = inject(MatSnackBar);
-  localFT = new EventEmitter<string>();
+export class OssznevsorComponent implements OnInit {
+  private readonly _dataService: DataService = inject(DataService);
+  private readonly _snackBar: MatSnackBar = inject(MatSnackBar);
+  public localFT = new EventEmitter<string>();
 
-  protected oktatok: Felhasznalo[] = [];
-  protected hallgatok: Felhasznalo[] = [];
+  protected oktatok: IpbFelhasznalo[] = [];
+  protected hallgatok: IpbFelhasznalo[] = [];
   protected toltesfolymatban: boolean = true;
 
-  async ngOnInit() {
-    this.oktatok = await this.dser.oktatokLekerese();
-    this.hallgatok = await this.dser.hallgatokLekerese();
+  async ngOnInit(): Promise<void> {
+    this.oktatok = await this._dataService.oktatokLekerese();
+    this.hallgatok = await this._dataService.hallgatokLekerese();
     this.toltesfolymatban = false;
   }
 
-  torolje(azonosito?: string, szerep?: 'hallgato' | 'oktato') {
-    if (confirm('Biztosan törölni szeretnéd ' + azonosito + ' felhasználót?')) {
-      if (azonosito) {
-        this.dser.felhasznaloTorles(azonosito).then(() => {
-          if (szerep == 'oktato') {
-            delete this.oktatok.find((fh) => fh.azonosito === azonosito)
-              ?.azonosito;
-          } else if (szerep == 'hallgato') {
-            delete this.hallgatok.find((fh) => fh.azonosito === azonosito)
-              ?.azonosito;
-          }
-          this._snackBar.open('Felhasználó sikeresen törölve.', 'Rendben');
-        });
-      }
+  protected async torolje(
+    azonosito?: string,
+    szerep?: 'hallgato' | 'oktato',
+  ): Promise<void> {
+    if (
+      !azonosito ||
+      !confirm(`Biztosan törölni szeretnéd ${azonosito} felhasználót?`)
+    ) {
+      return;
     }
+
+    await this._dataService.felhasznaloTorles(azonosito);
+
+    if (szerep === 'oktato') {
+      const index: number = this.oktatok.findIndex(
+        (fh) => fh.azonosito === azonosito,
+      );
+      if (index !== -1) this.oktatok.splice(index, 1);
+    } else if (szerep === 'hallgato') {
+      const index: number = this.hallgatok.findIndex(
+        (fh) => fh.azonosito === azonosito,
+      );
+      if (index !== -1) this.hallgatok.splice(index, 1);
+    }
+
+    this._snackBar.open('Felhasználó sikeresen törölve.', 'Rendben');
   }
 }
