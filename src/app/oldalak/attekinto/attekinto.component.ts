@@ -82,7 +82,7 @@ export class AttekintoComponent implements OnInit {
   protected ertekeltBeadas: IpbErtekeltBeadas | null = null;
 
   protected beadasHataridoLejart: Signal<boolean> = computed(() => {
-    if (this.ezFeladat!.beadashi < this.most()) {
+    if (this.ezFeladat && this.ezFeladat.beadashi < this.most()) {
       return true;
     }
     return false;
@@ -90,9 +90,9 @@ export class AttekintoComponent implements OnInit {
 
   //Valamiért akad a töltés ha igazra teszem
   protected toltesfolymatban = false;
-  private readonly tser = inject(TarolosService);
-  private readonly rou = inject(Router);
-  private readonly dser = inject(DataService);
+  private readonly _tarolosService = inject(TarolosService);
+  private readonly _router = inject(Router);
+  private readonly _dataService = inject(DataService);
 
   async ngOnInit(): Promise<void> {
     await this._helyiadatok();
@@ -100,40 +100,53 @@ export class AttekintoComponent implements OnInit {
   }
 
   private async _helyiadatok(): Promise<void> {
-    this.ezKurzus = await firstValueFrom(this.tser.aktualisKurzus$);
-    this.ezFeladat = await firstValueFrom(this.tser.aktualisFeladat$);
+    this.ezKurzus = await firstValueFrom(this._tarolosService.aktualisKurzus$);
+    this.ezFeladat = await firstValueFrom(
+      this._tarolosService.aktualisFeladat$,
+    );
+    console.log('ezFeladat', this.ezFeladat);
     if (this.ezFeladat && this.ezFeladat.szempontok) {
       for (const szempont of this.ezFeladat.szempontok) {
         this.osszpont += szempont.maxpont;
       }
     }
-    this.ezFelhasznalo = await firstValueFrom(this.tser.felhasznalo$);
+    this.ezFelhasznalo = await firstValueFrom(
+      this._tarolosService.felhasznalo$,
+    );
   }
 
+  // eslint-disable-next-line max-lines-per-function
   private _firebaseadatok(): void {
-    this.dser.lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid).then((adat) => {
-      this.beadasok = adat;
-      this.megjelenitettbeadasok = this.beadasok.slice(0, this.beadasazoldalon);
-    });
+    this._dataService
+      .lekerBeadasokEgyFeladathoz(this.ezFeladat!.gid)
+      .then((adat) => {
+        this.beadasok = adat;
+        this.megjelenitettbeadasok = this.beadasok.slice(
+          0,
+          this.beadasazoldalon,
+        );
+      });
 
-    this.dser
+    this._dataService
       .lekerHallgatoBeadastEgyFeladathoz(
         this.ezFeladat!.gid,
         this.ezFelhasznalo!.azonosito!,
       )
       .then((adat) => {
         this.sajatBeadas = adat[0];
-        this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
+        if (this.sajatBeadas) {
+          this.beadottcucc.setValue(this.sajatBeadas.beadottcucc);
+        }
       });
 
     if (this.ezFelhasznalo?.szerep !== 'hallgato') {
-      this.dser
+      this._dataService
         .lekerErtekelesekBeadasokhoz(this.ezFeladat!.gid)
         .then((adat) => {
           this.ertekeltBeadasok = adat;
         });
     } else {
-      this.dser
+      this._dataService
         .lekerErtekelesEgyBeadashoz(
           this.ezFeladat!.gid,
           this.ezFelhasznalo!.azonosito!,
@@ -159,7 +172,7 @@ export class AttekintoComponent implements OnInit {
   protected fLathatosagModositas(): void {
     if (confirm('Biztosan változtatni szeretnél a láthatóságon?')) {
       this.ezFeladat!.lathato = this.fhLathato.value!;
-      this.dser.feladatLathatosagModositas(this.ezFeladat!).then(() => {
+      this._dataService.feladatLathatosagModositas(this.ezFeladat!).then(() => {
         this._snackBar.open('Feladat láthatósága módosítva!', 'Tökéletes');
       });
     } else {
@@ -173,12 +186,12 @@ export class AttekintoComponent implements OnInit {
         'Csak akkor kezdd el az értékelést, ha be is tudod fejezni! Sikerülni fog?',
       )
     ) {
-      this.rou.navigate(['/ertekeles'], { replaceUrl: true });
+      this._router.navigate(['/ertekeles'], { replaceUrl: true });
     }
   }
 
   protected szempontokSzerkesztesre(): void {
-    this.rou.navigate(['/szempontszerkesztes']);
+    this._router.navigate(['/szempontszerkesztes']);
   }
 
   protected async beadottCuccModositasa(): Promise<void> {
@@ -196,7 +209,7 @@ export class AttekintoComponent implements OnInit {
     if (result !== undefined && result !== this.sajatBeadas?.beadottcucc) {
       this.sajatBeadas!.beadottcucc = result;
 
-      await this.dser.beadasModositas(this.sajatBeadas!);
+      await this._dataService.beadasModositas(this.sajatBeadas!);
 
       this.beadottcucc.setValue(this.sajatBeadas!.beadottcucc);
       this._snackBar.open(
@@ -208,26 +221,28 @@ export class AttekintoComponent implements OnInit {
 
   protected torolje(ki: string, mit: string, gid: string): void {
     if (confirm('A hallgatóknak az segítség most, hogy értékelést törölsz?')) {
-      this.dser.ertekelesTorles(ki, mit, gid, this.ezFeladat!.gid).then(() => {
-        this._snackBar.open('Értékelés törölve!', 'Tökéletes');
-        // 1. Végigmegyünk a beadásokon a modern for...of ciklussal (Nincs [i]!)
-        for (const beadas of this.ertekeltBeadasok) {
-          // 2. A belső tömbön is végigmegyünk. Az .entries() visszaadja az indexet és az értéket is!
-          for (const [j, ertekeles] of beadas.ertekelesek.entries()) {
-            // Ha létezik az értékelés (truthy érték)
-            if (ertekeles) {
-              // A tiltott 'delete' helyett undefined-ra állítjuk, így nem lesz lyukas a tömb:
-              beadas.ertekelesek.splice(j, 1);
+      this._dataService
+        .ertekelesTorles(ki, mit, gid, this.ezFeladat!.gid)
+        .then(() => {
+          this._snackBar.open('Értékelés törölve!', 'Tökéletes');
+          // 1. Végigmegyünk a beadásokon a modern for...of ciklussal (Nincs [i]!)
+          for (const beadas of this.ertekeltBeadasok) {
+            // 2. A belső tömbön is végigmegyünk. Az .entries() visszaadja az indexet és az értéket is!
+            for (const [j, ertekeles] of beadas.ertekelesek.entries()) {
+              // Ha létezik az értékelés (truthy érték)
+              if (ertekeles) {
+                // A tiltott 'delete' helyett undefined-ra állítjuk, így nem lesz lyukas a tömb:
+                beadas.ertekelesek.splice(j, 1);
 
-              // Ha azt szeretnéd, hogy az elem TÉNYLEG eltűnjön és a tömb is rövidebb legyen,
-              // akkor használd a splice-t a fenti sor helyett:
-              // beadas.ertekelesek.splice(j, 1);
+                // Ha azt szeretnéd, hogy az elem TÉNYLEG eltűnjön és a tömb is rövidebb legyen,
+                // akkor használd a splice-t a fenti sor helyett:
+                // beadas.ertekelesek.splice(j, 1);
 
-              return; // Kilépünk a függvényből
+                return; // Kilépünk a függvényből
+              }
             }
           }
-        }
-      });
+        });
     }
   }
 }

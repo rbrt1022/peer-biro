@@ -44,8 +44,8 @@ export class UjfeladatComponent implements OnInit {
   protected ezKurzus!: IpbKurzus | undefined;
   private _snackBar = inject(MatSnackBar);
 
-  @Input() protected szerkmod: boolean = false;
-  @Input() protected ezFeladat: IpbFeladat | undefined = {
+  @Input() public szerkmod: boolean = false;
+  @Input() public ezFeladat: IpbFeladat | undefined = {
     gid: '',
     nev: '',
     beadashi: new Date(),
