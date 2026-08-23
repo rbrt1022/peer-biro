@@ -4,14 +4,14 @@
   @if (this.ezFelhasznalo?.szerep !== undefined) {
     <main>
       <div class="korlatozoszulo">
-        @if (this.ezFelhasznalo?.szerep === "admin") {
+        @if (this.ezFelhasznalo!.szerep === "admin") {
           <div id="egysor">
-            <button id="plusz" (click)="ujkurzusra()">
+            <div id="plusz" routerLink="/ujkurzus">
               <mat-icon fontIcon="add_box"></mat-icon>
-            </button>
-            <button id="hallgatok" (click)="ossznevsorra()">
+            </div>
+            <div id="hallgatok" routerLink="/ossznevsor">
               <mat-icon fontIcon="contacts"></mat-icon>
-            </button>
+            </div>
           </div>
         }
         @for (egyKurzus of kurzusok; track egyKurzus) {

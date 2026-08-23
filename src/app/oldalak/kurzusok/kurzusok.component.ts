@@ -6,7 +6,7 @@ import { DataService } from '../../kozos/service/data/data.service';
 import { IpbFelhasznalo, IpbKurzus } from '../../kozos/adatszerkezetek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { firstValueFrom } from 'rxjs';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
@@ -20,6 +20,7 @@ import { User } from 'firebase/auth';
     MatIcon,
     MatButtonModule,
     ToltokepernyoComponent,
+    RouterLink,
   ],
   templateUrl: './kurzusok.component.html',
   styleUrl: './kurzusok.component.scss',
@@ -68,16 +69,6 @@ export class KurzusokComponent implements OnInit {
     }
 
     this.toltesfolymatban = false;
-  }
-
-  protected ujkurzusra(): void {
-    this.toltesfolymatban = true;
-    this._router.navigate(['/ujkurzus'], { replaceUrl: true });
-  }
-
-  protected ossznevsorra(): void {
-    this.toltesfolymatban = true;
-    this._router.navigate(['/ossznevsor']);
   }
 
   public async fht(): Promise<void> {
