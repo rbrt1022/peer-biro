@@ -70,13 +70,15 @@ export class BeadasComponent implements OnInit {
   );
 
   protected beadasHataridoLejart: Signal<boolean> = computed(() => {
-    if (this.ezFeladat!.beadashi! < this.most()) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+    if (this.ezFeladat?.beadashi! < this.most()) {
       return true;
     }
     return false;
   });
   protected kesedelmesBeadasHataridoLejart: Signal<boolean> = computed(() => {
-    if (this.ezFeladat!.utolagosbeadashi! < this.most()) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+    if (this.ezFeladat?.utolagosbeadashi! < this.most()) {
       return true;
     }
     return false;
@@ -112,7 +114,8 @@ export class BeadasComponent implements OnInit {
     this.ezBeadas.beadoazonosito = this.ezFelhasznalo?.azonosito + '';
     this.ezBeadas.feladat = this.ezFeladat?.gid + '';
     this.ezBeadas.beadasdatuma = new Date();
-    if (this.ezFeladat!.beadashi! < this.ezBeadas.beadasdatuma) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+    if (this.ezFeladat?.beadashi! < this.ezBeadas.beadasdatuma) {
       this.ezBeadas.ertekelnikell = this.ezFeladat!.kesvebeadvaertekelni!;
     } else {
       this.ezBeadas.ertekelnikell = this.ezFeladat!.ertekelnikell!;
@@ -127,7 +130,7 @@ export class BeadasComponent implements OnInit {
     }
     this._dataService.ujBeadas(this.ezBeadas).then(() => {
       this._snackBar.open('Sikeres feladatbeadás!', 'Értettem');
-      this._router.navigateByUrl('/attekinto');
+      this._router.navigateByUrl('/attekinto', { replaceUrl: true });
     });
   }
 }

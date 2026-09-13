@@ -29,6 +29,7 @@ module.exports = defineConfig([
         { type: "element", prefix: "app", style: "kebab-case" },
       ],
 
+      "@typescript-eslint/no-non-null-asserted-optional-chain": "off",
       // --- 1. LÁTHATÓSÁG ÉS OBJEKTUMORIENTÁLTSÁG (OOP) ---
       // Kötelező public/private/protected, de az Angular horgokat békén hagyja
       "@typescript-eslint/explicit-member-accessibility": [

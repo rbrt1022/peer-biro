@@ -226,6 +226,7 @@ export class DataService {
     snapshot.forEach((doc) => {
       fh.push({ id: doc.id, ...doc.data() });
     });
+    console.log('Itt kérem le: ' + fh[0].szerep);
     this.tser.setFelhasznalo(fh[0]);
   }
 
