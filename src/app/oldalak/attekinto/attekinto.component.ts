@@ -7,6 +7,7 @@ import {
   OnInit,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import {
   IpbErtekeltBeadas,
   IpbFelhasznalo,
@@ -40,6 +41,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 @Component({
   selector: 'app-attekinto',
   imports: [
+    DecimalPipe,
     MatExpansionModule,
     MatPaginatorModule,
     MatButtonModule,

@@ -15,6 +15,9 @@
           <mat-form-field appearance="fill">
             <mat-label>Kurzuskód</mat-label>
             <input matInput type="text" formControlName="kurzuskod" />
+            @if (firstFormGroup.controls.kurzuskod.hasError('foglaltKurzuskod')) {
+              <mat-error>Ez a kurzuskód már használatban van.</mat-error>
+            }
           </mat-form-field>
           <br />
           <button matButton mat-button matStepperNext>Tovább</button>

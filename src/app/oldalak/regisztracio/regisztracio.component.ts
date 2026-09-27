@@ -45,11 +45,14 @@ export class RegisztracioComponent {
   });
 
   protected async onRegister(): Promise<void> {
-    if (/^[h]\d{6}$/.test(this.regForm.value.azonosito!)) {
-      this._email = this.regForm.value.azonosito + '@stud.u-szeged.hu';
+    let azonosito: string = this.regForm.controls.azonosito.value ?? '';
+    if (/^h\d{6}$/i.test(azonosito)) {
+      azonosito = azonosito.toLowerCase();
+      this.regForm.controls.azonosito.setValue(azonosito);
+      this._email = azonosito + '@stud.u-szeged.hu';
       this._szerep = 'hallgato';
     } else {
-      this._email = this.regForm.value.azonosito + '@inf.u-szeged.hu';
+      this._email = azonosito + '@inf.u-szeged.hu';
       this._szerep = 'oktato';
     }
 
@@ -68,7 +71,7 @@ export class RegisztracioComponent {
       );
 
       const userData: Partial<IpbFelhasznalo> = {
-        azonosito: this.regForm.value.azonosito + '',
+        azonosito,
         szerep: this._szerep,
         neptunkod: this.regForm.value.neptun + '',
       };

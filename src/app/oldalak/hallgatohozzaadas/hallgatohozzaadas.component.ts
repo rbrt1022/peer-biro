@@ -71,7 +71,7 @@ export class HallgatohozzaadasComponent implements OnInit {
           'Agyatlan tökfejek listája módosítva!',
           'Tökéletes',
         );
-        this._router.navigateByUrl('/nevsor');
+        this._router.navigateByUrl('/nevsor', { replaceUrl: true });
       })
       .catch((error) => {
         alert('Hiba történt a hallgatók hozzáadásakor: ' + error);

@@ -10,6 +10,12 @@
           <mat-form-field>
             <mat-label>Szempont neve</mat-label>
             <input matInput formControlName="szNev" />
+            @if (
+              ujSzempontForm.controls.szNev.touched &&
+              ujSzempontForm.controls.szNev.hasError("required")
+            ) {
+              <mat-error>A szempont neve kötelező.</mat-error>
+            }
           </mat-form-field>
           <mat-form-field>
             <mat-label>Max pont</mat-label>
@@ -20,16 +26,28 @@
               step="0.5"
               formControlName="szMaxPont"
             />
+            @if (
+              ujSzempontForm.controls.szMaxPont.touched &&
+              ujSzempontForm.controls.szMaxPont.invalid
+            ) {
+              <mat-error>Adj meg legalább 0 pontot.</mat-error>
+            }
           </mat-form-field>
           <mat-form-field>
             <mat-label>Rész pont</mat-label>
             <input
               matInput
               type="number"
-              min="0"
+              min="0.01"
               step="0.5"
               formControlName="szReszPont"
             />
+            @if (
+              ujSzempontForm.controls.szReszPont.touched &&
+              ujSzempontForm.controls.szReszPont.invalid
+            ) {
+              <mat-error>A részpontnak 0-nál nagyobbnak kell lennie.</mat-error>
+            }
           </mat-form-field>
           <mat-form-field>
             <mat-label>Megjegyzés</mat-label>
@@ -38,8 +56,20 @@
               maxlength="150"
               formControlName="szInfo"
             ></textarea>
+            @if (
+              ujSzempontForm.controls.szInfo.touched &&
+              ujSzempontForm.controls.szInfo.hasError("required")
+            ) {
+              <mat-error>A megjegyzés kötelező.</mat-error>
+            }
           </mat-form-field>
         </form>
+        @if (ujSzempontForm.hasError("ervenytelenPontlepes")) {
+          <p class="ervenytelen">
+            A maximális pontszámnak a részpont egész számú többszörösének kell
+            lennie.
+          </p>
+        }
         @if (!szerkmod) {
           <button matButton mat-button="outlined" (click)="szempontFelvetel()">
             Szempont felvétele

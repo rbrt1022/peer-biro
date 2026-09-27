@@ -33,28 +33,23 @@ export const beadasGuard: CanActivateFn = async () => {
   const dataService: DataService = inject(DataService);
   const router: Router = inject(Router);
 
-  let beadasok: IpbBeadas[] = [];
   const ezFelhasznalo: IpbFelhasznalo | undefined = await firstValueFrom(
     taroloService.felhasznalo$,
   );
   const ezFeladat: IpbFeladat | undefined = await firstValueFrom(
     taroloService.aktualisFeladat$,
   );
-  dataService
-    .lekerHallgatoBeadastEgyFeladathoz(
-      ezFeladat!.gid!,
-      ezFelhasznalo!.azonosito!,
-    )
-    .then((adat) => {
-      beadasok = adat;
-    })
-    .then(() => {
-      if (beadasok.length > 0 && ezFelhasznalo?.szerep == 'hallgato') {
-        router.navigate(['/attekinto']);
-        return false;
-      }
+  if (ezFelhasznalo?.szerep !== 'hallgato') {
+    return true;
+  }
 
-      return true;
-    });
+  const beadasok: IpbBeadas[] = await dataService.lekerHallgatoBeadastEgyFeladathoz(
+    ezFeladat!.gid!,
+    ezFelhasznalo!.azonosito!,
+  );
+  if (beadasok.length > 0) {
+    return router.createUrlTree(['/attekinto']);
+  }
+
   return true;
 };

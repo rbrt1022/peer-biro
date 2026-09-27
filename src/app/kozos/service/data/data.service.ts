@@ -82,7 +82,7 @@ export class DataService {
     }
   }
 
-  async ujErtekeles(data: any): Promise<string> {
+  async ujErtekeles(data: any, feladat: string): Promise<string> {
     try {
       const batch = writeBatch(this.firestore);
 
@@ -98,6 +98,7 @@ export class DataService {
         query(
           collection(this.firestore, 'Beadas'),
           where('beadoazonosito', '==', data.ki),
+          where('feladat', '==', feladat),
         ),
       );
 
@@ -254,6 +255,11 @@ export class DataService {
     console.log(k);
 
     return k;
+  }
+
+  async lekerOsszesKurzuskod(): Promise<string[]> {
+    const snapshot = await getDocs(collection(this.firestore, 'Kurzus'));
+    return snapshot.docs.map((kurzus) => kurzus.data()['kurzuskod'] as string);
   }
 
   async lekerFeladatok(kurzuskod: string, hallgatoE: boolean = false) {
@@ -444,7 +450,7 @@ export class DataService {
     const snapshot = await getDocs(q);
     let k: any[] = [];
     snapshot.forEach((doc) => {
-      k.push({ id: doc.id, ...doc.data() });
+      k.push({ ...doc.data(), gid: doc.id });
     });
     return k;
   }
@@ -484,7 +490,12 @@ export class DataService {
       let q2 = query(colRef2, where('mit', '==', beadasok[index].gid));
       const snapshot = await getDocs(q2);
       snapshot.forEach((doc) => {
-        vissza[index].ertekelesek.push(doc.data() as IpbErtekeles);
+        // A dokumentum ID-ja a hiteles törlési/frissítési kulcs akkor is,
+        // ha a régi dokumentumokban nincs gid mező.
+        vissza[index].ertekelesek.push({
+          ...doc.data(),
+          gid: doc.id,
+        } as IpbErtekeles);
       });
     }
 

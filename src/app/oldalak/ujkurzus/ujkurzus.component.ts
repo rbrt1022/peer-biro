@@ -18,6 +18,8 @@ import {
   Validators,
   FormsModule,
   ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
 } from '@angular/forms';
 import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
 import { DataService } from '../../kozos/service/data/data.service';
@@ -66,6 +68,7 @@ export class UjkurzusComponent implements OnInit {
   @Input() public szerkmod: boolean = false;
 
   protected osszesOktato: string[] = [];
+  protected foglaltKurzuskodok: string[] = [];
 
   private _formBuilder = inject(FormBuilder);
   private _dataService = inject(DataService);
@@ -79,7 +82,23 @@ export class UjkurzusComponent implements OnInit {
   protected isLinear = false;
 
   async ngOnInit(): Promise<void> {
-    this.osszesOktato = await this._dataService.lekerOsszesOktato();
+    const lekeresek: Promise<unknown>[] = [
+      this._dataService.lekerOsszesOktato().then((oktatok) => {
+        this.osszesOktato = oktatok;
+      }),
+    ];
+    if (!this.szerkmod) {
+      lekeresek.push(
+        this._dataService.lekerOsszesKurzuskod().then((kodok) => {
+          this.foglaltKurzuskodok = kodok;
+          this.firstFormGroup.controls.kurzuskod.addValidators(
+            this.egyediKurzuskodValidator(),
+          );
+          this.firstFormGroup.controls.kurzuskod.updateValueAndValidity();
+        }),
+      );
+    }
+    await Promise.all(lekeresek);
     if (this.szerkmod && this.ezKurzus) {
       this.firstFormGroup.patchValue({
         kurzusnev: this.ezKurzus.nev,
@@ -95,6 +114,13 @@ export class UjkurzusComponent implements OnInit {
     this.ezKurzus.kurzuskod = this.firstFormGroup.value.kurzuskod + '';
     this.ezKurzus.nev = this.firstFormGroup.value.kurzusnev + '';
     this.ezKurzus.oktatok = this.oktatok();
+    this.firstFormGroup.controls.kurzuskod.markAsTouched();
+    this.firstFormGroup.controls.kurzuskod.updateValueAndValidity();
+    if (this.firstFormGroup.controls.kurzuskod.hasError('foglaltKurzuskod')) {
+      this._snackBar.open('Ez a kurzuskód már használatban van.', 'Rendben');
+      this.toltesfolymatban = false;
+      return;
+    }
     if (this.ezKurzus.nev === '' || this.ezKurzus.kurzuskod === '') {
       this._snackBar.open(
         'Na, hogyan ismerjünk fel egy kurzust kód és név nélkül?',
@@ -108,6 +134,17 @@ export class UjkurzusComponent implements OnInit {
       this._snackBar.open('A kurzus létrehozva!', 'Trollolololollo!');
       this._router.navigate(['/kurzusok'], { replaceUrl: true });
     });
+  }
+
+  private egyediKurzuskodValidator(): ValidatorFn {
+    return (control): ValidationErrors | null => {
+      const kod: string = String(control.value ?? '').trim().toLocaleLowerCase();
+      return kod && this.foglaltKurzuskodok.some(
+        (foglalt) => foglalt.trim().toLocaleLowerCase() === kod,
+      )
+        ? { foglaltKurzuskod: true }
+        : null;
+    };
   }
 
   protected kurzusUjAdatokkal: IpbKurzus = {

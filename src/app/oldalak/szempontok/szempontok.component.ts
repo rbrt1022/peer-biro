@@ -18,7 +18,14 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatIcon } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
@@ -68,14 +75,40 @@ export class SzempontokComponent implements OnInit {
   }
 
   private _fb = inject(FormBuilder);
-  protected ujSzempontForm = this._fb.group({
-    szNev: ['', Validators.required],
-    szMaxPont: ['', Validators.required],
-    szReszPont: ['', Validators.required],
-    szInfo: ['', Validators.required],
-  });
+  protected ujSzempontForm = this._fb.group(
+    {
+      szNev: ['', Validators.required],
+      szMaxPont: ['', [Validators.required, Validators.min(0)]],
+      szReszPont: ['', [Validators.required, Validators.min(0.01)]],
+      szInfo: ['', Validators.required],
+    },
+    { validators: this.pontlepesValidator() },
+  );
+
+  private pontlepesValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const maxpont: number = Number(control.get('szMaxPont')?.value);
+      const reszpont: number = Number(control.get('szReszPont')?.value);
+      if (
+        !Number.isFinite(maxpont) ||
+        !Number.isFinite(reszpont) ||
+        maxpont < 0 ||
+        reszpont <= 0
+      ) {
+        return null;
+      }
+      const lepesek: number = maxpont / reszpont;
+      return Math.abs(lepesek - Math.round(lepesek)) < 1e-9
+        ? null
+        : { ervenytelenPontlepes: true };
+    };
+  }
 
   protected szempontFelvetel(): void {
+    if (this.ujSzempontForm.invalid) {
+      this.ujSzempontForm.markAllAsTouched();
+      return;
+    }
     const egySzempont: IpbSzempont = {
       cim: '',
       maxpont: 0,
@@ -100,7 +133,7 @@ export class SzempontokComponent implements OnInit {
     this._dataService
       .feladatModositas(this.ezFeladat!, this.ezFeladatUj!)
       .then(() => {
-        this._router.navigateByUrl('/attekinto');
+        this._router.navigateByUrl('/attekinto', { replaceUrl: true });
       });
   }
 
@@ -125,6 +158,10 @@ export class SzempontokComponent implements OnInit {
   }
 
   protected szempontModositasa(index: number): void {
+    if (this.ujSzempontForm.invalid) {
+      this.ujSzempontForm.markAllAsTouched();
+      return;
+    }
     this.szerkmod = false;
     this.szempontok![index].cim = this.ujSzempontForm.value.szNev + '';
     this.szempontok![index].maxpont = parseFloat(

@@ -149,7 +149,10 @@ export class ErtekelesComponent implements OnInit {
       ],
       osszpont: 0,
     };
-    this.ertekelesGid = await this._dataService.ujErtekeles(ujErtekeles);
+    this.ertekelesGid = await this._dataService.ujErtekeles(
+      ujErtekeles,
+      this.ezFeladat!.gid,
+    );
   }
 
   protected ertekelesBefejezese(): void {
@@ -181,7 +184,9 @@ export class ErtekelesComponent implements OnInit {
 
   protected reszpontValidator(lepeskoz: number): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      return control.value % lepeskoz === 0 ? null : { rosszLepeskoz: true };
+      return control.value % lepeskoz === 0 || control.value === 0
+        ? null
+        : { rosszLepeskoz: true };
     };
   }
 }
