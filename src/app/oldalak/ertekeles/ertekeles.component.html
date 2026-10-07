@@ -8,52 +8,78 @@
         <h2 id="nemvedett">{{ this.produktum }}</h2>
       </mat-card>
       <mat-card appearance="outlined">
-        <table>
-          <tr>
-            <th>Szempont neve</th>
-            <th>Megjegyzés</th>
-            <th>Max pontszám</th>
-            <th>Részpont</th>
-            <th>Elért pont</th>
-            <th>Indoklás</th>
-          </tr>
+        <mat-card-header>
+          <h2>Értékelési szempontok</h2>
+        </mat-card-header>
+        <mat-card-content class="szempontlista">
           @for (item of this.ezFeladat?.szempontok; track $index) {
-            <tr>
-              <td>{{ item.cim }}</td>
-              <td>{{ item.info }}</td>
-              <td>{{ item.maxpont }}</td>
-              <td>{{ item.reszpont }}</td>
-              <td>
-                @if (this.pontszamok.at($index).invalid) {
-                  <p class="ervenytelen">Csalunk az értékelésen?</p>
-                }
+            <section class="szempontkartya">
+              <div class="szempontfejlec">
+                <div>
+                  <h3>{{ item.cim }}</h3>
+                  <p>{{ item.info }}</p>
+                </div>
+                <div class="pontkeret">
+                  <span>Maximum</span>
+                  <strong>{{ item.maxpont }} pont</strong>
+                  <span>Lépésköz: {{ item.reszpont }}</span>
+                </div>
+              </div>
+              <div class="szempontmezok">
                 <mat-form-field>
+                  <mat-label>Elért pont</mat-label>
                   <input
                     matInput
                     type="number"
                     [formControl]="this.pontszamok.at($index)"
-                    step="{{ item.reszpont }}"
+                    [step]="item.reszpont"
                     min="0"
-                    max="{{ item.maxpont }}"
+                    [max]="item.maxpont"
                     required
                   />
+                  @if (
+                    this.pontszamok.at($index).touched &&
+                    this.pontszamok.at($index).hasError('required')
+                  ) {
+                    <mat-error>A pontszám megadása kötelező.</mat-error>
+                  } @else if (
+                    this.pontszamok.at($index).touched &&
+                    this.pontszamok.at($index).hasError('min')
+                  ) {
+                    <mat-error>A pontszám nem lehet negatív.</mat-error>
+                  } @else if (
+                    this.pontszamok.at($index).touched &&
+                    this.pontszamok.at($index).hasError('max')
+                  ) {
+                    <mat-error>A pontszám nem lehet több a maximumnál.</mat-error>
+                  } @else if (
+                    this.pontszamok.at($index).touched &&
+                    this.pontszamok.at($index).hasError('rosszLepeskoz')
+                  ) {
+                    <mat-error>
+                      A pontszám a megadott részpont lépésközével növelhető.
+                    </mat-error>
+                  }
                 </mat-form-field>
-              </td>
-              <td>
                 <mat-form-field>
+                  <mat-label>Indoklás</mat-label>
                   <textarea
                     matInput
                     type="text"
                     [formControl]="this.indoklasok.at($index)"
+                    rows="3"
+                    placeholder="Írd le röviden, miért ezt a pontszámot adtad."
                   ></textarea>
                 </mat-form-field>
-              </td>
-            </tr>
+              </div>
+            </section>
           }
-        </table>
-        <button mat-button (click)="ertekelesBefejezese()">
-          Értékelés befejezése
-        </button>
+        </mat-card-content>
+        <div class="ertekelesmuvelet">
+          <button mat-button (click)="ertekelesBefejezese()">
+            Értékelés befejezése
+          </button>
+        </div>
       </mat-card>
     </div>
   </main>

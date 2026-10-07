@@ -10,8 +10,9 @@ import { DataService } from '../../kozos/service/data/data.service';
 import { MatButton } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
-import { MatCard } from '@angular/material/card';
-import { MatInput, MatFormField } from '@angular/material/input';
+import { MatCard, MatCardHeader, MatCardContent } from '@angular/material/card';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';
 import {
@@ -33,8 +34,10 @@ import { firstValueFrom } from 'rxjs';
     ReactiveFormsModule,
     MatButton,
     MatCard,
-    MatInput,
-    MatFormField,
+    MatCardHeader,
+    MatCardContent,
+    MatInputModule,
+    MatFormFieldModule,
     ToltokepernyoComponent,
   ],
   templateUrl: './ertekeles.component.html',
@@ -85,6 +88,8 @@ export class ErtekelesComponent implements OnInit {
       this.pontszamok
         .at(i)
         .setValidators([
+          Validators.required,
+          Validators.min(0),
           Validators.max(this.ezFeladat!.szempontok[i].maxpont),
           this.reszpontValidator(this.ezFeladat!.szempontok[i].reszpont),
         ]);
@@ -156,8 +161,8 @@ export class ErtekelesComponent implements OnInit {
   }
 
   protected ertekelesBefejezese(): void {
+    this.pontszamok.markAllAsTouched();
     if (this.pontszamok.invalid) {
-      this._snackBar.open('Elég a bűnözésből!', 'Értettem');
       return;
     }
     this.egyErtekeles.ki = this.ezFelhasznalo!.azonosito!;

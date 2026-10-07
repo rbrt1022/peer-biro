@@ -1,33 +1,123 @@
-td{
-    border-bottom: 2px dotted white;
+.korlatozoszulo {
+  display: grid;
+  gap: 1rem;
 }
 
-th{
-    border-bottom: 3px solid white;
+mat-card {
+  padding: 1.25rem;
 }
 
-mat-card{
-    padding: 20px;
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
 }
 
-mat-form-field{
+h1 {
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  margin: 0;
+}
+
+#nemvedett {
+  margin-bottom: 0;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.szempontlista {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.szempontkartya {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant, #d5d5d5);
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-low, #fafafa);
+}
+
+.szempontfejlec {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.szempontfejlec h3 {
+  margin-bottom: 0.4rem;
+}
+
+.szempontfejlec p {
+  margin-bottom: 0;
+  color: var(--mat-sys-on-surface-variant, #555);
+  white-space: pre-line;
+}
+
+.pontkeret {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.2rem;
+  text-align: right;
+  color: var(--mat-sys-on-surface-variant, #555);
+  font-size: 0.85rem;
+}
+
+.pontkeret strong {
+  color: var(--mat-sys-primary, #3f51b5);
+  font-size: 1rem;
+}
+
+.szempontmezok {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.ertekelesmuvelet {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 1rem 0.25rem;
+}
+
+@media (max-width: 640px) {
+  mat-card {
+    padding: 1rem;
+  }
+
+  .szempontfejlec {
+    flex-direction: column;
+  }
+
+  .pontkeret {
+    text-align: left;
+  }
+
+  .szempontmezok {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .ertekelesmuvelet {
+    justify-content: stretch;
+  }
+
+  .ertekelesmuvelet button {
     width: 100%;
-}
-
-table{
-    width: inherit;
-    border-collapse: collapse;
-}
-
-th, td{
-    max-width: calc(80vw/5);
-}
-
-#nemvedett{
-    user-select: text;
-}
-
-.ervenytelen{
-    color: red;
-    font-size: 0.8em;
+  }
 }
