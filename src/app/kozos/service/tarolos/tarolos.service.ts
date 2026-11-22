@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  IpbFeladat,
-  IpbFelhasznalo,
-  IpbKurzus,
-} from '../../adatszerkezetek/data';
+import { IpbFeladat, IpbFelhasznalo, IpbKurzus } from '../../adatmodellek/data';
 import { Observable, BehaviorSubject } from 'rxjs';
 
 @Injectable({

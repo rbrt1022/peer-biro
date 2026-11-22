@@ -21,7 +21,7 @@ import {
   IpbFeladat,
   IpbFelhasznalo,
   IpbKurzus,
-} from '../../adatszerkezetek/data';
+} from '../../adatmodellek/data';
 import { TarolosService } from '../tarolos/tarolos.service';
 
 @Injectable({

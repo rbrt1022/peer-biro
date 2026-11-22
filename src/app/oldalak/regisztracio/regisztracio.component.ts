@@ -8,7 +8,7 @@ import { AuthService } from '../../kozos/service/auth/auth.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../../kozos/service/data/data.service';
-import { IpbFelhasznalo } from '../../kozos/adatszerkezetek/data';
+import { IpbFelhasznalo } from '../../kozos/adatmodellek/data';
 
 @Component({
   selector: 'app-regisztracio',

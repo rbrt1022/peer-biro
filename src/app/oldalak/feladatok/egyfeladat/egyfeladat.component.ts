@@ -8,10 +8,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import {
-  IpbFeladat,
-  IpbFelhasznalo,
-} from '../../../kozos/adatszerkezetek/data';
+import { IpbFeladat, IpbFelhasznalo } from '../../../kozos/adatmodellek/data';
 import { DatePipe } from '@angular/common';
 import { TarolosService } from '../../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';

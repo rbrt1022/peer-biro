@@ -3,7 +3,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { EgykurzusComponent } from './egykurzus/egykurzus.component';
 import { AuthService } from '../../kozos/service/auth/auth.service';
 import { DataService } from '../../kozos/service/data/data.service';
-import { IpbFelhasznalo, IpbKurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbFelhasznalo, IpbKurzus } from '../../kozos/adatmodellek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatIcon } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';

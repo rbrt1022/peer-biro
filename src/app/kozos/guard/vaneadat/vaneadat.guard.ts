@@ -4,7 +4,7 @@ import {
   IpbFeladat,
   IpbFelhasznalo,
   IpbKurzus,
-} from '../../adatszerkezetek/data';
+} from '../../adatmodellek/data';
 import { TarolosService } from '../../service/tarolos/tarolos.service';
 import { inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -43,10 +43,11 @@ export const beadasGuard: CanActivateFn = async () => {
     return true;
   }
 
-  const beadasok: IpbBeadas[] = await dataService.lekerHallgatoBeadastEgyFeladathoz(
-    ezFeladat!.gid!,
-    ezFelhasznalo!.azonosito!,
-  );
+  const beadasok: IpbBeadas[] =
+    await dataService.lekerHallgatoBeadastEgyFeladathoz(
+      ezFeladat!.gid!,
+      ezFelhasznalo!.azonosito!,
+    );
   if (beadasok.length > 0) {
     return router.createUrlTree(['/attekinto']);
   }

@@ -1,4 +1,4 @@
-import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatmodellek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { LiveAnnouncer } from '@angular/cdk/a11y';

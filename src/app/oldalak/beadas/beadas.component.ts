@@ -22,7 +22,7 @@ import {
   IpbFelhasznalo,
   IpbFeladat,
   IpbKurzus,
-} from '../../kozos/adatszerkezetek/data';
+} from '../../kozos/adatmodellek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { map } from 'rxjs/operators';
 import { Router } from '@angular/router';

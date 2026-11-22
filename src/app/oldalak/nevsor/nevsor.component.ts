@@ -1,7 +1,7 @@
 import { Component, signal, OnInit, inject } from '@angular/core';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
-import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatmodellek/data';
 import { firstValueFrom } from 'rxjs';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';

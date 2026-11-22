@@ -7,7 +7,7 @@ import {
   IpbFeladat,
   IpbFelhasznalo,
   IpbKurzus,
-} from '../../kozos/adatszerkezetek/data';
+} from '../../kozos/adatmodellek/data';
 import { MatIcon } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';

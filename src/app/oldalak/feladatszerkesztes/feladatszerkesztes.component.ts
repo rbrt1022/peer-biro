@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { UjfeladatComponent } from '../ujfeladat/ujfeladat.component';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { take } from 'rxjs';
-import { IpbFeladat } from '../../kozos/adatszerkezetek/data';
+import { IpbFeladat } from '../../kozos/adatmodellek/data';
 
 @Component({
   selector: 'app-feladatszerkesztes',

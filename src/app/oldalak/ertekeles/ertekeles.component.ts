@@ -5,7 +5,7 @@ import {
   IpbErtekeltSzempont,
   IpbFelhasznalo,
   IpbFeladat,
-} from '../../kozos/adatszerkezetek/data';
+} from '../../kozos/adatmodellek/data';
 import { DataService } from '../../kozos/service/data/data.service';
 import { MatButton } from '@angular/material/button';
 import { Router } from '@angular/router';

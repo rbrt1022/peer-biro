@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnInit, inject } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatList, MatListItem, MatDivider } from '@angular/material/list';
 import { DataService } from '../../kozos/service/data/data.service';
-import { IpbFelhasznalo } from '../../kozos/adatszerkezetek/data';
+import { IpbFelhasznalo } from '../../kozos/adatmodellek/data';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';

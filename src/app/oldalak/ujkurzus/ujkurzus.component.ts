@@ -21,7 +21,7 @@ import {
   ValidationErrors,
   ValidatorFn,
 } from '@angular/forms';
-import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatmodellek/data';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
@@ -138,10 +138,13 @@ export class UjkurzusComponent implements OnInit {
 
   private egyediKurzuskodValidator(): ValidatorFn {
     return (control): ValidationErrors | null => {
-      const kod: string = String(control.value ?? '').trim().toLocaleLowerCase();
-      return kod && this.foglaltKurzuskodok.some(
-        (foglalt) => foglalt.trim().toLocaleLowerCase() === kod,
-      )
+      const kod: string = String(control.value ?? '')
+        .trim()
+        .toLocaleLowerCase();
+      return kod &&
+        this.foglaltKurzuskodok.some(
+          (foglalt) => foglalt.trim().toLocaleLowerCase() === kod,
+        )
         ? { foglaltKurzuskod: true }
         : null;
     };

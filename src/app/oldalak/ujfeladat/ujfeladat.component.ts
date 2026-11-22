@@ -14,7 +14,7 @@ import { DataService } from '../../kozos/service/data/data.service';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { IpbKurzus, IpbFeladat } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus, IpbFeladat } from '../../kozos/adatmodellek/data';
 import { MatCardModule } from '@angular/material/card';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ToltokepernyoComponent } from '../../kozos/toltokepernyo/toltokepernyo.component';

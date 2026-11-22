@@ -1,7 +1,7 @@
 import { Component, Input, inject, Output, EventEmitter } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { IpbKurzus } from '../../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../../kozos/adatmodellek/data';
 import { TarolosService } from '../../../kozos/service/tarolos/tarolos.service';
 import { Router } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';

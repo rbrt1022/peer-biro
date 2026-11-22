@@ -9,7 +9,7 @@ import {
   IpbFeladat,
   IpbSzempont,
   IpbFelhasznalo,
-} from '../../kozos/adatszerkezetek/data';
+} from '../../kozos/adatmodellek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { DataService } from '../../kozos/service/data/data.service';
 import { Router } from '@angular/router';

@@ -6,7 +6,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatStepperModule } from '@angular/material/stepper';
 import { UjkurzusComponent } from '../ujkurzus/ujkurzus.component';
-import { IpbKurzus } from '../../kozos/adatszerkezetek/data';
+import { IpbKurzus } from '../../kozos/adatmodellek/data';
 import { TarolosService } from '../../kozos/service/tarolos/tarolos.service';
 import { take } from 'rxjs/operators';
 

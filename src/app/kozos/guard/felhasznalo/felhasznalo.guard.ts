@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { AuthService } from '../../service/auth/auth.service';
 import { TarolosService } from '../../service/tarolos/tarolos.service';
-import { IpbFelhasznalo } from '../../adatszerkezetek/data';
+import { IpbFelhasznalo } from '../../adatmodellek/data';
 
 export const felhasznaloGuard: CanActivateFn = () => {
   const router: Router = inject(Router);
