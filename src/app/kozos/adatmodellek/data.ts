@@ -29,7 +29,6 @@ export interface IpbSzempont {
   maxpont: number;
   reszpont: number;
   info: string;
-  //indoklas: string;
 }
 
 export interface IpbBeadas {
