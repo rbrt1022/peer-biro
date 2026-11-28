@@ -1,5 +1,5 @@
 export interface IpbFelhasznalo {
-  azonosito: string | undefined;
+  azonosito: string;
   neptunkod: string;
   szerep: 'hallgato' | 'oktato' | 'admin' | 'torolt';
 }
